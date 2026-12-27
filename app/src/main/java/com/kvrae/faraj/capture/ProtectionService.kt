@@ -8,13 +8,11 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
-import androidx.annotation.ChecksSdkIntAtLeast
 import androidx.annotation.VisibleForTesting
 import com.kvrae.faraj.MainActivity
 import com.kvrae.faraj.R
-import com.kvrae.faraj.blocking.BlurOverlay
-import com.kvrae.faraj.blocking.BlurPatch
 import com.kvrae.faraj.blocking.CoverOverlay
+import com.kvrae.faraj.blocking.PeopleBlur
 import com.kvrae.faraj.data.detection.FrameFingerprint
 import com.kvrae.faraj.data.detection.ScanEngine
 import com.kvrae.faraj.data.detection.ScanLog
@@ -45,8 +43,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 class ProtectionService : AccessibilityService() {
     private var scope: CoroutineScope? = null
     private var overlay: CoverOverlay? = null
-    private var blur: BlurOverlay? = null
-    private var blurredApp: String? = null
+    private var blur: PeopleBlur? = null
     private val strikes = StrikeTracker()
     private val wake = Channel<Unit>(Channel.CONFLATED)
     private var apps: VisibleApps? = null
@@ -64,7 +61,7 @@ class ProtectionService : AccessibilityService() {
     override fun onServiceConnected() {
         stop()
         overlay = CoverOverlay(this)
-        if (canBlur) blur = BlurOverlay(this)
+        blur = PeopleBlur(this)
         apps = VisibleApps(this)
         val newScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         scope = newScope
@@ -86,7 +83,7 @@ class ProtectionService : AccessibilityService() {
                     if (active) try {
                         watch()
                     } finally {
-                        clearBlur()
+                        blur?.clear()
                     }
                 }
         }
@@ -113,7 +110,7 @@ class ProtectionService : AccessibilityService() {
         scope = null
         overlay?.hide()
         overlay = null
-        clearBlur()
+        blur?.clear()
         blur = null
         _connected.value = false
         if (instance === this) instance = null
@@ -139,7 +136,7 @@ class ProtectionService : AccessibilityService() {
 
     private suspend fun check() {
         val app = appToScan()
-        if (app != blurredApp) clearBlur()
+        blur?.clearUnlessFor(app)
         if (app == null) return
         if (strikes.isLocked(app, SystemClock.elapsedRealtime())) {
             coverAndClose(getString(R.string.cover_locked), leavePageOf = null)
@@ -150,9 +147,9 @@ class ProtectionService : AccessibilityService() {
         val start = SystemClock.elapsedRealtime()
         lastCapture = start
         val settings = SettingsStore.get(this).settings.value
-        val blurring = settings.blurPeople && canBlur
+        val blurring = settings.blurPeople && PeopleBlur.isSupported
         val cleanFrame =
-            if (blurring && canBlur) ScreenshotTaker(this).screenWithoutOverlays() else null
+            if (blurring && PeopleBlur.isSupported) ScreenshotTaker(this).screenWithoutOverlays() else null
         val frame = cleanFrame ?: capture() ?: return
         val captureMs = SystemClock.elapsedRealtime() - start
 
@@ -166,8 +163,8 @@ class ProtectionService : AccessibilityService() {
         }
         lastSafe = null
         // Faces first: this is much faster than the full scan.
-        if (!blurring) clearBlur()
-        else if (cleanFrame != null) blurPeople(cleanFrame, app)
+        if (!blurring) blur?.clear()
+        else if (cleanFrame != null) blur?.update(cleanFrame, app) { appToScan() == app }
         val result = ScanEngine.scan(frame, settings.strictness, settings.thorough) ?: return
         frame.recycle()
         Log.d(TAG, "Scanned ${result.regionsScanned} areas in ${result.inferenceMs} ms")
@@ -183,21 +180,6 @@ class ProtectionService : AccessibilityService() {
         coverAndClose(getString(R.string.cover_message), leavePageOf = app)
     }
 
-    private suspend fun blurPeople(frame: Bitmap, app: String) {
-        val start = SystemClock.elapsedRealtime()
-        val people = ScanEngine.findPeople(frame) ?: return
-        val patches = withContext(Dispatchers.Default) { people.map { BlurPatch.of(frame, it) } }
-        if (appToScan() != app) return clearBlur()
-        if (canBlur) blur?.show(patches)
-        blurredApp = app
-        Log.d(TAG, "Blurred ${patches.size} areas in ${SystemClock.elapsedRealtime() - start} ms")
-    }
-
-    private fun clearBlur() {
-        if (canBlur) blur?.hide()
-        blurredApp = null
-    }
-
     /**
      * Scanning is paused meanwhile, so the cover never ends up in a screenshot.
      * Android doesn't let us close another app, so we back out of the page in [leavePageOf]
@@ -207,7 +189,7 @@ class ProtectionService : AccessibilityService() {
         val cover = overlay ?: return
         try {
             cover.show(message)
-            clearBlur()
+            blur?.clear()
             val end = SystemClock.elapsedRealtime() + COVER_MS
             if (leavePageOf != null) {
                 delay(BACK_INTERVAL_MS)
@@ -236,10 +218,6 @@ class ProtectionService : AccessibilityService() {
 
     companion object {
         private const val TAG = "FarajProtection"
-
-        @get:ChecksSdkIntAtLeast(api = Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
-        val canBlur get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
-
         /** Android rejects accessibility screenshots taken less than 333 ms apart. */
         private const val MIN_INTERVAL_MS = 350L
         private const val IDLE_INTERVAL_MS = 1_000L

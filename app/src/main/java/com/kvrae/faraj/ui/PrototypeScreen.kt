@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kvrae.faraj.R
+import com.kvrae.faraj.blocking.PeopleBlur
 import com.kvrae.faraj.capture.ProtectionService
 import com.kvrae.faraj.capture.ScreenCaptureService
 import com.kvrae.faraj.data.detection.EngineState
@@ -237,7 +238,7 @@ private fun Dashboard(
             }
         }
         item {
-            if (ProtectionService.canBlur) {
+            if (PeopleBlur.isSupported) {
                 ToggleRow(stringResource(R.string.blur_people), settings.blurPeople) { on ->
                     update { it.copy(blurPeople = on) }
                 }
