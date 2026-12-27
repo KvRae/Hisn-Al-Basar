@@ -1,4 +1,4 @@
-package com.kvrae.faraj.ui
+package com.kvrae.faraj.ui.sites
 
 import android.app.Activity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -24,6 +24,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kvrae.faraj.R
 import com.kvrae.faraj.sites.SiteBlocking
 import com.kvrae.faraj.sites.SiteBlockingState
+import com.kvrae.faraj.ui.common.ToggleRow
 
 /** Consent, then Android's VPN question, then on. */
 @Composable

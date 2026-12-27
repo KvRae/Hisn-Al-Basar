@@ -1,4 +1,4 @@
-package com.kvrae.faraj.ui
+package com.kvrae.faraj.ui.banking
 
 import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Column

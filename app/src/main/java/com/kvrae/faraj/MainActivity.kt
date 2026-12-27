@@ -5,7 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.kvrae.faraj.capture.ProtectionService
-import com.kvrae.faraj.ui.PrototypeScreen
+import com.kvrae.faraj.ui.FarajScreen
 import com.kvrae.faraj.ui.theme.FarajTheme
 
 class MainActivity : ComponentActivity() {
@@ -13,7 +13,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            FarajTheme { PrototypeScreen() }
+            FarajTheme { FarajScreen() }
         }
     }
 

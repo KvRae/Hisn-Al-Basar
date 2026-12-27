@@ -1,4 +1,4 @@
-package com.kvrae.faraj.ui
+package com.kvrae.faraj.ui.setup
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
