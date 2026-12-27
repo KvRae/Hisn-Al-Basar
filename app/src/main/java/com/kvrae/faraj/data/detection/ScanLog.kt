@@ -1,12 +1,11 @@
 package com.kvrae.faraj.data.detection
 
+import com.kvrae.faraj.domain.detection.ScanEntry
 import com.kvrae.faraj.domain.detection.ScanResult
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-
-data class ScanEntry(val id: Long, val app: String, val captureMs: Long, val result: ScanResult)
 
 /** Recent scores and timings for tuning. Held in memory only, and never contains images. */
 object ScanLog {

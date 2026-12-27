@@ -12,7 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.kvrae.faraj.R
-import com.kvrae.faraj.data.detection.ScanEntry
+import com.kvrae.faraj.domain.detection.ScanEntry
 import com.kvrae.faraj.domain.detection.ScanResult
 
 /** Scores and timings of recent scans, for tuning. */

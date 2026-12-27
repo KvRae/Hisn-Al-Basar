@@ -6,27 +6,27 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.kvrae.faraj.data.settings.SettingsStore
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kvrae.faraj.ui.dashboard.Dashboard
+import com.kvrae.faraj.ui.dashboard.DashboardViewModel
 import com.kvrae.faraj.ui.disclosure.Disclosure
 
+/** The dashboard, or the disclosure as long as the user hasn't agreed to it. */
 @Composable
-fun FarajScreen() {
+fun FarajScreen(viewModel: DashboardViewModel = viewModel()) {
     val context = LocalContext.current
-    val store = remember { SettingsStore.get(context) }
-    val settings by store.settings.collectAsStateWithLifecycle()
+    val state by viewModel.state.collectAsStateWithLifecycle()
     Scaffold(Modifier.fillMaxSize()) { padding ->
         val modifier = Modifier.padding(padding).padding(horizontal = 20.dp)
-        if (settings.consented) {
-            Dashboard(settings, store::update, modifier)
+        if (state.settings.consented) {
+            Dashboard(state, viewModel, modifier)
         } else {
             Disclosure(
-                onAccept = { store.update { it.copy(consented = true, enabled = true) } },
+                onAccept = viewModel::acceptDisclosure,
                 onDecline = { (context as? Activity)?.finish() },
                 modifier = modifier,
             )

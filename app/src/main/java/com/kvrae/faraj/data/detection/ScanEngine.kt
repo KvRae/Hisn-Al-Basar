@@ -6,6 +6,7 @@ import android.os.SystemClock
 import android.util.Log
 import com.google.ai.edge.litert.Accelerator
 import com.google.ai.edge.litert.LiteRtException
+import com.kvrae.faraj.domain.detection.EngineState
 import com.kvrae.faraj.domain.detection.Region
 import com.kvrae.faraj.domain.detection.ScanResult
 import com.kvrae.faraj.domain.detection.Scores
@@ -20,13 +21,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.util.concurrent.Executors
-
-sealed interface EngineState {
-    data object Idle : EngineState
-    data object Loading : EngineState
-    data class Ready(val accelerator: String) : EngineState
-    data class Failed(val message: String) : EngineState
-}
 
 /** Owns the model. Frames are only read in memory; nothing is stored or sent anywhere. */
 object ScanEngine {
