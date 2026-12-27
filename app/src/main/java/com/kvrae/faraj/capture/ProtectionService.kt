@@ -8,10 +8,8 @@ import android.os.Build
 import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
-import android.view.Display
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityWindowInfo
-import androidx.annotation.RequiresApi
 import androidx.annotation.VisibleForTesting
 import com.kvrae.faraj.MainActivity
 import com.kvrae.faraj.R
@@ -37,10 +35,8 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import kotlin.coroutines.resume
 
 /**
  * Watches the screen and applies one fixed rule: score above the threshold -> cover, then go home.
@@ -212,32 +208,8 @@ class ProtectionService : AccessibilityService() {
     private fun foregroundApp(): String? = rootInActiveWindow?.packageName?.toString()
 
     private suspend fun capture(): Bitmap? =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) screenshot()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) ScreenshotTaker(this).screen()
         else withContext(Dispatchers.Default) { ScreenCaptureService.running.value?.takeFrame() }
-
-    @RequiresApi(Build.VERSION_CODES.R)
-    private suspend fun screenshot(): Bitmap? {
-        val shot = suspendCancellableCoroutine<ScreenshotResult?> { continuation ->
-            takeScreenshot(Display.DEFAULT_DISPLAY, mainExecutor, object : TakeScreenshotCallback {
-                override fun onSuccess(screenshot: ScreenshotResult) {
-                    if (continuation.isActive) continuation.resume(screenshot)
-                    else screenshot.hardwareBuffer.close()
-                }
-
-                override fun onFailure(errorCode: Int) {
-                    Log.w(TAG, "Screenshot failed: $errorCode")
-                    if (continuation.isActive) continuation.resume(null)
-                }
-            })
-        } ?: return null
-        return withContext(Dispatchers.Default) {
-            shot.hardwareBuffer.use { buffer ->
-                val hardware = Bitmap.wrapHardwareBuffer(buffer, shot.colorSpace)
-                // The model needs readable pixels.
-                hardware?.copy(Bitmap.Config.ARGB_8888, false).also { hardware?.recycle() }
-            }
-        }
-    }
 
     /** Home screens and system settings stay reachable, so protection can always be turned off. */
     private fun findIgnoredApps(): Set<String> {
