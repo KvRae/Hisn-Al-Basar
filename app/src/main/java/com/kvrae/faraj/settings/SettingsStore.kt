@@ -3,31 +3,13 @@ package com.kvrae.faraj.settings
 import android.content.Context
 import androidx.core.content.edit
 import com.kvrae.faraj.domain.detection.Strictness
+import com.kvrae.faraj.domain.settings.Settings
+import com.kvrae.faraj.domain.settings.SettingsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-data class Settings(
-    val consented: Boolean = false,
-    val enabled: Boolean = false,
-    val strictness: Strictness = Strictness.STRICT,
-    val thorough: Boolean = false,
-    /** Blur pictures of people, but leave the app open. */
-    val blurPeople: Boolean = false,
-    /** Optional setup steps the user says are done; Android gives us no way to check them. */
-    val confirmedSteps: Set<String> = emptySet(),
-    /** Screen protection has worked before, so if it is off now, it stopped. */
-    val everStarted: Boolean = false,
-    /** Packages that are never scanned. */
-    val trustedApps: Set<String> = emptySet(),
-    /** When recent banking breaks began, and when the current one ends (wall clock). */
-    val breakStarts: Set<Long> = emptySet(),
-    val breakUntil: Long = 0,
-) {
-    val active get() = consented && enabled
-}
-
-class SettingsStore private constructor(context: Context) {
+class SettingsStore private constructor(context: Context) : SettingsRepository {
     private val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
     private val _settings = MutableStateFlow(
         Settings(
@@ -45,10 +27,9 @@ class SettingsStore private constructor(context: Context) {
             breakUntil = prefs.getLong("breakUntil", 0),
         )
     )
-    val settings: StateFlow<Settings> = _settings.asStateFlow()
+    override val settings: StateFlow<Settings> = _settings.asStateFlow()
 
-    /** Call on the main thread. */
-    fun update(change: (Settings) -> Settings) {
+    override fun update(change: (Settings) -> Settings) {
         val new = change(_settings.value)
         _settings.value = new
         prefs.edit {
