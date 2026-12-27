@@ -2,14 +2,12 @@ package com.kvrae.faraj.capture
 
 import android.accessibilityservice.AccessibilityService
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.os.Build
 import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
-import android.view.accessibility.AccessibilityWindowInfo
 import androidx.annotation.ChecksSdkIntAtLeast
 import androidx.annotation.VisibleForTesting
 import com.kvrae.faraj.MainActivity
@@ -22,7 +20,6 @@ import com.kvrae.faraj.data.detection.ScanEngine
 import com.kvrae.faraj.data.detection.ScanLog
 import com.kvrae.faraj.data.settings.SettingsStore
 import com.kvrae.faraj.domain.protection.StrikeTracker
-import com.kvrae.faraj.domain.protection.appToScan
 import com.kvrae.faraj.domain.settings.Settings
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -52,7 +49,7 @@ class ProtectionService : AccessibilityService() {
     private var blurredApp: String? = null
     private val strikes = StrikeTracker()
     private val wake = Channel<Unit>(Channel.CONFLATED)
-    private var ignoredApps = emptySet<String>()
+    private var apps: VisibleApps? = null
     private var lastCapture = 0L
 
     /** The last frame that was fully scanned and allowed; frames that look the same are skipped. */
@@ -68,7 +65,7 @@ class ProtectionService : AccessibilityService() {
         stop()
         overlay = CoverOverlay(this)
         if (canBlur) blur = BlurOverlay(this)
-        ignoredApps = findIgnoredApps()
+        apps = VisibleApps(this)
         val newScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         scope = newScope
         _connected.value = true
@@ -141,7 +138,7 @@ class ProtectionService : AccessibilityService() {
     }
 
     private suspend fun check() {
-        val app = appOnScreen()
+        val app = appToScan()
         if (app != blurredApp) clearBlur()
         if (app == null) return
         if (strikes.isLocked(app, SystemClock.elapsedRealtime())) {
@@ -180,7 +177,7 @@ class ProtectionService : AccessibilityService() {
 
         // The user may have switched apps while the model was running.
         val blocked = result.blocked || simulateDetection
-        if (!blocked || appOnScreen() != app) return
+        if (!blocked || appToScan() != app) return
         simulateDetection = false
         strikes.record(app, SystemClock.elapsedRealtime())
         coverAndClose(getString(R.string.cover_message), leavePageOf = app)
@@ -190,7 +187,7 @@ class ProtectionService : AccessibilityService() {
         val start = SystemClock.elapsedRealtime()
         val people = ScanEngine.findPeople(frame) ?: return
         val patches = withContext(Dispatchers.Default) { people.map { BlurPatch.of(frame, it) } }
-        if (appOnScreen() != app) return clearBlur()
+        if (appToScan() != app) return clearBlur()
         if (canBlur) blur?.show(patches)
         blurredApp = app
         Log.d(TAG, "Blurred ${patches.size} areas in ${SystemClock.elapsedRealtime() - start} ms")
@@ -215,7 +212,7 @@ class ProtectionService : AccessibilityService() {
             if (leavePageOf != null) {
                 delay(BACK_INTERVAL_MS)
                 var presses = 0
-                while (presses < MAX_BACK_PRESSES && foregroundApp() == leavePageOf) {
+                while (presses < MAX_BACK_PRESSES && apps?.active() == leavePageOf) {
                     performGlobalAction(GLOBAL_ACTION_BACK)
                     presses++
                     delay(BACK_INTERVAL_MS)
@@ -230,33 +227,12 @@ class ProtectionService : AccessibilityService() {
         }
     }
 
-    /** The app a detection would be blamed on, or null if everything visible is skipped. */
-    private fun appOnScreen(): String? {
-        val active = foregroundApp()
-        val visible = windows
-            .filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION && !it.isFloatingVideo() }
-            .mapNotNull { it.root?.packageName?.toString() }
-        val trusted = SettingsStore.get(this).settings.value.trustedApps
-        return appToScan(active, visible, ignoredApps + trusted)
-    }
-
-    /** Going home doesn't close these, so blaming them would cover the screen again and again. */
-    private fun AccessibilityWindowInfo.isFloatingVideo() =
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && isInPictureInPictureMode
-
-    private fun foregroundApp(): String? = rootInActiveWindow?.packageName?.toString()
+    private fun appToScan(): String? =
+        apps?.toScan(SettingsStore.get(this).settings.value.trustedApps)
 
     private suspend fun capture(): Bitmap? =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) ScreenshotTaker(this).screen()
         else withContext(Dispatchers.Default) { ScreenCaptureService.running.value?.takeFrame() }
-
-    /** Home screens and system settings stay reachable, so protection can always be turned off. */
-    private fun findIgnoredApps(): Set<String> {
-        val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
-        val launchers = packageManager.queryIntentActivities(home, PackageManager.MATCH_DEFAULT_ONLY)
-            .map { it.activityInfo.packageName }
-        return launchers.toSet() + setOf(packageName, "com.android.systemui", "com.android.settings")
-    }
 
     companion object {
         private const val TAG = "FarajProtection"
