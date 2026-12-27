@@ -2,7 +2,7 @@ package com.kvrae.faraj.settings
 
 import android.content.Context
 import androidx.core.content.edit
-import com.kvrae.faraj.detection.Strictness
+import com.kvrae.faraj.domain.detection.Strictness
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

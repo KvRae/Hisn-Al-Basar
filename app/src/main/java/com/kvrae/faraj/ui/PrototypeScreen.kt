@@ -51,8 +51,8 @@ import com.kvrae.faraj.capture.ScreenCaptureService
 import com.kvrae.faraj.detection.EngineState
 import com.kvrae.faraj.detection.ScanEngine
 import com.kvrae.faraj.detection.ScanLog
-import com.kvrae.faraj.detection.ScanResult
-import com.kvrae.faraj.detection.Strictness
+import com.kvrae.faraj.domain.detection.ScanResult
+import com.kvrae.faraj.domain.detection.Strictness
 import com.kvrae.faraj.guard.BreakPolicy
 import com.kvrae.faraj.guard.ProtectionAlerts
 import com.kvrae.faraj.settings.Settings

@@ -10,6 +10,7 @@ import com.google.ai.edge.litert.Accelerator
 import com.google.ai.edge.litert.CompiledModel
 import com.google.ai.edge.litert.Environment
 import com.google.ai.edge.litert.TensorBuffer
+import com.kvrae.faraj.domain.detection.Region
 
 /** Finds faces of any size. Not thread safe: use it on the same thread as [NsfwClassifier]. */
 class FaceFinder(private val context: Context, private val environment: Environment) : AutoCloseable {

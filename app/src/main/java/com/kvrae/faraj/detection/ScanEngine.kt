@@ -6,6 +6,11 @@ import android.os.SystemClock
 import android.util.Log
 import com.google.ai.edge.litert.Accelerator
 import com.google.ai.edge.litert.LiteRtException
+import com.kvrae.faraj.domain.detection.Region
+import com.kvrae.faraj.domain.detection.ScanResult
+import com.kvrae.faraj.domain.detection.Scores
+import com.kvrae.faraj.domain.detection.Strictness
+import com.kvrae.faraj.domain.detection.scanRegions
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,14 +27,6 @@ sealed interface EngineState {
     data class Ready(val accelerator: String) : EngineState
     data class Failed(val message: String) : EngineState
 }
-
-/** [worst] is the most suspicious region that was scanned. */
-data class ScanResult(
-    val blocked: Boolean,
-    val worst: Scores,
-    val regionsScanned: Int,
-    val inferenceMs: Long,
-)
 
 /** Owns the model. Frames are only read in memory; nothing is stored or sent anywhere. */
 object ScanEngine {

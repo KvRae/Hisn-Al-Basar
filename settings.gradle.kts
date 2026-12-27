@@ -24,5 +24,6 @@ dependencyResolutionManagement {
 
 rootProject.name = "Faraj"
 include(":app")
+include(":domain")
 include(":sites")
  

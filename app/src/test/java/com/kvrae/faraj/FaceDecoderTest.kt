@@ -1,15 +1,15 @@
 package com.kvrae.faraj
 
-import com.kvrae.faraj.detection.Face
-import com.kvrae.faraj.detection.Region
 import com.kvrae.faraj.detection.decodeFaces
+import com.kvrae.faraj.domain.detection.Face
+import com.kvrae.faraj.domain.detection.Region
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.ln
 
-class FacesTest {
+class FaceDecoderTest {
     /** 64x32 pixels: 8x4 cells of 8, then 4x2 of 16, then 2x1 of 32. */
     private val output = FloatArray((32 + 8 + 2) * 5)
 

@@ -1,5 +1,6 @@
 package com.kvrae.faraj.detection
 
+import com.kvrae.faraj.domain.detection.ScanResult
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

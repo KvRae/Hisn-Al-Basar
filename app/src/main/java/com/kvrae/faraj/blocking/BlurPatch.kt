@@ -1,7 +1,7 @@
 package com.kvrae.faraj.blocking
 
 import android.graphics.Bitmap
-import com.kvrae.faraj.detection.Region
+import com.kvrae.faraj.domain.detection.Region
 
 /** A tiny copy of part of the screen; stretched back to full size, it is a blur. */
 class BlurPatch(val region: Region, val tiny: Bitmap) {

@@ -9,7 +9,7 @@ import com.google.ai.edge.litert.Accelerator
 import com.google.ai.edge.litert.LiteRtException
 import com.kvrae.faraj.detection.NsfwClassifier
 import com.kvrae.faraj.detection.PlayServicesEnvironment
-import com.kvrae.faraj.detection.scanRegions
+import com.kvrae.faraj.domain.detection.scanRegions
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
 import org.junit.runner.RunWith

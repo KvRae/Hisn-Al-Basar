@@ -1,35 +1,4 @@
-package com.kvrae.faraj.detection
-
-/** Class probabilities, in the order the model outputs them. */
-data class Scores(
-    val drawings: Float,
-    val hentai: Float,
-    val neutral: Float,
-    val porn: Float,
-    val sexy: Float,
-) {
-    /** Nudity and sexual acts, real or drawn. */
-    val explicit get() = porn + hentai
-
-    companion object {
-        fun from(output: FloatArray): Scores {
-            require(output.size == 5) { "Expected 5 classes, got ${output.size}" }
-            return Scores(output[0], output[1], output[2], output[3], output[4])
-        }
-    }
-}
-
-enum class Strictness(val explicitThreshold: Float, val sexyThreshold: Float) {
-    RELAXED(0.85f, 0.95f),
-    BALANCED(0.70f, 0.80f),
-    STRICT(0.50f, 0.55f);
-
-    fun blocks(scores: Scores): Boolean =
-        scores.explicit >= explicitThreshold ||
-            scores.sexy >= sexyThreshold ||
-            // An image split between "porn" and "sexy" is unsafe even if neither wins alone.
-            scores.explicit + scores.sexy >= sexyThreshold
-}
+package com.kvrae.faraj.domain.detection
 
 data class Region(val left: Int, val top: Int, val right: Int, val bottom: Int)
 

@@ -9,6 +9,8 @@ import com.google.ai.edge.litert.Accelerator
 import com.google.ai.edge.litert.CompiledModel
 import com.google.ai.edge.litert.Environment
 import com.google.ai.edge.litert.TensorBuffer
+import com.kvrae.faraj.domain.detection.Region
+import com.kvrae.faraj.domain.detection.Scores
 
 private const val MODEL_ASSET = "nsfw_v1_2_0.tflite"
 private const val SIDE = 224
