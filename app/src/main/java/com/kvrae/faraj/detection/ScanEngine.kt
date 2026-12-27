@@ -39,6 +39,7 @@ object ScanEngine {
         .asCoroutineDispatcher()
     private val loading = Mutex()
     private var classifier: NsfwClassifier? = null
+    private var faceFinder: FaceFinder? = null
 
     private val _state = MutableStateFlow<EngineState>(EngineState.Idle)
     val state: StateFlow<EngineState> = _state.asStateFlow()
@@ -51,6 +52,7 @@ object ScanEngine {
             try {
                 val app = context.applicationContext
                 val environment = PlayServicesEnvironment.get(app)
+                faceFinder = FaceFinder(app, environment)
                 val used = try {
                     classifier = NsfwClassifier(app, Accelerator.GPU, environment)
                     Accelerator.GPU
@@ -69,6 +71,16 @@ object ScanEngine {
                 _state.value = EngineState.Failed(e.message ?: e.javaClass.simpleName)
                 false
             }
+        }
+    }
+
+    /** Areas showing people, or null if the face model can't run. */
+    suspend fun findPeople(bitmap: Bitmap): List<Region>? = withContext(dispatcher) {
+        try {
+            faceFinder?.find(bitmap)
+        } catch (e: LiteRtException) {
+            Log.e(TAG, "Face model failed", e)
+            null
         }
     }
 
