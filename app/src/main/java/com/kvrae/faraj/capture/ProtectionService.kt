@@ -10,9 +10,12 @@ import android.os.SystemClock
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityWindowInfo
+import androidx.annotation.ChecksSdkIntAtLeast
 import androidx.annotation.VisibleForTesting
 import com.kvrae.faraj.MainActivity
 import com.kvrae.faraj.R
+import com.kvrae.faraj.blocking.BlurOverlay
+import com.kvrae.faraj.blocking.BlurPatch
 import com.kvrae.faraj.blocking.CoverOverlay
 import com.kvrae.faraj.blocking.StrikeTracker
 import com.kvrae.faraj.detection.FrameFingerprint
@@ -45,6 +48,8 @@ import kotlinx.coroutines.withTimeoutOrNull
 class ProtectionService : AccessibilityService() {
     private var scope: CoroutineScope? = null
     private var overlay: CoverOverlay? = null
+    private var blur: BlurOverlay? = null
+    private var blurredApp: String? = null
     private val strikes = StrikeTracker()
     private val wake = Channel<Unit>(Channel.CONFLATED)
     private var ignoredApps = emptySet<String>()
@@ -62,6 +67,7 @@ class ProtectionService : AccessibilityService() {
     override fun onServiceConnected() {
         stop()
         overlay = CoverOverlay(this)
+        if (canBlur) blur = BlurOverlay(this)
         ignoredApps = findIgnoredApps()
         val newScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         scope = newScope
@@ -79,7 +85,13 @@ class ProtectionService : AccessibilityService() {
             SettingsStore.get(this@ProtectionService).settings
                 .map { it.active }
                 .distinctUntilChanged()
-                .collectLatest { active -> if (active) watch() }
+                .collectLatest { active ->
+                    if (active) try {
+                        watch()
+                    } finally {
+                        clearBlur()
+                    }
+                }
         }
     }
 
@@ -104,6 +116,8 @@ class ProtectionService : AccessibilityService() {
         scope = null
         overlay?.hide()
         overlay = null
+        clearBlur()
+        blur = null
         _connected.value = false
         if (instance === this) instance = null
     }
@@ -127,7 +141,9 @@ class ProtectionService : AccessibilityService() {
     }
 
     private suspend fun check() {
-        val app = appOnScreen() ?: return
+        val app = appOnScreen()
+        if (app != blurredApp) clearBlur()
+        if (app == null) return
         if (strikes.isLocked(app, SystemClock.elapsedRealtime())) {
             coverAndClose(getString(R.string.cover_locked), leavePageOf = null)
             return
@@ -136,10 +152,13 @@ class ProtectionService : AccessibilityService() {
         delay(lastCapture + MIN_INTERVAL_MS - SystemClock.elapsedRealtime())
         val start = SystemClock.elapsedRealtime()
         lastCapture = start
-        val frame = capture() ?: return
+        val settings = SettingsStore.get(this).settings.value
+        val blurring = settings.blurPeople && canBlur
+        val cleanFrame =
+            if (blurring && canBlur) ScreenshotTaker(this).screenWithoutOverlays() else null
+        val frame = cleanFrame ?: capture() ?: return
         val captureMs = SystemClock.elapsedRealtime() - start
 
-        val settings = SettingsStore.get(this).settings.value
         val fingerprint = withContext(Dispatchers.Default) { FrameFingerprint.of(frame) }
         val safe = lastSafe
         if (!simulateDetection && safe != null && safe.app == app && safe.settings == settings &&
@@ -149,10 +168,14 @@ class ProtectionService : AccessibilityService() {
             return
         }
         lastSafe = null
+        // Faces first: this is much faster than the full scan.
+        if (!blurring) clearBlur()
+        else if (cleanFrame != null) blurPeople(cleanFrame, app)
         val result = ScanEngine.scan(frame, settings.strictness, settings.thorough) ?: return
         frame.recycle()
         Log.d(TAG, "Scanned ${result.regionsScanned} areas in ${result.inferenceMs} ms")
-        if (!result.blocked) lastSafe = SafeFrame(app, settings, fingerprint)
+        // A frame that contains our own patches says nothing about what is behind them.
+        if (!result.blocked && (!blurring || cleanFrame != null)) lastSafe = SafeFrame(app, settings, fingerprint)
         ScanLog.add(app, captureMs, result)
 
         // The user may have switched apps while the model was running.
@@ -161,6 +184,21 @@ class ProtectionService : AccessibilityService() {
         simulateDetection = false
         strikes.record(app, SystemClock.elapsedRealtime())
         coverAndClose(getString(R.string.cover_message), leavePageOf = app)
+    }
+
+    private suspend fun blurPeople(frame: Bitmap, app: String) {
+        val start = SystemClock.elapsedRealtime()
+        val people = ScanEngine.findPeople(frame) ?: return
+        val patches = withContext(Dispatchers.Default) { people.map { BlurPatch.of(frame, it) } }
+        if (appOnScreen() != app) return clearBlur()
+        if (canBlur) blur?.show(patches)
+        blurredApp = app
+        Log.d(TAG, "Blurred ${patches.size} areas in ${SystemClock.elapsedRealtime() - start} ms")
+    }
+
+    private fun clearBlur() {
+        if (canBlur) blur?.hide()
+        blurredApp = null
     }
 
     /**
@@ -172,6 +210,7 @@ class ProtectionService : AccessibilityService() {
         val cover = overlay ?: return
         try {
             cover.show(message)
+            clearBlur()
             val end = SystemClock.elapsedRealtime() + COVER_MS
             if (leavePageOf != null) {
                 delay(BACK_INTERVAL_MS)
@@ -221,6 +260,10 @@ class ProtectionService : AccessibilityService() {
 
     companion object {
         private const val TAG = "FarajProtection"
+
+        @get:ChecksSdkIntAtLeast(api = Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+        val canBlur get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
+
         /** Android rejects accessibility screenshots taken less than 333 ms apart. */
         private const val MIN_INTERVAL_MS = 350L
         private const val IDLE_INTERVAL_MS = 1_000L
