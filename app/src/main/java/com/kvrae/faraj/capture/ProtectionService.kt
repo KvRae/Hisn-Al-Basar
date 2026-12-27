@@ -11,7 +11,6 @@ import android.view.accessibility.AccessibilityEvent
 import androidx.annotation.VisibleForTesting
 import com.kvrae.faraj.MainActivity
 import com.kvrae.faraj.R
-import com.kvrae.faraj.blocking.CoverOverlay
 import com.kvrae.faraj.blocking.PeopleBlur
 import com.kvrae.faraj.data.detection.FrameFingerprint
 import com.kvrae.faraj.data.detection.ScanEngine
@@ -42,7 +41,7 @@ import kotlinx.coroutines.withTimeoutOrNull
  */
 class ProtectionService : AccessibilityService() {
     private var scope: CoroutineScope? = null
-    private var overlay: CoverOverlay? = null
+    private var closer: AppCloser? = null
     private var blur: PeopleBlur? = null
     private val strikes = StrikeTracker()
     private val wake = Channel<Unit>(Channel.CONFLATED)
@@ -60,9 +59,10 @@ class ProtectionService : AccessibilityService() {
 
     override fun onServiceConnected() {
         stop()
-        overlay = CoverOverlay(this)
         blur = PeopleBlur(this)
-        apps = VisibleApps(this)
+        val visibleApps = VisibleApps(this)
+        apps = visibleApps
+        closer = AppCloser(this, visibleApps)
         val newScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         scope = newScope
         _connected.value = true
@@ -108,8 +108,6 @@ class ProtectionService : AccessibilityService() {
     private fun stop() {
         scope?.cancel()
         scope = null
-        overlay?.hide()
-        overlay = null
         blur?.clear()
         blur = null
         _connected.value = false
@@ -139,7 +137,8 @@ class ProtectionService : AccessibilityService() {
         blur?.clearUnlessFor(app)
         if (app == null) return
         if (strikes.isLocked(app, SystemClock.elapsedRealtime())) {
-            coverAndClose(getString(R.string.cover_locked), leavePageOf = null)
+            blur?.clear()
+            closer?.close(getString(R.string.cover_locked), leavePageOf = null)
             return
         }
 
@@ -177,36 +176,8 @@ class ProtectionService : AccessibilityService() {
         if (!blocked || appToScan() != app) return
         simulateDetection = false
         strikes.record(app, SystemClock.elapsedRealtime())
-        coverAndClose(getString(R.string.cover_message), leavePageOf = app)
-    }
-
-    /**
-     * Scanning is paused meanwhile, so the cover never ends up in a screenshot.
-     * Android doesn't let us close another app, so we back out of the page in [leavePageOf]
-     * behind the cover. Reopening the app then doesn't show the same content.
-     */
-    private suspend fun coverAndClose(message: String, leavePageOf: String?) {
-        val cover = overlay ?: return
-        try {
-            cover.show(message)
-            blur?.clear()
-            val end = SystemClock.elapsedRealtime() + COVER_MS
-            if (leavePageOf != null) {
-                delay(BACK_INTERVAL_MS)
-                var presses = 0
-                while (presses < MAX_BACK_PRESSES && apps?.active() == leavePageOf) {
-                    performGlobalAction(GLOBAL_ACTION_BACK)
-                    presses++
-                    delay(BACK_INTERVAL_MS)
-                }
-                Log.i(TAG, "Backed out with $presses presses")
-            }
-            delay(end - SystemClock.elapsedRealtime())
-            performGlobalAction(GLOBAL_ACTION_HOME)
-            delay(HOME_ANIMATION_MS)
-        } finally {
-            cover.hide()
-        }
+        closer?.close(getString(R.string.cover_message), leavePageOf = app)
+        blur?.clear()
     }
 
     private fun appToScan(): String? =
@@ -222,10 +193,6 @@ class ProtectionService : AccessibilityService() {
         private const val MIN_INTERVAL_MS = 350L
         private const val IDLE_INTERVAL_MS = 1_000L
         private const val RETRY_LOAD_MS = 15_000L
-        private const val COVER_MS = 3_000L
-        private const val BACK_INTERVAL_MS = 400L
-        private const val MAX_BACK_PRESSES = 6
-        private const val HOME_ANIMATION_MS = 600L
 
         /** Set by the setup dialog so the user lands back in it. Main thread only. */
         var returnToAppWhenEnabled = false
