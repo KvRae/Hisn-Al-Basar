@@ -1,0 +1,5 @@
+<resources>
+    <string name="sites_name">Faraj site blocking</string>
+    <string name="sites_channel">Site blocking</string>
+    <string name="sites_notification">Adult sites are blocked</string>
+</resources>

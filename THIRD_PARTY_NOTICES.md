@@ -1,0 +1,47 @@
+# Third-party notices
+
+## Files included in this repository
+
+### NSFW detection model
+
+- File: `app/src/main/assets/nsfw_v1_2_0.tflite`
+- Source: [GantMan/nsfw_model, release 1.2.0](https://github.com/GantMan/nsfw_model/releases/tag/1.2.0)
+- Licence: MIT, Copyright (c) 2020 The nsfw_model Developers
+- Full text: [`app/src/main/assets/licenses/nsfw_model.txt`](app/src/main/assets/licenses/nsfw_model.txt)
+
+The upstream licence notes that the project also contains third-party material under other licences.
+
+### Adult-site blocklist
+
+- File: `sites/src/main/assets/blocklist.bin`, hashed from the source by `tools/build_blocklist.py`
+- Source: [StevenBlack/hosts](https://github.com/StevenBlack/hosts), "porn-only" list
+- Licence of that repository: MIT, Copyright © 2026 Steven Black
+- Full text: [`sites/src/main/assets/licenses/stevenblack_hosts.txt`](sites/src/main/assets/licenses/stevenblack_hosts.txt)
+
+**Not yet reviewed:** the list is itself merged from other sources. Their individual
+licences have not been checked.
+
+### Gradle wrapper
+
+- Files: `gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.jar`
+- Source: [Gradle](https://github.com/gradle/gradle)
+- Licence: Apache License 2.0
+
+## Libraries downloaded by the build
+
+Main direct dependencies, with the licence each one declares. Versions are in
+`gradle/libs.versions.toml`. This is not a complete list of transitive dependencies.
+
+| Library | Licence |
+| --- | --- |
+| [OkHttp](https://github.com/square/okhttp) | Apache License 2.0 |
+| Kotlin and kotlinx.coroutines | Apache License 2.0 |
+| AndroidX and Jetpack Compose | Apache License 2.0 |
+| LiteRT in Google Play services (`play-services-litert`) | Android Software Development Kit License |
+| JUnit 4 (tests only) | Eclipse Public License 1.0 |
+
+## Online service
+
+Site blocking sends DNS lookups to
+[Cloudflare 1.1.1.1 for Families](https://developers.cloudflare.com/1.1.1.1/setup/#1111-for-families).
+It is a service with its own terms and privacy policy, not code included here.

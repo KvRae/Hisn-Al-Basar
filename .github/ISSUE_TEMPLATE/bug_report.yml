@@ -1,0 +1,51 @@
+name: Bug report
+description: Something doesn't work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Don't attach explicit images, and remove private details from
+        screenshots and logs. For a missed or wrong block, describe the content in words.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Screen scanning (something was missed)
+        - Screen scanning (something harmless was blocked)
+        - Cover, back-out or app lock
+        - Site blocking
+        - Setup, alerts or restart
+        - Banking break or never-scanned apps
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Phone and Android version
+      placeholder: Redmi 13C, Android 15
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version or commit
+  - type: textarea
+    id: extra
+    attributes:
+      label: Settings and logs
+      description: Strictness, small-image checking, other VPN or Private DNS, relevant log lines.

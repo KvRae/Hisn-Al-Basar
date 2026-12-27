@@ -1,0 +1,148 @@
+# Faraj
+
+[![CI](https://github.com/KvRae/Faraj/actions/workflows/ci.yml/badge.svg)](https://github.com/KvRae/Faraj/actions/workflows/ci.yml)
+
+An Android app that blocks porn, nudity and other NSFW content on the phone. It is meant for
+adults who want help with self-control, and for parents.
+
+> **Early prototype.** Faraj is not on Google Play yet, and its detection accuracy on real
+> content has not been measured. Don't rely on it as your only protection.
+
+## What it does
+
+- **Screen protection** checks what is on the screen with a model that runs on the phone. On a
+  detection, it covers the screen, backs out of the page and returns to the home screen.
+- **App lock** keeps the app closed for 30 seconds after a detection, or for 5 minutes after
+  three detections within 10 minutes.
+- **Site blocking** filters adult sites in every app and browser through a local, DNS-only VPN. It also
+  turns on safe search, and Restricted Mode on YouTube.
+- **Alerts** warn you when screen protection has stopped and link to the setting that turns it
+  back on.
+- **Banking support** covers apps that refuse to run beside an accessibility service: 5-minute
+  breaks, twice in 24 hours, and a list of up to five apps that are never scanned.
+
+Three strictness levels and an optional, slower check for small images are available in the app.
+
+## How it works
+
+### Screen protection
+
+1. An accessibility service reacts to screen changes, and also checks every second because
+   video often sends no events.
+2. It takes a screenshot (Android 11 and later) or reads a frame from screen capture
+   (Android 7 to 10). Frames that look the same as the last safe one are skipped.
+3. The frame is split into overlapping areas, since shrinking a whole screen to the model's
+   224 × 224 input would hide small pictures.
+4. [LiteRT](https://ai.google.dev/edge/litert), supplied by Google Play services, scores each area on the GPU, or on the CPU if the
+   GPU isn't available. Scanning stops at the first area above the threshold.
+
+### Site blocking
+
+The VPN receives DNS lookups only; other traffic goes out directly. Lookups are checked against
+a bundled list of hashed domain names and a few adult endings and keywords. The rest go to
+Cloudflare for Families over encrypted DNS (DoH), which filters again.
+
+## Status
+
+| Feature | State |
+| --- | --- |
+| Screen scanning | Works on one phone (Redmi 13C, Android 15) |
+| Model output | Matches the desktop result on the same phone |
+| Cover, back-out and app lock | Work on the same phone with a **simulated** detection |
+| Detection accuracy on real content | Not measured |
+| Site blocking | Built, not yet verified on a phone |
+| Banking break and stopped-protection alerts | Built, not yet verified on a phone |
+| Behaviour after a restart | Built, not yet verified on a phone |
+| Screen capture on Android 7 to 10 | Built, not yet verified on a phone |
+| Blurring pictures of people | Planned, not built |
+
+### Known limitations
+
+- Detection makes mistakes in both directions: it can miss explicit content and block harmless images.
+- Content can be visible briefly before it is scanned and covered.
+- Faraj can be turned off in the app or in Android's settings, and it can be uninstalled. There is no PIN or
+  parent lock.
+- Screens that an app protects from screenshots can't be scanned.
+- On Android 7 to 10, screen capture must be allowed again after every restart.
+- Some phones stop background apps. Setup links to the battery and, on Xiaomi phones, autostart settings.
+- Another VPN can't run at the same time as site blocking. A Private DNS server chosen in
+  Android's settings bypasses it, as can apps with their own encrypted DNS that isn't on the block list.
+
+## Privacy
+
+- Screen images are checked on the phone and kept in memory only while being checked. They are
+  never saved or sent.
+- Recent scan results (app name, scores and timings, no images) are kept in memory only.
+- When site blocking is on, the names of the sites and services that the phone contacts are sent, encrypted, to
+  Cloudflare, except those blocked on the phone. Faraj doesn't log them and can't see page contents.
+- Faraj has no account, ads or analytics code of its own. Google Play services supplies the model runtime.
+- Settings, including the list of never-scanned apps, are stored on the phone. Android's own backup is
+  currently enabled and may include them.
+
+Screen protection and site blocking each ask for consent before they start.
+
+## Requirements
+
+- **To run:** Android 7.0 (API 24) or later, with Google Play services.
+- **To build:** a recent Android Studio, or a JDK (17 or later) and the Android SDK with platform 37. Gradle
+  itself runs on JDK 25 and downloads it if needed.
+
+## Build and test
+
+```sh
+git clone https://github.com/KvRae/Faraj.git
+cd Faraj
+
+./gradlew :app:assembleDebug                               # build
+./gradlew :app:installDebug                                # install on a connected phone
+./gradlew :app:testDebugUnitTest :sites:testDebugUnitTest  # unit tests
+./gradlew :app:lintDebug :sites:lintDebug                  # lint
+./gradlew :app:connectedDebugAndroidTest                   # tests that need a phone
+```
+
+To try the cover without explicit content, turn protection on in a debug build, open an app that is scanned and
+run:
+
+```sh
+adb shell am broadcast -n com.kvrae.faraj/.SimulateDetectionReceiver
+```
+
+## Project layout
+
+```text
+app/                 The app: package com.kvrae.faraj
+  capture/           Accessibility service, and screen capture for Android 7 to 10
+  detection/         Model, scan areas, skipping of unchanged frames
+  blocking/          Screen cover and app lock
+  guard/             Stopped-protection alerts, banking break, never-scanned apps
+  settings/          Stored settings
+  setup/, ui/        Setup steps and Compose screens
+sites/               Site blocking: DNS-only VPN, rules and blocklist
+tools/               Blocklist generator
+```
+
+## Updating the blocklist
+
+This needs Python 3.9 or later. Run it from the project folder:
+
+```sh
+curl -fL -o hosts.txt https://raw.githubusercontent.com/StevenBlack/hosts/master/alternates/porn-only/hosts
+python3 tools/build_blocklist.py hosts.txt sites/src/main/assets/blocklist.bin
+```
+
+The source list changes over time, so the result will differ from the committed file. Run the `sites` unit tests afterwards.
+
+## Credits
+
+- Detection model: [GantMan/nsfw_model](https://github.com/GantMan/nsfw_model) 1.2.0, MIT
+- Blocklist: derived from [StevenBlack/hosts](https://github.com/StevenBlack/hosts), MIT. That list
+  merges other sources whose licences have not been reviewed yet.
+- HTTP client: [OkHttp](https://github.com/square/okhttp), Apache 2.0
+
+See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for details, and
+[CONTRIBUTING.md](CONTRIBUTING.md) to help.
+
+## Licence
+
+No licence has been chosen for Faraj yet. Until one is added, no permission is given to use, copy or distribute
+the project's own code. Third-party parts keep their own licences.
