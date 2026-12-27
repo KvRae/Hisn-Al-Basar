@@ -110,16 +110,22 @@ adb shell am broadcast -n com.kvrae.faraj/.SimulateDetectionReceiver
 ## Project layout
 
 ```text
+domain/              Rules and models. Plain Kotlin, so it can't depend on Android
+  detection/         Scores, strictness, scan areas
+  protection/        App lock, banking break, alerts, choice of app to scan
+  settings/, setup/  Settings and their repository interface, setup steps
 app/                 The app: package com.kvrae.faraj
-  capture/           Accessibility service, and screen capture for Android 7 to 10
-  detection/         Model, scan areas, skipping of unchanged frames
-  blocking/          Screen cover and app lock
-  guard/             Stopped-protection alerts, banking break, never-scanned apps
-  settings/          Stored settings
-  setup/, ui/        Setup steps and Compose screens
+  data/              Stored settings, detection models, installed apps, photos
+  capture/           Accessibility service, screen watcher, screenshots
+  blocking/          Screen cover and blur
+  guard/, setup/     Alerts, and shortcuts to Android's settings screens
+  ui/                Compose screens and the ViewModel, one folder per section
 sites/               Site blocking: DNS-only VPN, rules and blocklist
-tools/               Blocklist generator
+tools/               Blocklist generator and face model conversion
 ```
+
+Screens and services depend on `data` and `domain`; `domain` depends on neither. Don't rename or move
+`capture/ProtectionService`: Android stores its name, so protection would switch off on every phone that updates.
 
 ## Updating the blocklist
 
