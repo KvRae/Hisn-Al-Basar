@@ -54,7 +54,7 @@ Cloudflare for Families over encrypted DNS (DoH), which filters again.
 | Banking break and stopped-protection alerts | Built, not yet verified on a phone |
 | Behaviour after a restart | Built, not yet verified on a phone |
 | Screen capture on Android 7 to 10 | Built, not yet verified on a phone |
-| Blurring pictures of people | Planned, not built |
+| Blurring pictures of people (Android 14+) | Face model tested on the phone; the on-screen blur is not checked yet |
 
 ### Known limitations
 
