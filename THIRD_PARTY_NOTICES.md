@@ -11,6 +11,14 @@
 
 The upstream licence notes that the project also contains third-party material under other licences.
 
+### Face detection model
+
+- Files: `app/src/main/assets/faces_832x384.tflite` and `faces_384x832.tflite`, converted with
+  `tools/convert_face_model.py`
+- Source: [YuNet, 2023mar](https://huggingface.co/opencv/face_detection_yunet)
+- Licence: MIT, Copyright (c) 2020 Shiqi Yu
+- Full text: [`app/src/main/assets/licenses/yunet.txt`](app/src/main/assets/licenses/yunet.txt)
+
 ### Adult-site blocklist
 
 - File: `sites/src/main/assets/blocklist.bin`, hashed from the source by `tools/build_blocklist.py`
