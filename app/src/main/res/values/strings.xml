@@ -2,7 +2,7 @@
     <string name="app_name">Faraj</string>
     <string name="accessibility_description">Lets Faraj check what is on your screen for nudity and sexual images. When it finds some, it covers the screen and returns to the home screen. Images are checked on this phone and are never saved or sent.</string>
     <string name="disclosure_title">Before you start</string>
-    <string name="disclosure_body">Faraj uses Android\'s Accessibility Service to protect you from nudity and sexual images.\n\nWhile protection is on, Faraj:\n\n• sees which app is open\n• takes pictures of your screen and checks them on this phone\n• covers the screen and returns to the home screen when it detects such images\n\nScreen pictures may include private content such as messages. They are kept in memory only while being checked. They are never saved, sent or shared.\n\nYou can turn protection off at any time in Faraj or in Android settings.\n\nDo you agree to this use of the Accessibility Service?</string>
+    <string name="disclosure_body">Faraj uses Android\'s Accessibility Service to protect you from nudity and sexual images.\n\nWhile protection is on, Faraj:\n\n• sees which app is open\n• takes pictures of your screen and checks them on this phone\n• covers the screen and returns to the home screen when it detects such images\n• blurs pictures of people, if you turn that on\n\nScreen pictures may include private content such as messages. They are kept in memory only while being checked. They are never saved, sent or shared.\n\nYou can turn protection off at any time in Faraj or in Android settings.\n\nDo you agree to this use of the Accessibility Service?</string>
     <string name="accept">I agree</string>
     <string name="decline">No thanks</string>
     <string name="protection">Protection</string>
@@ -70,4 +70,6 @@
     <string name="trusted_explanation">Choose up to %1$d banking or payment apps. Faraj takes no pictures while one of them fills the screen. Browsers, social and media apps can\'t be chosen.</string>
     <string name="cancel">Cancel</string>
     <string name="close">Close</string>
+    <string name="blur_people">Blur pictures of people</string>
+    <string name="blur_needs_android_14">Blurring pictures of people needs Android 14 or newer.</string>
 </resources>

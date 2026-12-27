@@ -236,6 +236,13 @@ private fun Dashboard(
                 update { it.copy(thorough = on) }
             }
         }
+        item {
+            if (ProtectionService.canBlur) {
+                ToggleRow(stringResource(R.string.blur_people), settings.blurPeople) { on ->
+                    update { it.copy(blurPeople = on) }
+                }
+            } else Text(stringResource(R.string.blur_needs_android_14))
+        }
         item { SiteBlockingToggle() }
         item { BankingSection(settings, now, connected, update) }
         item { PhotoTest(settings, engine is EngineState.Ready) }
