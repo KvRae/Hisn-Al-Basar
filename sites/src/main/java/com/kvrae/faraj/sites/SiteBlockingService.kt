@@ -5,28 +5,18 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Intent
 import android.content.pm.ServiceInfo
-import android.net.ConnectivityManager
-import android.net.Network
 import android.net.VpnService
 import android.os.Build
-import android.os.ParcelFileDescriptor
-import android.system.ErrnoException
-import android.system.Os
-import android.system.OsConstants
-import android.system.StructPollfd
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
-import java.io.FileDescriptor
-import java.io.IOException
-import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * A VPN that only receives DNS lookups. All other traffic uses the normal connection directly, so
  * Faraj never sees page contents. Host names are not logged.
  */
 class SiteBlockingService : VpnService() {
-    private var tunnel: Tunnel? = null
+    private var tunnel: DnsTunnel? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         showNotification()
@@ -51,14 +41,14 @@ class SiteBlockingService : VpnService() {
         super.onDestroy()
     }
 
-    private fun open(): Tunnel? = try {
+    private fun open(): DnsTunnel? = try {
         val builder = Builder()
             .setSession(getString(R.string.sites_name))
             .addAddress("10.111.222.1", 32)
             .addAddress("fd66:6172:616a::1", 128)
             .addDnsServer(DNS_ADDRESS)
             .addRoute(DNS_ADDRESS, 32)
-            .setMtu(MTU)
+            .setMtu(DnsTunnel.MTU)
             .setBlocking(false)
             // Our own lookups must not loop back into the tunnel.
             .addDisallowedApplication(packageName)
@@ -69,7 +59,9 @@ class SiteBlockingService : VpnService() {
         packageManager.getLaunchIntentForPackage(packageName)?.let {
             builder.setConfigureIntent(PendingIntent.getActivity(this, 0, it, PendingIntent.FLAG_IMMUTABLE))
         }
-        builder.establish()?.let { Tunnel(it).apply { start() } }
+        builder.establish()?.let {
+            DnsTunnel(this, it, ::showReachability, onFailure = ::stopSelf).apply { start() }
+        }
     } catch (e: IllegalStateException) {
         Log.e(TAG, "Could not start", e)
         null
@@ -78,100 +70,9 @@ class SiteBlockingService : VpnService() {
         null
     }
 
-    private inner class Tunnel(private val vpn: ParcelFileDescriptor) {
-        private val resolver = FamilyResolver()
-        private val answerer =
-            DnsAnswerer(Rules(BlockList.read(assets.open("blocklist.bin"))), resolver, ::track)
-        private val stopPipe = Os.pipe()
-        private val failures = AtomicInteger()
-        private val writeLock = Any()
-        private var closed = false // guarded by writeLock
-        private val connectivity = getSystemService(ConnectivityManager::class.java)
-        private val networkCallback = object : ConnectivityManager.NetworkCallback() {
-            override fun onAvailable(network: Network) = resolver.onNetworkChanged()
-        }
-        private val thread = Thread(::run, "faraj-dns")
-
-        fun start() {
-            connectivity.registerDefaultNetworkCallback(networkCallback)
-            thread.start()
-        }
-
-        fun close() {
-            connectivity.unregisterNetworkCallback(networkCallback)
-            // Closing a descriptor doesn't wake a waiting thread, so signal it instead.
-            Os.close(stopPipe[1])
-            thread.join(1_000)
-            synchronized(writeLock) {
-                closed = true
-                vpn.close()
-            }
-            Os.close(stopPipe[0])
-            resolver.close()
-        }
-
-        private fun run() {
-            val buffer = ByteArray(MTU)
-            val input = pollFor(vpn.fileDescriptor)
-            val stop = pollFor(stopPipe[0])
-            try {
-                while (true) {
-                    Os.poll(arrayOf(input, stop), -1)
-                    if (stop.revents.toInt() != 0) return
-                    if (input.revents.toInt() and OsConstants.POLLIN == 0) return
-                    val length = try {
-                        Os.read(vpn.fileDescriptor, buffer, 0, buffer.size)
-                    } catch (e: ErrnoException) {
-                        if (e.errno == OsConstants.EAGAIN || e.errno == OsConstants.EINTR) continue
-                        throw e
-                    }
-                    UdpPacket.parse(buffer, length)?.let(::handle)
-                }
-            } catch (e: ErrnoException) {
-                Log.e(TAG, "Tunnel failed", e)
-                stopSelf()
-            }
-        }
-
-        private fun pollFor(descriptor: FileDescriptor) = StructPollfd().apply {
-            fd = descriptor
-            events = OsConstants.POLLIN.toShort()
-        }
-
-        private fun handle(packet: UdpPacket) {
-            if (packet.targetPort != 53) return
-            val query = DnsQuery.parse(packet.payload) ?: return
-            answerer.answer(query) { reply(packet, it) }
-        }
-
-        /** Several failures in a row mean this network blocks the filter, or there is no internet. */
-        private fun track(success: Boolean) {
-            val unreachable = if (success) {
-                failures.set(0)
-                false
-            } else failures.incrementAndGet() >= MAX_FAILURES
-            synchronized(writeLock) {
-                if (!closed && (success || unreachable)) {
-                    SiteBlocking.mutableState.value =
-                        if (unreachable) SiteBlockingState.UNREACHABLE else SiteBlockingState.ON
-                }
-            }
-        }
-
-        private fun reply(query: UdpPacket, answer: ByteArray) {
-            if (answer.size > MTU - 28) return
-            val bytes = query.replyWith(answer).toBytes()
-            synchronized(writeLock) {
-                if (closed) return
-                try {
-                    Os.write(vpn.fileDescriptor, bytes, 0, bytes.size)
-                } catch (e: ErrnoException) {
-                    Log.w(TAG, "Reply dropped", e)
-                } catch (e: IOException) {
-                    Log.w(TAG, "Reply dropped", e)
-                }
-            }
-        }
+    private fun showReachability(unreachable: Boolean) {
+        SiteBlocking.mutableState.value =
+            if (unreachable) SiteBlockingState.UNREACHABLE else SiteBlockingState.ON
     }
 
     private fun showNotification() {
@@ -201,9 +102,6 @@ class SiteBlockingService : VpnService() {
         const val TAG = "FarajSites"
         const val CHANNEL = "sites"
         const val DNS_ADDRESS = "10.111.222.2"
-        /** Large enough for any DNS answer in one piece. */
-        const val MTU = 16_384
-        const val MAX_FAILURES = 5
 
         val PUBLIC_DNS_V4 = listOf(
             "8.8.8.8", "8.8.4.4", "1.1.1.1", "1.0.0.1", "9.9.9.9", "149.112.112.112",
