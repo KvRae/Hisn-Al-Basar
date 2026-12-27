@@ -29,6 +29,11 @@ The upstream licence notes that the project also contains third-party material u
 **Not yet reviewed:** the list is itself merged from other sources. Their individual
 licences have not been checked.
 
+### Test picture
+
+- File: `app/src/androidTest/assets/chat.png`, a drawn contact list
+- Faces: NASA portraits of the Apollo 11 crew and Eileen Collins, public domain
+
 ### Gradle wrapper
 
 - Files: `gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.jar`
