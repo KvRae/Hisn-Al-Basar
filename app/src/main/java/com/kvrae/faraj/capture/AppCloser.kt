@@ -16,9 +16,10 @@ class AppCloser(private val service: AccessibilityService, private val apps: Vis
     private val cover = CoverOverlay(service)
 
     /** Suspends until the cover is gone, so it never ends up in a screenshot. */
-    suspend fun close(message: String, leavePageOf: String?) {
+    suspend fun close(message: String, leavePageOf: String?, onCovered: () -> Unit) {
         try {
             cover.show(message)
+            onCovered()
             val end = SystemClock.elapsedRealtime() + COVER_MS
             if (leavePageOf != null) backOutOf(leavePageOf)
             delay(end - SystemClock.elapsedRealtime())

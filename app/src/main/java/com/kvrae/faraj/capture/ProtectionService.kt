@@ -2,29 +2,13 @@ package com.kvrae.faraj.capture
 
 import android.accessibilityservice.AccessibilityService
 import android.content.Intent
-import android.graphics.Bitmap
-import android.os.Build
-import android.os.PowerManager
-import android.os.SystemClock
-import android.util.Log
 import android.view.accessibility.AccessibilityEvent
-import androidx.annotation.VisibleForTesting
 import com.kvrae.faraj.MainActivity
-import com.kvrae.faraj.R
-import com.kvrae.faraj.blocking.PeopleBlur
-import com.kvrae.faraj.data.detection.FrameFingerprint
-import com.kvrae.faraj.data.detection.ScanEngine
-import com.kvrae.faraj.data.detection.ScanLog
 import com.kvrae.faraj.data.settings.SettingsStore
-import com.kvrae.faraj.domain.protection.StrikeTracker
-import com.kvrae.faraj.domain.settings.Settings
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -32,65 +16,38 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * Watches the screen and applies one fixed rule: score above the threshold -> cover, then go home.
- * Nothing is scanned until the user has consented and switched protection on.
+ * Android's entry point for protection. Nothing is scanned until the user has consented and
+ * switched protection on; the work itself is done by [ScreenWatcher].
+ *
+ * Don't rename or move this class: Android stores its name, so protection would switch off on
+ * every phone that updates.
  */
 class ProtectionService : AccessibilityService() {
     private var scope: CoroutineScope? = null
-    private var closer: AppCloser? = null
-    private var blur: PeopleBlur? = null
-    private val strikes = StrikeTracker()
-    private val wake = Channel<Unit>(Channel.CONFLATED)
-    private var apps: VisibleApps? = null
-    private var lastCapture = 0L
-
-    /** The last frame that was fully scanned and allowed; frames that look the same are skipped. */
-    private var lastSafe: SafeFrame? = null
-
-    private class SafeFrame(
-        val app: String,
-        val settings: Settings,
-        val fingerprint: FrameFingerprint,
-    )
+    private var watcher: ScreenWatcher? = null
 
     override fun onServiceConnected() {
         stop()
-        blur = PeopleBlur(this)
-        val visibleApps = VisibleApps(this)
-        apps = visibleApps
-        closer = AppCloser(this, visibleApps)
-        val newScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-        scope = newScope
-        _connected.value = true
         instance = this
-        SettingsStore.get(this).update { it.copy(everStarted = true, breakUntil = 0) }
-        if (returnToAppWhenEnabled) {
-            returnToAppWhenEnabled = false
-            startActivity(
-                Intent(this, MainActivity::class.java)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-            )
-        }
-        newScope.launch {
-            SettingsStore.get(this@ProtectionService).settings
-                .map { it.active }
-                .distinctUntilChanged()
-                .collectLatest { active ->
-                    if (active) try {
-                        watch()
-                    } finally {
-                        blur?.clear()
-                    }
-                }
+        _connected.value = true
+        val settings = SettingsStore.get(this)
+        settings.update { it.copy(everStarted = true, breakUntil = 0) }
+        if (returnToAppWhenEnabled) openApp()
+
+        val newWatcher = ScreenWatcher(this, settings)
+        watcher = newWatcher
+        scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).also {
+            it.launch {
+                settings.settings.map { s -> s.active }.distinctUntilChanged()
+                    .collectLatest { active -> if (active) newWatcher.watch() }
+            }
         }
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        wake.trySend(Unit)
+        watcher?.onScreenChanged()
     }
 
     override fun onInterrupt() = Unit
@@ -105,111 +62,34 @@ class ProtectionService : AccessibilityService() {
         super.onDestroy()
     }
 
+    private fun openApp() {
+        returnToAppWhenEnabled = false
+        startActivity(
+            Intent(this, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        )
+    }
+
     private fun stop() {
         scope?.cancel()
         scope = null
-        blur?.clear()
-        blur = null
+        watcher = null
         _connected.value = false
         if (instance === this) instance = null
     }
 
-    private suspend fun watch() {
-        while (!ScanEngine.load(this)) delay(RETRY_LOAD_MS)
-        val power = getSystemService(PowerManager::class.java)
-        while (true) {
-            // Video often sends no events, so also scan on a timer.
-            withTimeoutOrNull(IDLE_INTERVAL_MS) { wake.receive() }
-            if (!power.isInteractive) continue
-            try {
-                check()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.e(TAG, "Scan failed", e)
-                delay(IDLE_INTERVAL_MS)
-            }
-        }
-    }
-
-    private suspend fun check() {
-        val app = appToScan()
-        blur?.clearUnlessFor(app)
-        if (app == null) return
-        if (strikes.isLocked(app, SystemClock.elapsedRealtime())) {
-            blur?.clear()
-            closer?.close(getString(R.string.cover_locked), leavePageOf = null)
-            return
-        }
-
-        delay(lastCapture + MIN_INTERVAL_MS - SystemClock.elapsedRealtime())
-        val start = SystemClock.elapsedRealtime()
-        lastCapture = start
-        val settings = SettingsStore.get(this).settings.value
-        val blurring = settings.blurPeople && PeopleBlur.isSupported
-        val cleanFrame =
-            if (blurring && PeopleBlur.isSupported) ScreenshotTaker(this).screenWithoutOverlays() else null
-        val frame = cleanFrame ?: capture() ?: return
-        val captureMs = SystemClock.elapsedRealtime() - start
-
-        val fingerprint = withContext(Dispatchers.Default) { FrameFingerprint.of(frame) }
-        val safe = lastSafe
-        if (!simulateDetection && safe != null && safe.app == app && safe.settings == settings &&
-            safe.fingerprint.looksLike(fingerprint)
-        ) {
-            frame.recycle()
-            return
-        }
-        lastSafe = null
-        // Faces first: this is much faster than the full scan.
-        if (!blurring) blur?.clear()
-        else if (cleanFrame != null) blur?.update(cleanFrame, app) { appToScan() == app }
-        val result = ScanEngine.scan(frame, settings.strictness, settings.thorough) ?: return
-        frame.recycle()
-        Log.d(TAG, "Scanned ${result.regionsScanned} areas in ${result.inferenceMs} ms")
-        // A frame that contains our own patches says nothing about what is behind them.
-        if (!result.blocked && (!blurring || cleanFrame != null)) lastSafe = SafeFrame(app, settings, fingerprint)
-        ScanLog.add(app, captureMs, result)
-
-        // The user may have switched apps while the model was running.
-        val blocked = result.blocked || simulateDetection
-        if (!blocked || appToScan() != app) return
-        simulateDetection = false
-        strikes.record(app, SystemClock.elapsedRealtime())
-        closer?.close(getString(R.string.cover_message), leavePageOf = app)
-        blur?.clear()
-    }
-
-    private fun appToScan(): String? =
-        apps?.toScan(SettingsStore.get(this).settings.value.trustedApps)
-
-    private suspend fun capture(): Bitmap? =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) ScreenshotTaker(this).screen()
-        else withContext(Dispatchers.Default) { ScreenCaptureService.running.value?.takeFrame() }
-
     companion object {
-        private const val TAG = "FarajProtection"
-        /** Android rejects accessibility screenshots taken less than 333 ms apart. */
-        private const val MIN_INTERVAL_MS = 350L
-        private const val IDLE_INTERVAL_MS = 1_000L
-        private const val RETRY_LOAD_MS = 15_000L
-
         /** Set by the setup dialog so the user lands back in it. Main thread only. */
         var returnToAppWhenEnabled = false
 
-        /** Treats the next scan as a detection. Only the debug build's receiver sets this. */
-        @Volatile
-        @VisibleForTesting
-        var simulateDetection = false
-
         private val _connected = MutableStateFlow(false)
         private var instance: ProtectionService? = null
+
+        val connected: StateFlow<Boolean> = _connected.asStateFlow()
 
         /** Really switches the service off in Android's settings. Only the user can undo it. */
         fun turnOff() {
             instance?.disableSelf()
         }
-
-        val connected: StateFlow<Boolean> = _connected.asStateFlow()
     }
 }
