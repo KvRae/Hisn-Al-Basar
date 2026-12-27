@@ -9,8 +9,6 @@ class RestartReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val expected = intent.action == Intent.ACTION_BOOT_COMPLETED ||
             intent.action == Intent.ACTION_MY_PACKAGE_REPLACED
-        if (expected && SiteBlocking.isEnabled(context) &&
-            SiteBlocking.permissionIntent(context) == null
-        ) SiteBlocking.start(context)
+        if (expected) SiteBlocking.resume(context)
     }
 }

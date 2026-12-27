@@ -5,6 +5,7 @@ import android.content.Intent
 import android.view.accessibility.AccessibilityEvent
 import com.kvrae.faraj.MainActivity
 import com.kvrae.faraj.data.settings.SettingsStore
+import com.kvrae.faraj.sites.SiteBlocking
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -35,6 +36,8 @@ class ProtectionService : AccessibilityService() {
         val settings = SettingsStore.get(this)
         settings.update { it.copy(everStarted = true, breakUntil = 0) }
         if (returnToAppWhenEnabled) openApp()
+        // Phone cleaners end the whole app, but Android only restarts this service by itself.
+        SiteBlocking.resume(this)
 
         val newWatcher = ScreenWatcher(this, settings)
         watcher = newWatcher

@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.ConnectivityManager
 import android.net.VpnService
 import android.os.Build
+import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -42,7 +43,19 @@ object SiteBlocking {
         return manager.getLinkProperties(manager.activeNetwork)?.privateDnsServerName != null
     }
 
-    internal fun start(context: Context) = ContextCompat.startForegroundService(
+    /** Restarts site blocking if the user wants it but the system ended it, e.g. a phone cleaner. */
+    fun resume(context: Context) {
+        val stopped = state.value == SiteBlockingState.OFF
+        if (!stopped || !isEnabled(context) || permissionIntent(context) != null) return
+        try {
+            start(context)
+        } catch (e: IllegalStateException) {
+            // Android may refuse a start from the background. The app then offers to turn it on.
+            Log.w("FarajSites", "Could not resume site blocking", e)
+        }
+    }
+
+    private fun start(context: Context) = ContextCompat.startForegroundService(
         context, Intent(context, SiteBlockingService::class.java)
     )
 
