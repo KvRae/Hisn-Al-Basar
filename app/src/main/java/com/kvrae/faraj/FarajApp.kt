@@ -5,8 +5,8 @@ import android.database.ContentObserver
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import com.kvrae.faraj.data.settings.SettingsStore
 import com.kvrae.faraj.guard.ProtectionAlerts
-import com.kvrae.faraj.settings.SettingsStore
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 

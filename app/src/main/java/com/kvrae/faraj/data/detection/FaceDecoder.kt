@@ -1,4 +1,4 @@
-package com.kvrae.faraj.detection
+package com.kvrae.faraj.data.detection
 
 import com.kvrae.faraj.domain.detection.Face
 import kotlin.math.exp

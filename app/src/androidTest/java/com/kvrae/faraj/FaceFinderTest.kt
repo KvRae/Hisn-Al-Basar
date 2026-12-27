@@ -5,8 +5,8 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.kvrae.faraj.detection.FaceFinder
-import com.kvrae.faraj.detection.PlayServicesEnvironment
+import com.kvrae.faraj.data.detection.FaceFinder
+import com.kvrae.faraj.data.detection.PlayServicesEnvironment
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Test

@@ -4,7 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import com.kvrae.faraj.capture.ProtectionService
-import com.kvrae.faraj.settings.SettingsStore
+import com.kvrae.faraj.data.settings.SettingsStore
 
 /** adb shell am broadcast -n com.kvrae.faraj/.SimulateDetectionReceiver [--ez blur true|false] */
 class SimulateDetectionReceiver : BroadcastReceiver() {

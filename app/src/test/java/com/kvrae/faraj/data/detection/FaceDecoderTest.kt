@@ -1,6 +1,5 @@
-package com.kvrae.faraj
+package com.kvrae.faraj.data.detection
 
-import com.kvrae.faraj.detection.decodeFaces
 import com.kvrae.faraj.domain.detection.Face
 import com.kvrae.faraj.domain.detection.Region
 import org.junit.Assert.assertEquals

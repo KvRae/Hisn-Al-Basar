@@ -1,4 +1,4 @@
-package com.kvrae.faraj.detection
+package com.kvrae.faraj.data.detection
 
 import android.content.Context
 import com.google.ai.edge.litert.Environment

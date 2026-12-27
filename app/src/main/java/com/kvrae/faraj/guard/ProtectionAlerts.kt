@@ -18,9 +18,9 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.kvrae.faraj.R
 import com.kvrae.faraj.capture.ProtectionService
+import com.kvrae.faraj.data.settings.SettingsStore
 import com.kvrae.faraj.domain.protection.Alert
 import com.kvrae.faraj.domain.protection.alertFor
-import com.kvrae.faraj.settings.SettingsStore
 import com.kvrae.faraj.setup.SetupScreens
 import java.util.Date
 

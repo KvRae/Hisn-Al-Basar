@@ -7,8 +7,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.google.ai.edge.litert.Accelerator
 import com.google.ai.edge.litert.LiteRtException
-import com.kvrae.faraj.detection.NsfwClassifier
-import com.kvrae.faraj.detection.PlayServicesEnvironment
+import com.kvrae.faraj.data.detection.NsfwClassifier
+import com.kvrae.faraj.data.detection.PlayServicesEnvironment
 import com.kvrae.faraj.domain.detection.scanRegions
 import kotlinx.coroutines.runBlocking
 import org.junit.Test

@@ -48,9 +48,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kvrae.faraj.R
 import com.kvrae.faraj.capture.ProtectionService
 import com.kvrae.faraj.capture.ScreenCaptureService
-import com.kvrae.faraj.detection.EngineState
-import com.kvrae.faraj.detection.ScanEngine
-import com.kvrae.faraj.detection.ScanLog
+import com.kvrae.faraj.data.detection.EngineState
+import com.kvrae.faraj.data.detection.ScanEngine
+import com.kvrae.faraj.data.detection.ScanLog
+import com.kvrae.faraj.data.settings.SettingsStore
 import com.kvrae.faraj.domain.detection.ScanResult
 import com.kvrae.faraj.domain.detection.Strictness
 import com.kvrae.faraj.domain.protection.BreakPolicy
@@ -58,7 +59,6 @@ import com.kvrae.faraj.domain.settings.Settings
 import com.kvrae.faraj.domain.setup.SetupStep
 import com.kvrae.faraj.domain.setup.stepsFor
 import com.kvrae.faraj.guard.ProtectionAlerts
-import com.kvrae.faraj.settings.SettingsStore
 import com.kvrae.faraj.setup.SetupScreens
 import com.kvrae.faraj.setup.isXiaomi
 import kotlinx.coroutines.Dispatchers

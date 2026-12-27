@@ -5,7 +5,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.kvrae.faraj.detection.FrameFingerprint
+import com.kvrae.faraj.data.detection.FrameFingerprint
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith

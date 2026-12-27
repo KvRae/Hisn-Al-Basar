@@ -1,4 +1,4 @@
-package com.kvrae.faraj.guard
+package com.kvrae.faraj.data.apps
 
 import android.content.Context
 import android.content.Intent

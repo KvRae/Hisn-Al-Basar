@@ -30,10 +30,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.kvrae.faraj.R
 import com.kvrae.faraj.capture.ProtectionService
+import com.kvrae.faraj.data.apps.InstalledApp
+import com.kvrae.faraj.data.apps.TrustedApps
 import com.kvrae.faraj.domain.protection.BreakPolicy
 import com.kvrae.faraj.domain.settings.Settings
-import com.kvrae.faraj.guard.InstalledApp
-import com.kvrae.faraj.guard.TrustedApps
 import com.kvrae.faraj.setup.SetupScreens
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
