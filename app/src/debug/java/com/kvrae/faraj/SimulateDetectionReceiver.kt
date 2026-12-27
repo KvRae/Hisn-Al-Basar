@@ -4,10 +4,14 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import com.kvrae.faraj.capture.ProtectionService
+import com.kvrae.faraj.settings.SettingsStore
 
-/** adb shell am broadcast -n com.kvrae.faraj/.SimulateDetectionReceiver */
+/** adb shell am broadcast -n com.kvrae.faraj/.SimulateDetectionReceiver [--ez blur true|false] */
 class SimulateDetectionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        ProtectionService.simulateDetection = true
+        if (intent.hasExtra("blur")) {
+            val on = intent.getBooleanExtra("blur", false)
+            SettingsStore.get(context).update { it.copy(blurPeople = on) }
+        } else ProtectionService.simulateDetection = true
     }
 }
