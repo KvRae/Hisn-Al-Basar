@@ -74,7 +74,10 @@ class FaceFinder(private val context: Context, private val environment: Environm
     }
 
     private companion object {
-        /** Low, because a missed picture is worse here than a blurred object. */
-        const val THRESHOLD = 0.5f
+        /**
+         * Low, because a missed picture is worse here than a blurred object. A small face alone on
+         * the screen often scores below 0.5.
+         */
+        const val THRESHOLD = 0.25f
     }
 }
