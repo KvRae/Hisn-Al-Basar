@@ -79,8 +79,9 @@ class SiteBlockingService : VpnService() {
     }
 
     private inner class Tunnel(private val vpn: ParcelFileDescriptor) {
-        private val rules = Rules(BlockList.read(assets.open("blocklist.bin")))
         private val resolver = FamilyResolver()
+        private val answerer =
+            DnsAnswerer(Rules(BlockList.read(assets.open("blocklist.bin"))), resolver, ::track)
         private val stopPipe = Os.pipe()
         private val failures = AtomicInteger()
         private val writeLock = Any()
@@ -140,28 +141,7 @@ class SiteBlockingService : VpnService() {
         private fun handle(packet: UdpPacket) {
             if (packet.targetPort != 53) return
             val query = DnsQuery.parse(packet.payload) ?: return
-            when (val decision = rules.decide(query.host)) {
-                Decision.Block -> reply(packet, query.reply(NO_SUCH_DOMAIN))
-                Decision.Allow -> resolver.resolve(query.bytes) { answer ->
-                    track(answer != null)
-                    reply(packet, answer ?: query.reply(SERVER_FAILURE))
-                }
-                is Decision.SafeVersion -> {
-                    if (query.type != TYPE_A && query.type != TYPE_AAAA) {
-                        // Other record types could reveal the unfiltered servers.
-                        reply(packet, query.reply(NO_RECORDS))
-                        return
-                    }
-                    resolver.resolve(query.forHost(decision.host)) { answer ->
-                        track(answer != null)
-                        reply(
-                            packet,
-                            if (answer == null) query.reply(SERVER_FAILURE)
-                            else query.replyWith(addressesIn(answer, query.type), SAFE_VERSION_TTL)
-                        )
-                    }
-                }
-            }
+            answerer.answer(query) { reply(packet, it) }
         }
 
         /** Several failures in a row mean this network blocks the filter, or there is no internet. */
@@ -223,10 +203,6 @@ class SiteBlockingService : VpnService() {
         const val DNS_ADDRESS = "10.111.222.2"
         /** Large enough for any DNS answer in one piece. */
         const val MTU = 16_384
-        const val NO_RECORDS = 0
-        const val SERVER_FAILURE = 2
-        const val NO_SUCH_DOMAIN = 3
-        const val SAFE_VERSION_TTL = 300
         const val MAX_FAILURES = 5
 
         val PUBLIC_DNS_V4 = listOf(

@@ -7,20 +7,10 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
-import java.nio.ByteBuffer
 
 class SitesTest {
     private val list = BlockList.read(File("src/main/assets/blocklist.bin").inputStream())
     private val rules = Rules(list)
-
-    private fun query(host: String, type: Int = TYPE_A): ByteArray {
-        val name = host.split('.').fold(ByteArray(0)) { all, label ->
-            all + label.length.toByte() + label.toByteArray()
-        } + 0
-        return ByteBuffer.allocate(12 + name.size + 4)
-            .putShort(0x1234).putShort(0x0100).putShort(1).putShort(0).putInt(0)
-            .put(name).putShort(type.toShort()).putShort(1).array()
-    }
 
     @Test fun blocksAdultSitesAndSubdomains() {
         // From the source list, without any keyword: proves Kotlin and Python hash alike.

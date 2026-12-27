@@ -14,7 +14,7 @@ import java.net.InetAddress
 import java.util.concurrent.TimeUnit
 
 /** Encrypted lookups through Cloudflare for Families, which filters adult sites and searches. */
-class FamilyResolver {
+class FamilyResolver : Resolver {
     @Volatile private var client = newClient()
 
     /** Connections made on the previous network are dead. */
@@ -26,8 +26,8 @@ class FamilyResolver {
 
     fun close() = client.close()
 
-    /** Calls [done] once, on a background thread, with null if the lookup failed. */
-    fun resolve(query: ByteArray, done: (ByteArray?) -> Unit) {
+    /** Calls [done] on a background thread. */
+    override fun resolve(query: ByteArray, done: (ByteArray?) -> Unit) {
         val request = Request.Builder().url(URL)
             .header("Accept", "application/dns-message")
             .post(query.toRequestBody(DNS_MESSAGE))
