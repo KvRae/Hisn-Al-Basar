@@ -12,6 +12,8 @@ data class Settings(
     val enabled: Boolean = false,
     val strictness: Strictness = Strictness.STRICT,
     val thorough: Boolean = false,
+    /** Blur pictures of people, but leave the app open. */
+    val blurPeople: Boolean = false,
     /** Optional setup steps the user says are done; Android gives us no way to check them. */
     val confirmedSteps: Set<String> = emptySet(),
     /** Screen protection has worked before, so if it is off now, it stopped. */
@@ -34,6 +36,7 @@ class SettingsStore private constructor(context: Context) {
             strictness = Strictness.entries.find { it.name == prefs.getString("strictness", null) }
                 ?: Strictness.STRICT,
             thorough = prefs.getBoolean("thorough", false),
+            blurPeople = prefs.getBoolean("blurPeople", false),
             confirmedSteps = prefs.getStringSet("confirmedSteps", null)?.toSet().orEmpty(),
             everStarted = prefs.getBoolean("everStarted", false),
             trustedApps = prefs.getStringSet("trustedApps", null)?.toSet().orEmpty(),
@@ -53,6 +56,7 @@ class SettingsStore private constructor(context: Context) {
             putBoolean("enabled", new.enabled)
             putString("strictness", new.strictness.name)
             putBoolean("thorough", new.thorough)
+            putBoolean("blurPeople", new.blurPeople)
             putStringSet("confirmedSteps", new.confirmedSteps)
             putBoolean("everStarted", new.everStarted)
             putStringSet("trustedApps", new.trustedApps)
