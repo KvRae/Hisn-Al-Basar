@@ -13,7 +13,7 @@ reusing the code or sending a substantial contribution.
 
    ```sh
    ./gradlew :app:assembleDebug :sites:assembleDebug
-   ./gradlew :app:testDebugUnitTest :sites:testDebugUnitTest
+   ./gradlew :domain:test :app:testDebugUnitTest :sites:testDebugUnitTest
    ./gradlew :app:lintDebug :sites:lintDebug
    ```
 

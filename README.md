@@ -95,7 +95,7 @@ cd Faraj
 
 ./gradlew :app:assembleDebug                               # build
 ./gradlew :app:installDebug                                # install on a connected phone
-./gradlew :app:testDebugUnitTest :sites:testDebugUnitTest  # unit tests
+./gradlew :domain:test :app:testDebugUnitTest :sites:testDebugUnitTest  # unit tests
 ./gradlew :app:lintDebug :sites:lintDebug                  # lint
 ./gradlew :app:connectedDebugAndroidTest                   # tests that need a phone
 ```

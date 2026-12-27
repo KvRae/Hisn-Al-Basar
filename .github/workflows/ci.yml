@@ -33,7 +33,7 @@ jobs:
 
       - name: Unit tests
         if: ${{ !cancelled() }}
-        run: ./gradlew --continue :app:testDebugUnitTest :sites:testDebugUnitTest
+        run: ./gradlew --continue :domain:test :app:testDebugUnitTest :sites:testDebugUnitTest
 
       - name: Lint
         if: ${{ !cancelled() }}
