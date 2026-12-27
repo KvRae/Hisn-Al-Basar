@@ -1,14 +1,9 @@
-package com.kvrae.faraj
+package com.kvrae.faraj.domain.setup
 
-import com.kvrae.faraj.setup.SetupStep
-import com.kvrae.faraj.setup.stepsFor
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class DetectionTest {
-
+class SetupStepTest {
     @Test fun setupOnlyShowsStepsThePhoneNeeds() {
         assertEquals(
             listOf(SetupStep.ACCESSIBILITY, SetupStep.NOTIFICATIONS, SetupStep.AUTOSTART, SetupStep.BATTERY),
@@ -19,5 +14,4 @@ class DetectionTest {
             stepsFor(needsCapture = true, xiaomi = false)
         )
     }
-
 }

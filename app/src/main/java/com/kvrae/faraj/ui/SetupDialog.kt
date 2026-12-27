@@ -20,7 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.kvrae.faraj.R
-import com.kvrae.faraj.setup.SetupStep
+import com.kvrae.faraj.domain.setup.SetupStep
 
 /**
  * Shows one step at a time. Steps Android lets us check advance by themselves once granted.

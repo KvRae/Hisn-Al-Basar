@@ -54,13 +54,13 @@ import com.kvrae.faraj.detection.ScanLog
 import com.kvrae.faraj.domain.detection.ScanResult
 import com.kvrae.faraj.domain.detection.Strictness
 import com.kvrae.faraj.domain.protection.BreakPolicy
+import com.kvrae.faraj.domain.setup.SetupStep
+import com.kvrae.faraj.domain.setup.stepsFor
 import com.kvrae.faraj.guard.ProtectionAlerts
 import com.kvrae.faraj.settings.Settings
 import com.kvrae.faraj.settings.SettingsStore
 import com.kvrae.faraj.setup.SetupScreens
-import com.kvrae.faraj.setup.SetupStep
 import com.kvrae.faraj.setup.isXiaomi
-import com.kvrae.faraj.setup.stepsFor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
