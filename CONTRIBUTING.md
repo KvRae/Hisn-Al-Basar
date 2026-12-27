@@ -19,6 +19,20 @@ reusing the code or sending a substantial contribution.
 
 4. Open a pull request. Say what you tested on a real phone and what you didn't.
 
+## Commits and pull requests
+
+- Make small commits with one idea each, so a reviewer can follow the change step by step.
+- Every commit must build. Put refactoring and new behaviour in separate commits.
+- Write the subject as an instruction ("Add blur overlay") and explain *why* in the body if needed.
+- Don't credit AI tools: no `Co-Authored-By` trailer or "Generated with" line in commits or pull requests.
+
+## Code structure
+
+- Keep the layers apart. Rules and models don't use Android classes; services, storage, models and
+  screens depend on them, never the other way round.
+- One responsibility per file. Split a file when it passes about 200 lines or mixes concerns.
+- Prefer clear names and short functions. Comments explain why, not what.
+
 ## Ground rules
 
 - Screen images stay in memory on the phone. Never save, log or send them.
