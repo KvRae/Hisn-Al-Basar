@@ -50,11 +50,11 @@ Cloudflare for Families over encrypted DNS (DoH), which filters again.
 | Model output | Matches the desktop result on the same phone |
 | Cover, back-out and app lock | Work on the same phone with a **simulated** detection |
 | Detection accuracy on real content | Not measured |
-| Site blocking | Built, not yet verified on a phone |
+| Site blocking | Works on the test phone. After a phone cleaner ends Faraj, sites were unfiltered for 2 to 18 seconds |
 | Banking break and stopped-protection alerts | Built, not yet verified on a phone |
 | Behaviour after a restart | Built, not yet verified on a phone |
 | Screen capture on Android 7 to 10 | Built, not yet verified on a phone |
-| Blurring pictures of people (Android 14+) | Face model tested on the phone; the on-screen blur is not checked yet |
+| Blurring pictures of people (Android 14+) | Works on a test contact list. Patches trail behind while scrolling, and pictures cut off by the screen edge can be missed |
 
 ### Known limitations
 
