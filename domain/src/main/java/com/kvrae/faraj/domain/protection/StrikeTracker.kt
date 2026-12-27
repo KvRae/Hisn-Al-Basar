@@ -1,4 +1,4 @@
-package com.kvrae.faraj.blocking
+package com.kvrae.faraj.domain.protection
 
 /**
  * Locks an app after a detection: briefly at first, so it can't simply be reopened from Recents,

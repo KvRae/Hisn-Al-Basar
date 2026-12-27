@@ -1,16 +1,12 @@
-package com.kvrae.faraj
+package com.kvrae.faraj.domain.protection
 
-import com.kvrae.faraj.guard.Alert
-import com.kvrae.faraj.guard.BreakPolicy
-import com.kvrae.faraj.guard.alertFor
-import com.kvrae.faraj.guard.appToScan
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class GuardTest {
+class ProtectionRulesTest {
     private val hour = 60 * 60_000L
     private val now = 1_000 * hour
 

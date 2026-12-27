@@ -17,11 +17,11 @@ import com.kvrae.faraj.R
 import com.kvrae.faraj.blocking.BlurOverlay
 import com.kvrae.faraj.blocking.BlurPatch
 import com.kvrae.faraj.blocking.CoverOverlay
-import com.kvrae.faraj.blocking.StrikeTracker
 import com.kvrae.faraj.detection.FrameFingerprint
 import com.kvrae.faraj.detection.ScanEngine
 import com.kvrae.faraj.detection.ScanLog
-import com.kvrae.faraj.guard.appToScan
+import com.kvrae.faraj.domain.protection.StrikeTracker
+import com.kvrae.faraj.domain.protection.appToScan
 import com.kvrae.faraj.settings.Settings
 import com.kvrae.faraj.settings.SettingsStore
 import kotlinx.coroutines.CancellationException
