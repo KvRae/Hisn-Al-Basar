@@ -23,6 +23,15 @@ class PageMotionTest {
         assertEquals(Shift.NONE, motion.ahead(50))
     }
 
+    @Test fun goesOnAtTheSameSpeedForAMoment() {
+        val motion = PageMotion()
+        assertEquals(Shift.NONE, motion.expectedAt(50))
+        motion.record(0, Shift(0, 0))
+        motion.record(100, Shift(0, -200))
+        assertEquals(Shift(0, -300), motion.expectedAt(150))
+        assertEquals(Shift(0, -200), motion.expectedAt(5_000))
+    }
+
     @Test fun remembersWhereThePageWas() {
         val motion = PageMotion()
         assertEquals(Shift.NONE, motion.at(5))

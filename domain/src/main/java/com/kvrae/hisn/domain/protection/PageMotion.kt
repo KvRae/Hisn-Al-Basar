@@ -54,7 +54,17 @@ class PageMotion {
         return Shift((way.x * ms / (time - before)).toInt(), (way.y * ms / (time - before)).toInt())
     }
 
+    /** Where the page is by [time], if it went on at the same speed since we last knew. */
+    @Synchronized
+    fun expectedAt(time: Long): Shift {
+        val (known, place) = places.lastOrNull() ?: return Shift.NONE
+        return if (time - known > KNOWN_MS) place else place + ahead(time - known)
+    }
+
     private companion object {
+        /** After this long, the page may well have stopped or turned around. */
+        const val KNOWN_MS = 300L
+
         /** Long enough to even out apps that report their place only now and then. */
         const val SPEED_MS = 80L
 
