@@ -29,6 +29,9 @@ class StatusTest {
     @Test fun withoutAModelNothingIsProtected() =
         assertEquals(Status.MODEL_MISSING, status(engine = EngineState.Failed("no model")))
 
+    @Test fun aServiceThatIsStillConnectingDoesNotProtectYet() =
+        assertEquals(Status.STARTING, status(serviceOn = false, engine = EngineState.Ready("GPU")))
+
     @Test fun loadingIsNotYetProtected() = assertEquals(Status.STARTING, status())
 
     @Test fun anOptionalStepDoesNotHideThatItWorks() = assertEquals(

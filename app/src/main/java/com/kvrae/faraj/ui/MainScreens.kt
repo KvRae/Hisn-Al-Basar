@@ -29,6 +29,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kvrae.faraj.capture.ScreenCaptureService
 import com.kvrae.faraj.domain.detection.EngineState
+import com.kvrae.faraj.domain.setup.SetupStep
 import com.kvrae.faraj.domain.setup.stepsFor
 import com.kvrae.faraj.guard.ProtectionAlerts
 import com.kvrae.faraj.setup.SetupScreens
@@ -64,8 +65,11 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel) {
     }
     val steps = remember { stepsFor(ScreenCaptureService.isNeeded, isXiaomi) }
     val next = state.nextStep(steps, canNotify)
-    // Opens by itself right after consent and whenever protection can't work.
-    var showSetup by rememberSaveable { mutableStateOf(state.settings.enabled && next != null) }
+    // Android connects our service a moment after the app starts.
+    val connecting = next == SetupStep.ACCESSIBILITY && ProtectionAlerts.isServiceOn(context)
+    // Opens by itself right after consent and whenever protection can't work, then leads through the
+    // optional steps too. Later on, a card on Home reminds of those.
+    var showSetup by rememberSaveable { mutableStateOf(state.settings.enabled && next?.required == true && !connecting) }
     if (showSetup && next != null) SetupFlow(
         step = next,
         steps = steps,
@@ -85,7 +89,7 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel) {
             Box {
                 when (shown) {
                     Place.HOME -> Home(
-                        state, next, sites.works, viewModel::setLanguage,
+                        state, if (connecting) null else next, sites.works, viewModel::setLanguage,
                         onFix = { status ->
                             when (status) {
                                 Status.ON_BREAK -> SetupScreens.openAccessibility(context)
