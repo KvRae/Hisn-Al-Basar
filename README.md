@@ -20,6 +20,7 @@ adults who want help with self-control, and for parents.
   back on.
 - **Banking support** covers apps that refuse to run beside an accessibility service: 5-minute
   breaks, twice in 24 hours, and a list of up to five apps that are never scanned.
+- **Turning protection off** in the app takes 100 taps, which gives a weak moment time to pass.
 - **Waiting time** is optional. Whatever weakens protection, such as turning it off, then happens only
   after 1 hour, 12 hours, 1 day or 3 days, and can be cancelled until then. Making protection stronger
   works at once. Tapping 100 times ends a wait early, unless the user

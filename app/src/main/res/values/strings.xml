@@ -78,7 +78,6 @@
     <string name="turn_on">تفعيل الحماية</string>
     <string name="turn_off">إيقاف الحماية</string>
     <string name="turn_off_question">هل تريد إيقاف الحماية؟</string>
-    <string name="turn_off_text">لن يفحص «حصن» شاشتك إلى أن تعيد تفعيله. يبقى حجب المواقع كما هو.</string>
     <string name="stay_protected">البقاء محميًا</string>
     <string name="sexual_images">الصور الجنسية</string>
     <string name="people">صور الأشخاص</string>
@@ -165,7 +164,7 @@
     <string name="disclosure_private">قد يظهر فيها محتوى خاص مثل الرسائل. تبقى في الذاكرة أثناء فحصها فقط.</string>
     <string name="disclosure_never_saved">لا تُحفظ أبدًا</string>
     <string name="disclosure_never_sent">لا تُرسل ولا تُشارَك أبدًا</string>
-    <string name="disclosure_off">يمكنك إيقاف الحماية في أي وقت من إعدادات أندرويد أو من «حصن»، إلا إذا اخترت لاحقًا وقت انتظار داخل «حصن».</string>
+    <string name="disclosure_off">يمكنك إيقاف الحماية في أي وقت من إعدادات أندرويد. وفي «حصن» يحتاج إيقافها إلى 100 ضغطة، أو إلى وقت انتظار إن اخترته.</string>
     <string name="disclosure_question">هل توافق على هذا الاستخدام لخدمة إمكانية الوصول؟</string>
     <string name="setup_accessibility_why">هذا هو الإذن الأساسي، ومن دونه لا يستطيع «حصن» حمايتك.</string>
     <string name="setup_accessibility_warning">سيعرض أندرويد تحذيرًا عن التحكم الكامل في جهازك. يظهر هذا التحذير لكل تطبيق من هذا النوع. يستخدم «حصن» الإذن فقط لمعرفة التطبيق المفتوح، والتقاط صور الشاشة وتغطيتها، والضغط على زرَّي الرجوع والشاشة الرئيسية بدلًا منك.</string>
@@ -193,6 +192,8 @@
     <string name="taps_2">تذكّر لماذا اخترت وقت الانتظار.</string>
     <string name="taps_3">يمكنك التوقف الآن، وستبقى محميًا.</string>
     <string name="taps_4">اقتربت من النهاية. هل ما زلت تريد ذلك حقًا؟</string>
+    <string name="stop_text">هذه اللحظة ستمرّ، وما زلت محميًا. إيقاف الحماية يحتاج إلى 100 ضغطة، ويبقى حجب المواقع كما هو.</string>
+    <string name="stop_taps">إن كنت متأكدًا، فاضغط هنا 100 مرة لتتوقف الحماية.</string>
     <string name="waiting_title">خذ نفسًا عميقًا</string>
     <string name="waiting_text">هذه اللحظة ستمرّ. لن يتغير شيء إلى أن ينتهي الوقت الذي اخترته بنفسك.</string>
     <string name="waiting_when">%1$s · باقٍ %2$s</string>

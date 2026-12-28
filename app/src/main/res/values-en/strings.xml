@@ -77,7 +77,6 @@
     <string name="turn_on">Turn protection on</string>
     <string name="turn_off">Turn protection off</string>
     <string name="turn_off_question">Turn protection off?</string>
-    <string name="turn_off_text">Hisn won’t check your screen until you turn it back on. Site blocking stays as it is.</string>
     <string name="stay_protected">Stay protected</string>
     <string name="sexual_images">Sexual images</string>
     <string name="people">Pictures of people</string>
@@ -160,7 +159,7 @@
     <string name="disclosure_private">They can include private things, such as messages. They stay in memory only while being checked.</string>
     <string name="disclosure_never_saved">Never saved</string>
     <string name="disclosure_never_sent">Never sent or shared</string>
-    <string name="disclosure_off">You can turn protection off at any time in Android’s settings, and in Hisn too, unless you later choose a waiting time there.</string>
+    <string name="disclosure_off">You can turn protection off at any time in Android’s settings. In Hisn it takes 100 taps, or a waiting time if you choose one.</string>
     <string name="disclosure_question">Do you agree to this use of the Accessibility Service?</string>
     <string name="setup_accessibility_why">This is the main permission. Without it, Hisn can’t protect you.</string>
     <string name="setup_accessibility_warning">Android will warn about full control of your device. It shows this for every app of this kind. Hisn uses the permission only to see which app is open, take pictures of the screen and cover it, and press Back and Home for you.</string>
@@ -188,6 +187,8 @@
     <string name="taps_2">Remember why you chose a waiting time.</string>
     <string name="taps_3">You can stop now, and you’ll stay protected.</string>
     <string name="taps_4">You’re nearly there. Do you still really want this?</string>
+    <string name="stop_text">This moment will pass, and you’re still protected. Turning protection off takes 100 taps. Site blocking stays as it is.</string>
+    <string name="stop_taps">If you’re sure, tap here 100 times to turn protection off.</string>
     <string name="waiting_title">Take a deep breath</string>
     <string name="waiting_text">This moment will pass. Nothing changes until the time you chose yourself is over.</string>
     <string name="waiting_when">%1$s · %2$s left</string>
