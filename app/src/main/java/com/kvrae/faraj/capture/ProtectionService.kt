@@ -50,6 +50,11 @@ class ProtectionService : AccessibilityService() {
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        // Our own blur also causes these, so they must not start a scan.
+        if (event?.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED) {
+            watcher?.onWindowsChanged()
+            return
+        }
         val app = event?.packageName?.toString()
         // Text fields also report scrolling, while the user types.
         val scrolled = event?.eventType == AccessibilityEvent.TYPE_VIEW_SCROLLED &&

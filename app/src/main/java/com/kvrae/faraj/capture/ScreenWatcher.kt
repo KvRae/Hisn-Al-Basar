@@ -59,6 +59,9 @@ class ScreenWatcher(
         if (blur.onScroll(app)) scrolls.trySend(Unit)
     }
 
+    /** Call when a window opens, moves or closes. */
+    fun onWindowsChanged() = blur.onWindowsChanged()
+
     /** Watches until cancelled. Use on the main thread. */
     suspend fun watch() = coroutineScope {
         launch {

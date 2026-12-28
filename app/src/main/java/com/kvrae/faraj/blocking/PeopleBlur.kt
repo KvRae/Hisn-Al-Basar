@@ -37,6 +37,10 @@ class PeopleBlur(service: AccessibilityService) {
         return true
     }
 
+    fun onWindowsChanged() {
+        if (isSupported) overlay?.onWindowsChanged()
+    }
+
     /** Finds people in [frame] and covers them, if [app] is still showing by then. */
     suspend fun update(frame: Bitmap, capturedAt: Long, app: String, isStillShowing: () -> Boolean) {
         if (app == blurredApp && !scrolling.isStill(capturedAt)) return

@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PixelFormat
+import android.graphics.Rect
 import android.graphics.RectF
 import android.os.Build
 import android.os.Handler
@@ -13,6 +14,7 @@ import android.os.Looper
 import android.util.Log
 import android.view.View
 import android.view.WindowManager
+import android.view.accessibility.AccessibilityWindowInfo
 import androidx.annotation.RequiresApi
 
 /**
@@ -27,6 +29,9 @@ class BlurOverlay(private val service: AccessibilityService) {
     private var veil: View? = null
     private var nudge: Runnable? = null
     private var isVeiled = false
+
+    /** Where the keyboard is, if it is open. It must stay readable. */
+    private var keyboard: Rect? = null
 
     /** A blurred copy of the whole screen, for when Android can't blur live. */
     private var page: BlurPatch? = null
@@ -48,7 +53,8 @@ class BlurOverlay(private val service: AccessibilityService) {
     /** Blurs the whole app. Android does this live, so it moves with the page. */
     fun veil() {
         val window = veil
-        if (window == null || !windowManager.isCrossWindowBlurEnabled) {
+        // The live blur always covers the whole screen, so also the keyboard.
+        if (window == null || keyboard != null || !windowManager.isCrossWindowBlurEnabled) {
             handler.removeCallbacksAndMessages(null)
             draw(listOfNotNull(page))
             if (isVeiled && window != null) setBlur(window, false)
@@ -59,6 +65,16 @@ class BlurOverlay(private val service: AccessibilityService) {
         setBlur(window, true)
         // The patches stay until Android has switched the live blur on.
         afterOverlap { view?.draw(emptyList()) }
+    }
+
+    /** Call when a window opens, moves or closes. */
+    fun onWindowsChanged() {
+        val now = service.windows.find { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+            ?.let { window -> Rect().also(window::getBoundsInScreen) }
+        if (now == keyboard) return
+        keyboard = now
+        view?.invalidate()
+        if (isVeiled && now != null) veil()
     }
 
     fun hide() {
@@ -154,6 +170,7 @@ class BlurOverlay(private val service: AccessibilityService) {
         override fun onDraw(canvas: Canvas) {
             getLocationOnScreen(origin)
             canvas.translate(-origin[0].toFloat(), -origin[1].toFloat())
+            keyboard?.let(canvas::clipOutRect)
             for (patch in patches) {
                 val area = with(patch.region) {
                     RectF(left.toFloat(), top.toFloat(), right.toFloat(), bottom.toFloat())
