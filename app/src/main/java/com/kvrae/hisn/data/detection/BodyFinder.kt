@@ -52,7 +52,8 @@ class BodyFinder(context: Context, environment: Environment) : AutoCloseable {
 
     private companion object {
         const val SIDE = 416
-        const val THRESHOLD = 0.3f
+        /** At 0.3, a third of the pages that show only clothes, or nobody at all, got a blur. */
+        const val THRESHOLD = 0.5f
 
         /** Screens longer than this are searched in halves, which overlap by a tenth. */
         const val LONG = 1.3f

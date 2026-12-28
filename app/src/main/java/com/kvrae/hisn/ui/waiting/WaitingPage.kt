@@ -1,5 +1,6 @@
 package com.kvrae.hisn.ui.waiting
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,7 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -35,7 +36,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.kvrae.hisn.R
 import com.kvrae.hisn.domain.waiting.WaitingChange
-import com.kvrae.hisn.domain.waiting.WaitingTime
 import com.kvrae.hisn.ui.common.Arch
 import com.kvrae.hisn.ui.common.MainButton
 import com.kvrae.hisn.ui.theme.Dawn
@@ -45,37 +45,46 @@ import com.kvrae.hisn.ui.theme.OnDeep
 /** What will become weaker, and when. Staying protected is the easy way out. */
 @Composable
 fun WaitingPage(
-    waiting: List<WaitingChange>, now: Long, tapsEndWait: Boolean,
+    waiting: List<WaitingChange>, now: Long, prayersEndWait: Boolean,
     onKeepAll: () -> Unit, onCancel: (WaitingChange) -> Unit, onAllow: () -> Unit, onBack: () -> Unit,
 ) = CalmPage(
     stringResource(R.string.waiting_text), onKeepAll, onBack,
-    tapsTo = stringResource(R.string.taps_explanation).takeIf { tapsEndWait }, onTapped = onAllow
+    goOn = stringResource(R.string.wait_end_now).takeIf { prayersEndWait }, onAllow
 ) { waiting.forEach { change -> Waiting(change, now) { onCancel(change) } } }
 
-/** Without a waiting time, stopping still takes patience. Leaving the page changes nothing. */
+/** Without a waiting time, stopping still takes a few prayers. Leaving the page changes nothing. */
 @Composable
 fun StopPage(onStop: () -> Unit, onKeep: () -> Unit) = CalmPage(
     stringResource(R.string.stop_text), onKeep, onKeep,
-    tapsTo = stringResource(R.string.stop_taps), onTapped = onStop
+    goOn = stringResource(R.string.turn_off), onStop
 ) {}
 
-/** A calm moment between wanting something and getting it, after 100 taps if [tapsTo] says for what. */
+/** A calm moment between wanting something and getting it, after prayers if [goOn] says what. */
 @Composable
 private fun CalmPage(
     text: String, onKeep: () -> Unit, onBack: () -> Unit,
-    tapsTo: String?, onTapped: () -> Unit, content: @Composable ColumnScope.() -> Unit,
+    goOn: String?, onGoOn: () -> Unit, content: @Composable ColumnScope.() -> Unit,
+) {
+    var praying by remember { mutableStateOf(false) }
+    if (praying && goOn != null) {
+        BackHandler { praying = false }
+        PrayersPage(goOn, onGoOn, onKeep)
+    } else Calm(text, onKeep, onBack, goOn, { praying = true }, content)
+}
+
+@Composable
+private fun Calm(
+    text: String, onKeep: () -> Unit, onBack: () -> Unit,
+    goOn: String?, onGoOn: () -> Unit, content: @Composable ColumnScope.() -> Unit,
 ) = Column(
     Modifier.fillMaxSize().background(Deep).statusBarsPadding().verticalScroll(rememberScrollState())
         .padding(horizontal = 24.dp).padding(bottom = 24.dp),
     verticalArrangement = Arrangement.spacedBy(16.dp)
 ) {
-    // Not saved: whoever leaves the page starts again.
-    var taps by remember { mutableIntStateOf(0) }
     IconButton(onBack, Modifier.padding(top = 8.dp).offset(x = (-12).dp)) {
         Icon(painterResource(R.drawable.ic_back), stringResource(R.string.back), tint = Color.White)
     }
-    // The doors close a little with every tap.
-    Arch(.3f * (WaitingTime.TAPS - taps) / WaitingTime.TAPS, Modifier.fillMaxWidth().height(172.dp), from = 1f)
+    Arch(.3f, Modifier.fillMaxWidth().height(172.dp), from = 1f)
     Text(
         stringResource(R.string.waiting_title), Modifier.fillMaxWidth().semantics { heading() },
         color = Color.White, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center
@@ -86,10 +95,7 @@ private fun CalmPage(
     )
     content()
     MainButton(stringResource(R.string.waiting_keep), bright = true, onClick = onKeep)
-    if (tapsTo != null) Taps(taps, tapsTo) {
-        taps++
-        if (taps == WaitingTime.TAPS) onTapped()
-    }
+    if (goOn != null) TextButton(onGoOn, Modifier.fillMaxWidth()) { Text(goOn, color = OnDeep) }
 }
 
 @Composable

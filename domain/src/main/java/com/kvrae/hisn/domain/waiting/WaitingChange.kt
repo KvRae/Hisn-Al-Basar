@@ -1,7 +1,7 @@
 package com.kvrae.hisn.domain.waiting
 
 /** What a waiting change is about. The names are stored, so don't rename them. */
-enum class Choice { PROTECTION, STRICTNESS, THOROUGH, BLUR, TRUSTED_APP, SITES, WAIT, TAPS }
+enum class Choice { PROTECTION, STRICTNESS, THOROUGH, BLUR, TRUSTED_APP, SITES, WAIT, PRAYERS }
 
 /**
  * A choice that weakens protection and hasn't happened yet. [value] is what was chosen, if there is

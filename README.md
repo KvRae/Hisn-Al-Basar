@@ -20,10 +20,10 @@ adults who want help with self-control, and for parents.
   back on.
 - **Banking support** covers apps that refuse to run beside an accessibility service: 5-minute
   breaks, twice in 24 hours, for one chosen app, while every other app is offline; and a list of up to five apps that are never scanned.
-- **Turning protection off** in the app takes 100 taps, which gives a weak moment time to pass.
+- **Turning protection off** in the app shows five prayers first, 3 to 5 seconds each, which gives a weak moment time to pass.
 - **Waiting time** is optional. Whatever weakens protection, such as turning it off, then happens only
   after 1 hour, 12 hours, 1 day or 3 days, and can be cancelled until then. Making protection stronger
-  works at once. Tapping 100 times ends a wait early, unless the user
+  works at once. Five prayers end a wait early, unless the user
   switched that off.
 
 Three strictness levels and an optional, slower check for small images are available in the app.
@@ -73,7 +73,7 @@ Cloudflare for Families over encrypted DNS (DoH), which filters again.
 | Banking break and stopped-protection alerts | Built, not yet verified on a phone |
 | Behaviour after a restart | Built, not yet verified on a phone |
 | Screen capture on Android 7 to 10 | Built, not yet verified on a phone |
-| Blurring pictures of people (Android 14+) | Works on test pictures, for whole bodies and also from behind. Tiny people in the background can be missed. A page with people is blurred as a whole while it moves. People show for a moment when a scroll starts or when they first scroll into view, and pictures cut off by the screen edge can be missed |
+| Blurring pictures of people (Android 14+) | Works on test pictures, for whole bodies and also from behind. Of 180 made-up feed pages that show only clothes, 19% still get a blur, and 9% of 90 pages without anybody. Tiny people in the background can be missed. A page with people is blurred as a whole while it moves. People show for a moment when a scroll starts or when they first scroll into view, and pictures cut off by the screen edge can be missed |
 
 ### Known limitations
 
@@ -171,7 +171,7 @@ The source list changes over time, so the result will differ from the committed 
 - Blocklist: derived from [StevenBlack/hosts](https://github.com/StevenBlack/hosts), MIT. That list
   merges other sources whose licences have not been reviewed yet.
 - Font: [Readex Pro](https://github.com/ThomasJockin/readexpro), SIL Open Font License 1.1
-- Verses (Quran 24:30 at the start and on the cover, 19:59 before site blocking is turned off) and prayers: set in [Amiri Quran](https://github.com/aliftype/amiri), SIL Open Font License 1.1
+- Verses (Quran 24:30 at the start, 19:59 on the cover and before site blocking is turned off) and prayers: set in [Amiri Quran](https://github.com/aliftype/amiri), SIL Open Font License 1.1
 - Logo lettering: [Noto Nastaliq Urdu](https://github.com/notofonts/nastaliq), SIL Open Font License 1.1
 - HTTP client: [OkHttp](https://github.com/square/okhttp), Apache 2.0
 

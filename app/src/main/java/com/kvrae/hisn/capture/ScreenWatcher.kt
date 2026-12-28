@@ -7,7 +7,6 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.VisibleForTesting
-import com.kvrae.hisn.R
 import com.kvrae.hisn.blocking.PeopleBlur
 import com.kvrae.hisn.data.detection.FrameFingerprint
 import com.kvrae.hisn.data.detection.ScanEngine
@@ -109,7 +108,7 @@ class ScreenWatcher(
         blur.clearUnlessFor(app)
         if (app == null) return
         if (strikes.isLocked(app, SystemClock.elapsedRealtime())) {
-            return close(R.string.cover_locked, leavePageOf = null)
+            return close(leavePageOf = null)
         }
 
         val earliest = maxOf(lastCapture + MIN_INTERVAL_MS, if (blur.isAwaited) 0 else restUntil)
@@ -170,11 +169,10 @@ class ScreenWatcher(
         ScanLog.add(app, Outcome.CLOSED)
         simulateDetection = false
         strikes.record(app, SystemClock.elapsedRealtime())
-        close(R.string.cover_message, leavePageOf = app)
+        close(leavePageOf = app)
     }
 
-    private suspend fun close(message: Int, leavePageOf: String?) =
-        closer.close(service.applicationContext.getString(message), leavePageOf, onCovered = blur::clear)
+    private suspend fun close(leavePageOf: String?) = closer.close(leavePageOf, onCovered = blur::clear)
 
     private fun isShowing(app: String) =
         apps.toScan(repository.settings.value.trustedApps) == app

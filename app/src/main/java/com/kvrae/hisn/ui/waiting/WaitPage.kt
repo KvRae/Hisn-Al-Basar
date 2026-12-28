@@ -38,8 +38,8 @@ fun WaitPage(settings: Settings, update: ((Settings) -> Settings) -> Unit, onBac
     }
     Facts()
     ToggleRow(
-        stringResource(R.string.taps_title), settings.tapsEndWait, stringResource(R.string.taps_text)
-    ) { allowed -> update { it.copy(tapsEndWait = allowed) } }
+        stringResource(R.string.prayers_title), settings.prayersEndWait, stringResource(R.string.prayers_text)
+    ) { allowed -> update { it.copy(prayersEndWait = allowed) } }
     if (on) OutlinedButton({ update { it.copy(waitHours = 0) } }, Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.wait_stop))
     } else MainButton(stringResource(R.string.wait_start)) { update { it.copy(waitHours = planned) } }
