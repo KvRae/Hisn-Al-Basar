@@ -1,14 +1,32 @@
 package com.kvrae.faraj.data.detection
 
 import android.graphics.Bitmap
+import com.kvrae.faraj.domain.detection.Region
 import kotlin.math.abs
 
 /** A tiny averaged copy of a frame, just detailed enough to tell whether something visible changed. */
 class FrameFingerprint(private val width: Int, private val height: Int, private val pixels: IntArray) {
 
-    fun looksLike(other: FrameFingerprint): Boolean {
-        if (width != other.width || height != other.height) return false
-        return pixels.indices.none { differs(pixels[it], other.pixels[it]) }
+    fun looksLike(other: FrameFingerprint) = changeSince(other) == null
+
+    /**
+     * The area that differs from [old], in fingerprint pixels, or null if nothing that could be a
+     * picture changed. A blinking text cursor, for example, is too thin to be one.
+     */
+    private fun changeSince(old: FrameFingerprint): Region? {
+        if (width != old.width || height != old.height) return Region(0, 0, width, height)
+        var left = width
+        var top = height
+        var right = 0
+        var bottom = 0
+        for (i in pixels.indices) if (differs(pixels[i], old.pixels[i])) {
+            left = minOf(left, i % width)
+            right = maxOf(right, i % width + 1)
+            top = minOf(top, i / width)
+            bottom = maxOf(bottom, i / width + 1)
+        }
+        if (right - left < MIN_PICTURE || bottom - top < MIN_PICTURE) return null
+        return Region(left, top, right, bottom)
     }
 
     private fun differs(a: Int, b: Int) =
@@ -19,12 +37,15 @@ class FrameFingerprint(private val width: Int, private val height: Int, private 
     companion object {
         /** Per colour channel, out of 255. Hides compression noise but not a new thumbnail. */
         private const val TOLERANCE = 8
-        private const val MAX_SHORT_SIDE = 60
+        private const val MIN_SHORT_SIDE = 45
+
+        /** About 48 px on a phone screen, which is smaller than anything the model can recognise. */
+        private const val MIN_PICTURE = 3
 
         fun of(frame: Bitmap): FrameFingerprint {
             // Halving averages every pixel; shrinking in one go would skip most of them.
             var small = frame
-            while (minOf(small.width, small.height) > MAX_SHORT_SIDE) {
+            while (minOf(small.width, small.height) / 2 >= MIN_SHORT_SIDE) {
                 val half = Bitmap.createScaledBitmap(small, small.width / 2, small.height / 2, true)
                 if (small !== frame) small.recycle()
                 small = half
