@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Draws Hisn's logo from the Lalezar font: the letter for the icon, the whole word for the splash.
+"""Draws Hisn's logo from the Noto Nastaliq Urdu font: the letter for the icon, the whole word for the splash.
 
 Usage:
   pip install fonttools uharfbuzz
-  draw_logo.py Lalezar-Regular.ttf app/src/main/res/drawable
+  draw_logo.py NotoNastaliqUrdu-Bold.ttf app/src/main/res/drawable
 
-Lalezar: https://github.com/BornaIz/Lalezar, SIL Open Font License 1.1
+Noto Nastaliq Urdu: https://github.com/notofonts/nastaliq, SIL Open Font License 1.1
 """
 import sys
 from pathlib import Path
@@ -78,7 +78,7 @@ def path(shapes, size, box):
 def write(name, size, dp, paths):
     body = "".join(f'    <path\n        android:fillColor="{c}"\n        android:pathData="{d}" />\n' for c, d in paths)
     (OUT / f"{name}.xml").write_text(
-        f'<!-- Made by tools/draw_logo.py from the Lalezar font. -->\n'
+        f'<!-- Made by tools/draw_logo.py from the Noto Nastaliq Urdu font. -->\n'
         f'<vector xmlns:android="http://schemas.android.com/apk/res/android"\n'
         f'    android:width="{dp}dp"\n    android:height="{dp}dp"\n'
         f'    android:viewportWidth="{size}"\n    android:viewportHeight="{size}">\n{body}</vector>\n')
@@ -93,6 +93,6 @@ write("ic_hisn", 24, 24, [("#FF000000", path(letter, 24, 20)(letter))])
 
 word = contours(WORD)
 # The dot is the sun of the logo. It is small and filled; a small outline that turns the other way is a hole.
-marks = [c for c in word if 0 < abs(area(c)) < 30_000 and area(c) * area(max(word, key=lambda o: abs(area(o)))) > 0]
+marks = [c for c in word if 0 < abs(area(c)) < 0.03 * font["head"].unitsPerEm ** 2 and area(c) * area(max(word, key=lambda o: abs(area(o)))) > 0]
 of = path(word, 288, 160)
 write("logo_word", 288, 288, [(DAWN, of([c for c in word if c not in marks])), (SUN, of(marks))])

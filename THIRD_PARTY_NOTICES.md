@@ -49,7 +49,7 @@ The upstream licence notes that the project also contains third-party material u
 
 - Files: `logo_word.xml`, `ic_hisn.xml` and `ic_launcher_*.xml` in `app/src/main/res/drawable/`,
   drawn with `tools/draw_logo.py`. The font itself is not included.
-- Source: [Lalezar](https://github.com/BornaIz/Lalezar), Copyright 2015 The Lalezar Project Authors
+- Source: [Noto Nastaliq Urdu](https://github.com/notofonts/nastaliq), Copyright 2022 The Noto Project Authors
 - Licence: SIL Open Font License 1.1
 
 ### Adult-site blocklist
