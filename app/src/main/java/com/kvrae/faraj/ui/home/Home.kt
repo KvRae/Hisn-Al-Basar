@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -117,15 +118,14 @@ private fun Card(
 private fun OpenStep(onSetup: () -> Unit) = Surface(
     shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.errorContainer
 ) {
-    Row(
-        Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
+    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 2.dp)) {
         Text(
-            stringResource(R.string.setup_missing_optional), Modifier.weight(1f),
+            stringResource(R.string.setup_missing_optional),
             style = MaterialTheme.typography.bodyMedium
         )
-        TextButton(onSetup) { Text(stringResource(R.string.setup_finish)) }
+        TextButton(onSetup, Modifier.offset(x = (-12).dp)) {
+            Text(stringResource(R.string.setup_finish))
+        }
     }
 }
 
