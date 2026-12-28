@@ -14,13 +14,18 @@ import com.kvrae.faraj.data.detection.ScanEngine
 import com.kvrae.faraj.data.detection.ScanLog
 import com.kvrae.faraj.domain.detection.Region
 import com.kvrae.faraj.domain.detection.Strictness
+import com.kvrae.faraj.domain.protection.ScrollTracker
 import com.kvrae.faraj.domain.protection.StrikeTracker
 import com.kvrae.faraj.domain.settings.Settings
 import com.kvrae.faraj.domain.settings.SettingsRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -34,6 +39,7 @@ class ScreenWatcher(
     private val blur = PeopleBlur(service)
     private val strikes = StrikeTracker()
     private val changes = Channel<Unit>(Channel.CONFLATED)
+    private val scrolls = Channel<Unit>(Channel.CONFLATED)
     private var lastCapture = 0L
     private var restUntil = 0L
 
@@ -48,8 +54,24 @@ class ScreenWatcher(
         changes.trySend(Unit)
     }
 
+    /** Call when a page in [app] moves. */
+    fun onScroll(app: String) {
+        if (blur.onScroll(app)) scrolls.trySend(Unit)
+    }
+
     /** Watches until cancelled. Use on the main thread. */
-    suspend fun watch() {
+    suspend fun watch() = coroutineScope {
+        launch {
+            // No event tells us that a page has stopped, so look again once it should have.
+            scrolls.receiveAsFlow().collectLatest {
+                delay(ScrollTracker.SETTLE_MS)
+                onScreenChanged()
+            }
+        }
+        watchChanges()
+    }
+
+    private suspend fun watchChanges() {
         try {
             while (!ScanEngine.load(service)) delay(RETRY_LOAD_MS)
             val power = service.getSystemService(PowerManager::class.java)
@@ -81,7 +103,8 @@ class ScreenWatcher(
             return close(R.string.cover_locked, leavePageOf = null)
         }
 
-        val earliest = maxOf(lastCapture + MIN_INTERVAL_MS, restUntil)
+        // While everything is blurred, the user is waiting for us.
+        val earliest = maxOf(lastCapture + MIN_INTERVAL_MS, if (blur.isVeiled) 0 else restUntil)
         delay(earliest - SystemClock.elapsedRealtime())
         lastCapture = SystemClock.elapsedRealtime()
         val frame = capture(settings) ?: return
@@ -93,6 +116,7 @@ class ScreenWatcher(
         val changed =
             if (before == null) whole
             else fingerprint.changedArea(before, frame.bitmap.width, frame.bitmap.height)
+        if (changed != null || blur.isVeiled) updateBlur(frame, app, settings)
         if (changed == null && !simulateDetection) {
             frame.bitmap.recycle()
             return
@@ -101,15 +125,18 @@ class ScreenWatcher(
         scan(frame, SafeFrame(app, settings, seen), changed ?: whole, captureMs)
     }
 
+    /** Runs before the full scan, because it is much faster. */
+    private suspend fun updateBlur(frame: Frame, app: String, settings: Settings) {
+        if (!settings.blurPeople) blur.clear()
+        else if (frame.showsOurBlur) blur.clearOnceStill(lastCapture)
+        else blur.update(frame.bitmap, lastCapture, app) { isShowing(app) }
+    }
+
     private suspend fun scan(
         frame: Frame, candidate: SafeFrame, changed: Region, captureMs: Long
     ) {
         val (app, settings) = candidate
         lastSafe = null
-        // Faces first: this is much faster than the full scan.
-        if (!settings.blurPeople) blur.clear()
-        else if (!frame.showsOurBlur) blur.update(frame.bitmap, app) { isShowing(app) }
-
         val result = ScanEngine.scan(
             frame.bitmap, settings.strictness, settings.thorough, changed
         ) ?: return

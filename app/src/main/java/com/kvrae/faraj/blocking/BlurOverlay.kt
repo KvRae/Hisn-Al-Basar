@@ -19,13 +19,21 @@ import androidx.annotation.RequiresApi
 @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
 class BlurOverlay(private val service: AccessibilityService) {
     private val windowManager = service.getSystemService(WindowManager::class.java)
+    private val radius = (VEIL_RADIUS_DP * service.resources.displayMetrics.density).toInt()
+    private val params = layoutParams()
     private var view: PatchView? = null
+    private var page: BlurPatch? = null
 
-    fun show(patches: List<BlurPatch>) {
-        if (patches.isEmpty()) return hide()
-        val current = view ?: add() ?: return
-        current.patches = patches
-        current.invalidate()
+    /** [page] is a blurred copy of the whole screen, for phones that can't blur live. */
+    fun show(patches: List<BlurPatch>, page: BlurPatch) {
+        this.page = page
+        if (patches.isEmpty()) hide() else draw(patches, blurBehind = 0)
+    }
+
+    /** Blurs everything below. Android does this live, so it moves with the page. */
+    fun veil() {
+        if (windowManager.isCrossWindowBlurEnabled) draw(emptyList(), blurBehind = radius)
+        else draw(listOfNotNull(page), blurBehind = 0)
     }
 
     fun hide() {
@@ -33,8 +41,21 @@ class BlurOverlay(private val service: AccessibilityService) {
         view = null
     }
 
-    private fun add(): PatchView? {
-        val params = WindowManager.LayoutParams(
+    private fun draw(patches: List<BlurPatch>, blurBehind: Int) {
+        val blurChanged = params.blurBehindRadius != blurBehind
+        params.blurBehindRadius = blurBehind
+        params.flags =
+            if (blurBehind > 0) params.flags or WindowManager.LayoutParams.FLAG_BLUR_BEHIND
+            else params.flags and WindowManager.LayoutParams.FLAG_BLUR_BEHIND.inv()
+        val old = view
+        val current = old ?: add() ?: return
+        if (old != null && blurChanged) windowManager.updateViewLayout(old, params)
+        current.patches = patches
+        current.invalidate()
+    }
+
+    private fun layoutParams() =
+        WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
@@ -47,6 +68,8 @@ class BlurOverlay(private val service: AccessibilityService) {
             fitInsetsTypes = 0
             layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
         }
+
+    private fun add(): PatchView? {
         val added = PatchView()
         return try {
             windowManager.addView(added, params)
@@ -83,5 +106,10 @@ class BlurOverlay(private val service: AccessibilityService) {
                 canvas.restore()
             }
         }
+    }
+
+    private companion object {
+        /** Strong enough that a person can't be made out. */
+        const val VEIL_RADIUS_DP = 30
     }
 }

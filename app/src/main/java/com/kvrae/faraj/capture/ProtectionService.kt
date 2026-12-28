@@ -50,6 +50,11 @@ class ProtectionService : AccessibilityService() {
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        val app = event?.packageName?.toString()
+        // Text fields also report scrolling, while the user types.
+        val scrolled = event?.eventType == AccessibilityEvent.TYPE_VIEW_SCROLLED &&
+            event.className?.contains("EditText") != true
+        if (scrolled && app != null) watcher?.onScroll(app)
         watcher?.onScreenChanged()
     }
 
