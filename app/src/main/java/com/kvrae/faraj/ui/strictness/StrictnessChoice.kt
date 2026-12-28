@@ -1,4 +1,4 @@
-package com.kvrae.faraj.ui.dashboard
+package com.kvrae.faraj.ui.strictness
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -27,12 +27,6 @@ import com.kvrae.faraj.ui.theme.FarajTheme
 @Composable
 fun StrictnessChoice(selected: Strictness, onSelect: (Strictness) -> Unit) {
     Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.strictness), style = MaterialTheme.typography.titleMedium)
-        Text(
-            stringResource(R.string.strictness_explanation),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
         Strictness.entries.reversed().forEach { level ->
             StrictnessOption(level, level == selected) { onSelect(level) }
         }
@@ -69,7 +63,7 @@ private fun StrictnessOption(level: Strictness, selected: Boolean, onSelect: () 
     }
 }
 
-private val Strictness.label
+val Strictness.label
     get() = when (this) {
         Strictness.RELAXED -> R.string.relaxed
         Strictness.BALANCED -> R.string.balanced

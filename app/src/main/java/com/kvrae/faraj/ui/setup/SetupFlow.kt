@@ -7,15 +7,8 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
-import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
-import com.kvrae.faraj.R
 import com.kvrae.faraj.capture.ScreenCaptureService
 import com.kvrae.faraj.domain.setup.SetupStep
 import com.kvrae.faraj.guard.ProtectionAlerts
@@ -68,20 +61,4 @@ fun SetupFlow(
         onConfirm = onConfirm,
         onClose = onClose,
     )
-}
-
-/** Shown on the dashboard while a step is still open. */
-@Composable
-fun SetupReminder(step: SetupStep, onContinue: () -> Unit) {
-    Column {
-        Text(
-            stringResource(
-                if (step.required) R.string.setup_missing_required
-                else R.string.setup_missing_optional
-            ),
-            color = if (step.required) MaterialTheme.colorScheme.error
-            else MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Button(onContinue) { Text(stringResource(R.string.setup_finish)) }
-    }
 }

@@ -12,6 +12,7 @@ import com.kvrae.faraj.blocking.PeopleBlur
 import com.kvrae.faraj.data.detection.FrameFingerprint
 import com.kvrae.faraj.data.detection.ScanEngine
 import com.kvrae.faraj.data.detection.ScanLog
+import com.kvrae.faraj.domain.detection.Outcome
 import com.kvrae.faraj.domain.detection.Region
 import com.kvrae.faraj.domain.detection.Strictness
 import com.kvrae.faraj.domain.protection.ScrollTracker
@@ -110,7 +111,6 @@ class ScreenWatcher(
         delay(earliest - SystemClock.elapsedRealtime())
         lastCapture = SystemClock.elapsedRealtime()
         val frame = capture(settings) ?: return
-        val captureMs = SystemClock.elapsedRealtime() - lastCapture
         val fingerprint = fingerprintOf(frame.bitmap)
         // Areas that were allowed before and still look the same don't need another scan.
         val before = lastSafe?.takeIf { it.app == app && it.settings == settings }?.fingerprint
@@ -124,7 +124,7 @@ class ScreenWatcher(
             return
         }
         val seen = before?.let(fingerprint::keepingUnchanged) ?: fingerprint
-        scan(frame, SafeFrame(app, settings, seen), changed ?: whole, captureMs)
+        scan(frame, SafeFrame(app, settings, seen), changed ?: whole)
     }
 
     /** Runs before the full scan, because it is much faster. */
@@ -135,7 +135,7 @@ class ScreenWatcher(
     }
 
     private suspend fun scan(
-        frame: Frame, candidate: SafeFrame, changed: Region, captureMs: Long
+        frame: Frame, candidate: SafeFrame, changed: Region
     ) {
         val (app, settings) = candidate
         lastSafe = null
@@ -145,7 +145,6 @@ class ScreenWatcher(
         frame.bitmap.recycle()
         val percent = (result.worst.explicit * 100).toInt() to (result.worst.sexy * 100).toInt()
         Log.d(TAG, "Scanned ${result.regionsScanned} areas in ${result.inferenceMs} ms: $percent")
-        ScanLog.add(app, captureMs, result)
         // A frame that contains our own patches says nothing about what is behind them.
         if (!result.blocked && !frame.showsOurBlur) lastSafe = candidate
 
@@ -153,10 +152,15 @@ class ScreenWatcher(
         suspect = if (unsure) app else null
         val rest = if (unsure) 0 else result.inferenceMs.coerceAtMost(MAX_REST_MS)
         restUntil = SystemClock.elapsedRealtime() + rest
-        if (unsure && !simulateDetection) return onScreenChanged() // look again right away
+        if (unsure && !simulateDetection) {
+            ScanLog.add(app, Outcome.LOOKED_AGAIN)
+            return onScreenChanged() // look again right away
+        }
 
         // The user may have switched apps while the model was running.
-        if (!(result.blocked || simulateDetection) || !isShowing(app)) return
+        if (!result.blocked && !simulateDetection) return ScanLog.add(app, Outcome.CLEAR)
+        if (!isShowing(app)) return
+        ScanLog.add(app, Outcome.CLOSED)
         simulateDetection = false
         strikes.record(app, SystemClock.elapsedRealtime())
         close(R.string.cover_message, leavePageOf = app)
