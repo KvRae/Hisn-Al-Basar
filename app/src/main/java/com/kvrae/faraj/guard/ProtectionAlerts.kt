@@ -18,7 +18,9 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.kvrae.faraj.R
 import com.kvrae.faraj.capture.ProtectionService
+import com.kvrae.faraj.data.detection.ScanEngine
 import com.kvrae.faraj.data.settings.SettingsStore
+import com.kvrae.faraj.domain.detection.EngineState
 import com.kvrae.faraj.domain.protection.Alert
 import com.kvrae.faraj.domain.protection.alertFor
 import com.kvrae.faraj.setup.SetupScreens
@@ -50,7 +52,8 @@ object ProtectionAlerts {
             context, 0, Intent(context, GuardReceiver::class.java), PendingIntent.FLAG_IMMUTABLE
         )
         val wanted = settings.active && settings.everStarted
-        when (alertFor(wanted, isServiceOn(context), settings.breakUntil, now)) {
+        val modelFailed = ScanEngine.state.value is EngineState.Failed
+        when (alertFor(wanted, isServiceOn(context), modelFailed, settings.breakUntil, now)) {
             Alert.NONE -> {
                 alarms.cancel(check)
                 NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID)
@@ -60,20 +63,46 @@ object ProtectionAlerts {
                 val end = DateFormat.getTimeFormat(context).format(Date(settings.breakUntil))
                 notify(
                     context, BREAK_CHANNEL, context.getString(R.string.break_title),
-                    context.getString(R.string.break_notification, end), remind
+                    context.getString(R.string.break_notification, end),
+                    turnOnAction(context), remind
                 )
             }
             Alert.STOPPED -> {
                 alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, now + REMIND_EVERY_MS, check)
                 notify(
                     context, STOPPED_CHANNEL, context.getString(R.string.stopped_title),
-                    context.getString(R.string.stopped_body), remind
+                    context.getString(R.string.stopped_body), turnOnAction(context), remind
+                )
+            }
+            Alert.MODEL_MISSING -> {
+                alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, now + REMIND_EVERY_MS, check)
+                notify(
+                    context, STOPPED_CHANNEL, context.getString(R.string.stopped_title),
+                    context.getString(R.string.model_missing_body), updateAction(context), remind
                 )
             }
         }
     }
 
-    private fun notify(context: Context, channel: String, title: String, text: String, remind: Boolean) {
+    private fun turnOnAction(context: Context) =
+        action(context, 1, R.string.turn_back_on, SetupScreens.accessibilityIntent(context))
+
+    private fun updateAction(context: Context) =
+        action(context, 2, R.string.update_play_services, SetupScreens.playServicesIntent())
+
+    private fun action(context: Context, id: Int, label: Int, intent: Intent) =
+        NotificationCompat.Action(
+            0, context.getString(label),
+            PendingIntent.getActivity(
+                context, id, intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+            )
+        )
+
+    private fun notify(
+        context: Context, channel: String, title: String, text: String,
+        action: NotificationCompat.Action, remind: Boolean
+    ) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && ContextCompat.checkSelfPermission(
                 context, Manifest.permission.POST_NOTIFICATIONS
             ) != PackageManager.PERMISSION_GRANTED
@@ -92,11 +121,6 @@ object ProtectionAlerts {
                 )
             )
         }
-        val turnOn = PendingIntent.getActivity(
-            context, 1,
-            SetupScreens.accessibilityIntent(context).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        )
         NotificationManagerCompat.from(context).notify(
             NOTIFICATION_ID,
             NotificationCompat.Builder(context, channel)
@@ -108,8 +132,8 @@ object ProtectionAlerts {
                     if (channel == STOPPED_CHANNEL) NotificationCompat.PRIORITY_HIGH
                     else NotificationCompat.PRIORITY_LOW
                 )
-                .setContentIntent(turnOn)
-                .addAction(0, context.getString(R.string.turn_back_on), turnOn)
+                .setContentIntent(action.actionIntent)
+                .addAction(action)
                 .setOngoing(true)
                 .setOnlyAlertOnce(!remind)
                 .build()

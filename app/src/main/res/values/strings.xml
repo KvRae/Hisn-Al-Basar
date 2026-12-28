@@ -8,7 +8,8 @@
     <string name="protection">Protection</string>
     <string name="model_loading">Loading detection model…</string>
     <string name="model_ready">Detection model ready (%1$s)</string>
-    <string name="model_failed">Detection model could not load: %1$s</string>
+    <string name="model_missing_body">Faraj can\'t check your screen, because its detection model didn\'t load. Check your internet connection and update Google Play services.</string>
+    <string name="update_play_services">Update Play services</string>
     <string name="open_settings">Open settings</string>
     <string name="capture_needed">Allow Faraj to see the screen. Android asks again after each restart.</string>
     <string name="allow_capture">Allow</string>

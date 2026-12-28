@@ -5,9 +5,13 @@ import android.database.ContentObserver
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import com.kvrae.faraj.data.detection.ScanEngine
 import com.kvrae.faraj.data.settings.SettingsStore
+import com.kvrae.faraj.domain.detection.EngineState
 import com.kvrae.faraj.guard.ProtectionAlerts
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 class FarajApp : Application() {
@@ -24,6 +28,10 @@ class FarajApp : Application() {
         )
         scope.launch {
             SettingsStore.get(this@FarajApp).settings.collect { ProtectionAlerts.refresh(this@FarajApp) }
+        }
+        scope.launch {
+            ScanEngine.state.map { it is EngineState.Failed }.distinctUntilChanged()
+                .collect { ProtectionAlerts.refresh(this@FarajApp) }
         }
     }
 }

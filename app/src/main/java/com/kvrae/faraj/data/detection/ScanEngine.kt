@@ -20,11 +20,15 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.Executors
 
 /** Owns the model. Frames are only read in memory; nothing is stored or sent anywhere. */
 object ScanEngine {
     private const val TAG = "FarajEngine"
+
+    /** Play services may have to download the runtime first, or may never answer when offline. */
+    private const val MAX_WAIT_MS = 60_000L
 
     private val dispatcher = Executors.newSingleThreadExecutor { Thread(it, "faraj-model") }
         .asCoroutineDispatcher()
@@ -39,10 +43,13 @@ object ScanEngine {
     suspend fun load(context: Context): Boolean = loading.withLock {
         withContext(dispatcher) {
             if (classifier != null) return@withContext true
-            _state.value = EngineState.Loading
+            // While retrying, keep showing what went wrong.
+            if (_state.value !is EngineState.Failed) _state.value = EngineState.Loading
             try {
                 val app = context.applicationContext
-                val environment = PlayServicesEnvironment.get(app)
+                val environment = withTimeoutOrNull(MAX_WAIT_MS) {
+                    PlayServicesEnvironment.get(app)
+                } ?: error("Google Play services did not answer")
                 faceFinder = FaceFinder(app, environment)
                 val used = try {
                     classifier = NsfwClassifier(app, Accelerator.GPU, environment)

@@ -22,6 +22,7 @@ import com.kvrae.faraj.capture.ScreenCaptureService
 import com.kvrae.faraj.domain.detection.EngineState
 import com.kvrae.faraj.domain.setup.stepsFor
 import com.kvrae.faraj.guard.ProtectionAlerts
+import com.kvrae.faraj.setup.SetupScreens
 import com.kvrae.faraj.setup.isXiaomi
 import com.kvrae.faraj.ui.banking.BankingSection
 import com.kvrae.faraj.ui.common.ToggleRow
@@ -71,7 +72,7 @@ fun Dashboard(state: DashboardState, viewModel: DashboardViewModel, modifier: Mo
                 showSetup = on
             }
         }
-        item { EngineStatus(state.engine) }
+        item { EngineStatus(state.engine) { SetupScreens.openPlayServices(context) } }
         if (next != null) item { SetupReminder(next) { showSetup = true } }
         item { DetectionSettings(settings, viewModel::update) }
         item { SiteBlockingToggle() }
@@ -80,12 +81,3 @@ fun Dashboard(state: DashboardState, viewModel: DashboardViewModel, modifier: Mo
         recentScans(scans)
     }
 }
-
-@Composable
-private fun EngineStatus(engine: EngineState) = Text(
-    when (engine) {
-        EngineState.Idle, EngineState.Loading -> stringResource(R.string.model_loading)
-        is EngineState.Ready -> stringResource(R.string.model_ready, engine.accelerator)
-        is EngineState.Failed -> stringResource(R.string.model_failed, engine.message)
-    }
-)

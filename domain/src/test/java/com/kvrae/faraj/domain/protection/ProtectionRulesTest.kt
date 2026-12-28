@@ -30,10 +30,17 @@ class ProtectionRulesTest {
     }
 
     @Test fun warnsOnlyWhenProtectionIsWantedButOff() {
-        assertEquals(Alert.STOPPED, alertFor(true, false, 0, now))
-        assertEquals(Alert.ON_BREAK, alertFor(true, false, now + 1, now))
-        assertEquals(Alert.NONE, alertFor(true, true, now + 1, now))
-        assertEquals(Alert.NONE, alertFor(false, false, 0, now))
+        assertEquals(Alert.STOPPED, alertFor(true, false, false, 0, now))
+        assertEquals(Alert.ON_BREAK, alertFor(true, false, false, now + 1, now))
+        assertEquals(Alert.NONE, alertFor(true, true, false, now + 1, now))
+        assertEquals(Alert.NONE, alertFor(false, false, false, 0, now))
+    }
+
+    @Test fun warnsWhenTheModelIsMissing() {
+        assertEquals(Alert.MODEL_MISSING, alertFor(true, true, true, 0, now))
+        assertEquals(Alert.NONE, alertFor(false, true, true, 0, now))
+        // Without the service, turning that back on comes first.
+        assertEquals(Alert.STOPPED, alertFor(true, false, true, 0, now))
     }
 
     @Test fun skippedAppDoesNotShieldItsNeighbour() {
