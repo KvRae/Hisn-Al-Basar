@@ -1,8 +1,6 @@
 <resources>
     <string name="app_name">Faraj</string>
     <string name="accessibility_description">Lets Faraj check what is on your screen for nudity and sexual images. When it finds some, it covers the screen and returns to the home screen. Images are checked on this phone and are never saved or sent.</string>
-    <string name="disclosure_title">Before you start</string>
-    <string name="disclosure_body">Faraj uses Android\'s Accessibility Service to protect you from nudity and sexual images.\n\nWhile protection is on, Faraj:\n\n• sees which app is open\n• takes pictures of your screen and checks them on this phone\n• covers the screen and returns to the home screen when it detects such images\n• blurs pictures of people, if you turn that on\n\nScreen pictures may include private content such as messages. They are kept in memory only while being checked. They are never saved, sent or shared.\n\nYou can turn protection off at any time in Faraj or in Android settings.\n\nDo you agree to this use of the Accessibility Service?</string>
     <string name="accept">I agree</string>
     <string name="decline">No thanks</string>
     <string name="model_loading">Loading detection model…</string>
@@ -31,12 +29,10 @@
     <string name="capture_notification">Faraj protection is on</string>
     <string name="setup_progress">Step %1$d of %2$d</string>
     <string name="setup_accessibility_title">Let Faraj check the screen</string>
-    <string name="setup_accessibility_body">1. Find Faraj in the list. It may be under “Downloaded apps”.\n2. Turn it on and allow it.\n\nFaraj will reopen by itself.</string>
+    <string name="setup_accessibility_body">1. Find Faraj. It may be under “Downloaded apps”.\n2. Turn it on, then allow it.\n3. Faraj reopens by itself.</string>
     <string name="setup_capture_title">Allow screen capture</string>
     <string name="setup_autostart_title">Start with your phone</string>
-    <string name="setup_autostart_body">Find Faraj in the list and turn it on, so protection comes back after a restart. Then return here.</string>
     <string name="setup_battery_title">Keep protection running</string>
-    <string name="setup_battery_body">Allow Faraj to run without battery restrictions, so your phone doesn\'t stop it. Then return here.</string>
     <string name="setup_confirm_question">Did you turn it on?</string>
     <string name="setup_done">Yes, done</string>
     <string name="setup_open_again">Open again</string>
@@ -150,4 +146,28 @@
         <item quantity="one">%1$d break left</item>
         <item quantity="other">%1$d breaks left</item>
     </plurals>
+    <string name="welcome_title">A calmer phone starts here</string>
+    <string name="welcome_text">Faraj watches for nudity and sexual images, covers them, and takes you back to your home screen.</string>
+    <string name="welcome_private">Pictures of your screen never leave this phone.</string>
+    <string name="welcome_next">See how it works</string>
+    <string name="disclosure_title">To protect you, Faraj has to look at your screen</string>
+    <string name="disclosure_service">It uses Android’s Accessibility Service for this. While protection is on, Faraj:</string>
+    <string name="disclosure_app">sees which app is open</string>
+    <string name="disclosure_pictures">takes pictures of your screen and checks them on this phone</string>
+    <string name="disclosure_cover">covers the screen and goes to the home screen when it finds nudity or sexual images</string>
+    <string name="disclosure_blur">blurs pictures of people, if you turn that on</string>
+    <string name="disclosure_kept">What happens to the pictures?</string>
+    <string name="disclosure_private">They can include private things, such as messages. They stay in memory only while being checked.</string>
+    <string name="disclosure_never_saved">Never saved</string>
+    <string name="disclosure_never_sent">Never sent or shared</string>
+    <string name="disclosure_off">You can turn protection off at any time, in Faraj or in Android’s settings.</string>
+    <string name="disclosure_question">Do you agree to this use of the Accessibility Service?</string>
+    <string name="setup_accessibility_why">This is the main permission. Without it, Faraj can’t protect you.</string>
+    <string name="setup_accessibility_warning">Android will warn about full control of your device. It shows this for every app of this kind. Faraj uses the permission only to see which app is open, take pictures of the screen and cover it, and press Back and Home for you.</string>
+    <string name="setup_capture_warning">Android will warn that the app can see everything on the screen. That is true, and the check needs it. The pictures are never saved or sent.</string>
+    <string name="setup_autostart_why">So protection comes back by itself after a restart.</string>
+    <string name="setup_battery_why">So your phone doesn’t stop Faraj to save battery.</string>
+    <string name="setup_picture_title">Android settings: Accessibility</string>
+    <string name="setup_autostart_body">Find Faraj in the list and turn it on. Then come back here.</string>
+    <string name="setup_battery_body">Choose Faraj and allow it to run without restrictions. Then come back here.</string>
 </resources>

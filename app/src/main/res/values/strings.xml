@@ -2,8 +2,6 @@
     <!-- Always written with vowels: without them the word has a second, indecent reading. -->
     <string name="app_name">فَرَج</string>
     <string name="accessibility_description">يتيح لتطبيق فَرَج فحص ما يظهر على شاشتك بحثًا عن العُري والصور الجنسية. عند العثور عليها يغطي الشاشة ويعود بك إلى الشاشة الرئيسية. تُفحص الصور على هذا الهاتف، ولا تُحفظ ولا تُرسل أبدًا.</string>
-    <string name="disclosure_title">قبل أن تبدأ</string>
-    <string name="disclosure_body">يستخدم فَرَج خدمة إمكانية الوصول في أندرويد لحمايتك من العُري والصور الجنسية.\n\nعندما تكون الحماية مفعّلة، فإن فَرَج:\n\n• يعرف التطبيق المفتوح\n• يلتقط صورًا لشاشتك ويفحصها على هذا الهاتف\n• يغطي الشاشة ويعود إلى الشاشة الرئيسية عند العثور على مثل هذه الصور\n• يموّه صور الأشخاص إذا فعّلت ذلك\n\nقد تتضمن صور الشاشة محتوى خاصًا مثل الرسائل. تبقى في الذاكرة أثناء فحصها فقط، ولا تُحفظ ولا تُرسل ولا تُشارَك أبدًا.\n\nيمكنك إيقاف الحماية في أي وقت من فَرَج أو من إعدادات أندرويد.\n\nهل توافق على هذا الاستخدام لخدمة إمكانية الوصول؟</string>
     <string name="accept">أوافق</string>
     <string name="decline">لا، شكرًا</string>
     <string name="model_loading">يجري تحميل نموذج الكشف…</string>
@@ -32,12 +30,10 @@
     <string name="capture_notification">حماية فَرَج مفعّلة</string>
     <string name="setup_progress">الخطوة %1$d من %2$d</string>
     <string name="setup_accessibility_title">اسمح لتطبيق فَرَج بفحص الشاشة</string>
-    <string name="setup_accessibility_body">1. ابحث عن فَرَج في القائمة. قد تجده ضمن «التطبيقات التي تم تنزيلها»، وقد يظهر باسم Faraj.\n2. فعّله ثم اسمح له.\n\nسيُفتح فَرَج من جديد تلقائيًا.</string>
+    <string name="setup_accessibility_body">1. ابحث عن فَرَج (Faraj)، وقد تجده ضمن «التطبيقات التي تم تنزيلها».\n2. فعّله ثم اسمح له.\n3. سيُفتح فَرَج من جديد تلقائيًا.</string>
     <string name="setup_capture_title">السماح بالتقاط الشاشة</string>
     <string name="setup_autostart_title">التشغيل مع الهاتف</string>
-    <string name="setup_autostart_body">ابحث عن فَرَج (Faraj) في القائمة وفعّله، لتعود الحماية بعد إعادة التشغيل. ثم ارجع إلى هنا.</string>
     <string name="setup_battery_title">إبقاء الحماية قيد العمل</string>
-    <string name="setup_battery_body">اسمح لتطبيق فَرَج بالعمل دون قيود البطارية حتى لا يوقفه هاتفك. ثم ارجع إلى هنا.</string>
     <string name="setup_confirm_question">هل فعّلته؟</string>
     <string name="setup_done">نعم، تم</string>
     <string name="setup_open_again">الفتح مرة أخرى</string>
@@ -155,4 +151,28 @@
         <item quantity="many">%1$d استراحة متبقية</item>
         <item quantity="other">%1$d استراحة متبقية</item>
     </plurals>
+    <string name="welcome_title">بداية أهدأ لهاتفك</string>
+    <string name="welcome_text">ينتبه فَرَج للعُري والصور الجنسية، فيغطيها ويعيدك إلى الشاشة الرئيسية.</string>
+    <string name="welcome_private">صور شاشتك لا تغادر هذا الهاتف أبدًا.</string>
+    <string name="welcome_next">كيف يعمل؟</string>
+    <string name="disclosure_title">ليحميك، يحتاج فَرَج إلى رؤية شاشتك</string>
+    <string name="disclosure_service">يستخدم لذلك خدمة إمكانية الوصول في أندرويد. عندما تكون الحماية مفعّلة، فإن فَرَج:</string>
+    <string name="disclosure_app">يعرف التطبيق المفتوح</string>
+    <string name="disclosure_pictures">يلتقط صورًا لشاشتك ويفحصها على هذا الهاتف</string>
+    <string name="disclosure_cover">يغطي الشاشة ويعود إلى الشاشة الرئيسية عندما يجد عُريًا أو صورًا جنسية</string>
+    <string name="disclosure_blur">يموّه صور الأشخاص إذا فعّلت ذلك</string>
+    <string name="disclosure_kept">ماذا يحدث لصور الشاشة؟</string>
+    <string name="disclosure_private">قد يظهر فيها محتوى خاص مثل الرسائل. تبقى في الذاكرة أثناء فحصها فقط.</string>
+    <string name="disclosure_never_saved">لا تُحفظ أبدًا</string>
+    <string name="disclosure_never_sent">لا تُرسل ولا تُشارَك أبدًا</string>
+    <string name="disclosure_off">يمكنك إيقاف الحماية في أي وقت من فَرَج أو من إعدادات أندرويد.</string>
+    <string name="disclosure_question">هل توافق على هذا الاستخدام لخدمة إمكانية الوصول؟</string>
+    <string name="setup_accessibility_why">هذا هو الإذن الأساسي، ومن دونه لا يستطيع فَرَج حمايتك.</string>
+    <string name="setup_accessibility_warning">سيعرض أندرويد تحذيرًا عن التحكم الكامل في جهازك. يظهر هذا التحذير لكل تطبيق من هذا النوع. يستخدم فَرَج الإذن فقط لمعرفة التطبيق المفتوح، والتقاط صور الشاشة وتغطيتها، والضغط على زرَّي الرجوع والشاشة الرئيسية بدلًا منك.</string>
+    <string name="setup_capture_warning">سيحذّرك أندرويد من أن كل ما على الشاشة سيكون مرئيًا للتطبيق. هذا صحيح، وهو ما يحتاجه الفحص. لا تُحفظ الصور ولا تُرسل.</string>
+    <string name="setup_autostart_why">لتعود الحماية وحدها بعد إعادة تشغيل الهاتف.</string>
+    <string name="setup_battery_why">حتى لا يوقف هاتفك فَرَج لتوفير البطارية.</string>
+    <string name="setup_picture_title">إعدادات أندرويد: إمكانية الوصول</string>
+    <string name="setup_autostart_body">ابحث عن فَرَج (Faraj) في القائمة وفعّله، ثم ارجع إلى هنا.</string>
+    <string name="setup_battery_body">اختر فَرَج (Faraj) واسمح له بالعمل دون قيود، ثم ارجع إلى هنا.</string>
 </resources>

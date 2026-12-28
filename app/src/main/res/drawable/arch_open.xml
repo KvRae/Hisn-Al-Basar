@@ -1,0 +1,22 @@
+<!-- The same picture as Arch.kt, for places without Compose. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="200dp"
+    android:height="232dp"
+    android:viewportWidth="200"
+    android:viewportHeight="232">
+    <path android:fillColor="#1C4A50" android:pathData="M20,232V104C20,50 56,14 100,6C144,14 180,50 180,104V232Z" />
+    <path android:fillColor="#1FFFFFFF" android:pathData="M20,232V104C20,50 56,14 100,6V24C66,32 36,62 36,108V232Z" />
+    <group>
+        <clip-path android:pathData="M36,232V108C36,62 66,32 100,24C134,32 164,62 164,108V232Z" />
+        <path android:pathData="M0,0h200v232h-200z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear" android:startX="100" android:startY="24" android:endX="100" android:endY="150" android:startColor="#F7A58A" android:endColor="#FFD7A6" />
+            </aapt:attr>
+        </path>
+        <path android:fillColor="#FFF3DC" android:pathData="M73,126a27,27 0,1 0,54 0a27,27 0,1 0,-54 0z" />
+        <path android:fillColor="#E98D74" android:pathData="M20,166c26,-22 48,-22 74,-4s60,12 92,-10v80H20z" />
+        <path android:fillColor="#B8655F" android:pathData="M20,190c34,-20 66,-10 92,-2s44,-4 68,-14v60H20z" />
+        <path android:fillColor="#FFD9B0" android:pathData="M62,240c4,-22 52,-22 48,-36c-3,-9 -20,-8 -14,-18c1,8 34,6 36,22c2,14 -22,16 -24,32z" />
+    </group>
+</vector>
