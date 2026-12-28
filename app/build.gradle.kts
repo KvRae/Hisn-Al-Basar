@@ -19,6 +19,9 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // Google Play would otherwise install only the phone's language, and the choice needs both.
+    bundle { language { enableSplit = false } }
+
     buildTypes {
         release {
             optimization {

@@ -44,7 +44,9 @@ object ProtectionAlerts {
     }
 
     /** Brings the notification and the next reminder in line with reality. */
-    fun refresh(context: Context, remind: Boolean = false) {
+    fun refresh(caller: Context, remind: Boolean = false) {
+        // A receiver's own context would write in the phone's language, not in the chosen one.
+        val context = caller.applicationContext
         val settings = SettingsStore.get(context).settings.value
         val now = System.currentTimeMillis()
         val alarms = context.getSystemService(AlarmManager::class.java)

@@ -70,7 +70,7 @@ class SiteBlockingService : VpnService() {
 
     private fun open(): DnsTunnel? = try {
         val builder = Builder()
-            .setSession(getString(R.string.sites_name))
+            .setSession(applicationContext.getString(R.string.sites_name))
             .addAddress("10.111.222.1", 32)
             .addAddress("fd66:6172:616a::1", 128)
             .addDnsServer(DNS_ADDRESS)
@@ -106,13 +106,13 @@ class SiteBlockingService : VpnService() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             getSystemService(NotificationManager::class.java).createNotificationChannel(
                 NotificationChannel(
-                    CHANNEL, getString(R.string.sites_channel), NotificationManager.IMPORTANCE_LOW
+                    CHANNEL, applicationContext.getString(R.string.sites_channel), NotificationManager.IMPORTANCE_LOW
                 )
             )
         }
         val notification = NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_sites_shield)
-            .setContentTitle(getString(R.string.sites_notification))
+            .setContentTitle(applicationContext.getString(R.string.sites_notification))
             .setOngoing(true)
         packageManager.getLaunchIntentForPackage(packageName)?.let {
             notification.setContentIntent(

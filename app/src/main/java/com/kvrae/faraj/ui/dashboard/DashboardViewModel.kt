@@ -13,6 +13,7 @@ import com.kvrae.faraj.data.settings.SettingsStore
 import com.kvrae.faraj.domain.detection.ScanEntry
 import com.kvrae.faraj.domain.detection.ScanResult
 import com.kvrae.faraj.domain.protection.BreakPolicy
+import com.kvrae.faraj.domain.settings.Language
 import com.kvrae.faraj.domain.settings.Settings
 import com.kvrae.faraj.domain.settings.SettingsRepository
 import kotlinx.coroutines.Dispatchers
@@ -48,6 +49,8 @@ class DashboardViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun update(change: (Settings) -> Settings) = repository.update(change)
+
+    fun setLanguage(language: Language) = update { it.copy(language = language) }
 
     fun acceptDisclosure() = update { it.copy(consented = true, enabled = true) }
 

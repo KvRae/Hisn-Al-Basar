@@ -1,6 +1,7 @@
 package com.kvrae.faraj.ui.dashboard
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
@@ -11,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -25,6 +27,7 @@ import com.kvrae.faraj.guard.ProtectionAlerts
 import com.kvrae.faraj.setup.SetupScreens
 import com.kvrae.faraj.setup.isXiaomi
 import com.kvrae.faraj.ui.banking.BankingSection
+import com.kvrae.faraj.ui.common.LanguageChoice
 import com.kvrae.faraj.ui.common.ToggleRow
 import com.kvrae.faraj.ui.setup.SetupFlow
 import com.kvrae.faraj.ui.setup.SetupReminder
@@ -60,11 +63,14 @@ fun Dashboard(state: DashboardState, viewModel: DashboardViewModel, modifier: Mo
 
     LazyColumn(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            Text(
-                stringResource(R.string.app_name),
-                Modifier.padding(top = 24.dp),
-                style = MaterialTheme.typography.headlineLarge
-            )
+            Row(Modifier.padding(top = 24.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(R.string.app_name),
+                    Modifier.weight(1f),
+                    style = MaterialTheme.typography.headlineLarge
+                )
+                LanguageChoice(settings.language, viewModel::setLanguage)
+            }
         }
         item {
             ToggleRow(stringResource(R.string.protection), settings.enabled) { on ->

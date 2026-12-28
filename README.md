@@ -23,6 +23,10 @@ adults who want help with self-control, and for parents.
 
 Three strictness levels and an optional, slower check for small images are available in the app.
 
+The app opens in Arabic on every phone, and the user can switch it to English. In Arabic the name is
+always written with vowels, فَرَج (relief). Android's own settings and the launcher follow the phone's
+language, so they may show "Faraj" instead.
+
 ## How it works
 
 ### Screen protection
@@ -52,7 +56,7 @@ Cloudflare for Families over encrypted DNS (DoH), which filters again.
 | Model output | Matches the desktop result on the same phone |
 | Cover, back-out and app lock | Work on the same phone with a **simulated** detection |
 | Detection accuracy on real content | Not measured. Strict sometimes blocks harmless pages |
-| Blurring only women or only men (Android 14+) | On 9,454 test faces, 2.6% of women and 2.1% of men were left clear by mistake. When unsure, Faraj blurs, so about 1 in 4 or 5 others are blurred too. Weaker for babies and people over 60; covered hair and side views were not measured |
+| Blurring only women or only men (Android 14+) | On 9,454 test faces, 2.6% of women and 2.1% of men were left clear by mistake. When unsure, Faraj blurs, so about 1 in 4 or 5 others are blurred too. Weaker for babies and people over 60. No weaker for turned heads, or for women with a headscarf (1 of 249 left clear); faces behind a veil were not measured |
 | Site blocking | Works on the test phone. After a phone cleaner ends Faraj, sites were unfiltered for 2 to 18 seconds |
 | Banking break and stopped-protection alerts | Built, not yet verified on a phone |
 | Behaviour after a restart | Built, not yet verified on a phone |
@@ -147,6 +151,7 @@ The source list changes over time, so the result will differ from the committed 
 - Detection model: [GantMan/nsfw_model](https://github.com/GantMan/nsfw_model) 1.2.0, MIT
 - Blocklist: derived from [StevenBlack/hosts](https://github.com/StevenBlack/hosts), MIT. That list
   merges other sources whose licences have not been reviewed yet.
+- Font: [Readex Pro](https://github.com/ThomasJockin/readexpro), SIL Open Font License 1.1
 - HTTP client: [OkHttp](https://github.com/square/okhttp), Apache 2.0
 
 See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for details, and

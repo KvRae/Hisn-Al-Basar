@@ -26,6 +26,8 @@ fun FarajScreen(viewModel: DashboardViewModel = viewModel()) {
             Dashboard(state, viewModel, modifier)
         } else {
             Disclosure(
+                language = state.settings.language,
+                onLanguage = viewModel::setLanguage,
                 onAccept = viewModel::acceptDisclosure,
                 onDecline = { (context as? Activity)?.finish() },
                 modifier = modifier,

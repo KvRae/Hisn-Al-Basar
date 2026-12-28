@@ -1,5 +1,5 @@
-<resources>
-    <string name="sites_name">Faraj site blocking</string>
-    <string name="sites_channel">Site blocking</string>
-    <string name="sites_notification">Adult sites are blocked</string>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ar">
+    <string name="sites_name">حجب المواقع من فَرَج</string>
+    <string name="sites_channel">حجب المواقع</string>
+    <string name="sites_notification">المواقع الإباحية محجوبة</string>
 </resources>

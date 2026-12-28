@@ -1,17 +1,34 @@
 package com.kvrae.faraj
 
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.lifecycle.lifecycleScope
 import com.kvrae.faraj.capture.ProtectionService
+import com.kvrae.faraj.data.settings.SettingsStore
+import com.kvrae.faraj.data.settings.inLanguage
 import com.kvrae.faraj.ui.FarajScreen
 import com.kvrae.faraj.ui.theme.FarajTheme
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: Context) {
+        val language = SettingsStore.get(newBase).settings.value.language
+        super.attachBaseContext(newBase.inLanguage(language))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        lifecycleScope.launch {
+            SettingsStore.get(this@MainActivity).settings.map { it.language }
+                .distinctUntilChanged().drop(1).collect { recreate() }
+        }
         setContent {
             FarajTheme { FarajScreen() }
         }

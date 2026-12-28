@@ -130,7 +130,7 @@ class ScreenCaptureService : Service() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             getSystemService(NotificationManager::class.java).createNotificationChannel(
                 NotificationChannel(
-                    CHANNEL, getString(R.string.protection_channel), NotificationManager.IMPORTANCE_LOW
+                    CHANNEL, applicationContext.getString(R.string.protection_channel), NotificationManager.IMPORTANCE_LOW
                 )
             )
         }
@@ -139,7 +139,7 @@ class ScreenCaptureService : Service() {
         )
         val notification = NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_shield)
-            .setContentTitle(getString(R.string.capture_notification))
+            .setContentTitle(applicationContext.getString(R.string.capture_notification))
             .setContentIntent(open)
             .setOngoing(true)
             .build()
