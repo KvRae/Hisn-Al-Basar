@@ -5,12 +5,13 @@ import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.net.Uri
 import android.os.Build
+import com.kvrae.hisn.domain.waiting.WaitingTime
 
 data class InstalledApp(val packageName: String, val label: String)
 
 /** Apps the user may exclude from scanning, meant for banking and payments. */
 object TrustedApps {
-    const val MAX = 5
+    const val MAX = WaitingTime.MAX_TRUSTED_APPS
 
     private val NEVER_TRUSTED = setOf(
         "com.whatsapp", "com.whatsapp.w4b", "org.telegram.messenger", "org.telegram.messenger.web",

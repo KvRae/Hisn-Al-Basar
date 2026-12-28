@@ -2,6 +2,7 @@ package com.kvrae.hisn.domain.settings
 
 import com.kvrae.hisn.domain.detection.BlurTarget
 import com.kvrae.hisn.domain.detection.Strictness
+import com.kvrae.hisn.domain.waiting.WaitingChange
 
 data class Settings(
     val language: Language = Language.ARABIC,
@@ -21,6 +22,11 @@ data class Settings(
     /** When recent banking breaks began, and when the current one ends (wall clock). */
     val breakStarts: Set<Long> = emptySet(),
     val breakUntil: Long = 0,
+    /** How long a choice that weakens protection has to wait. 0 means that nothing waits. */
+    val waitHours: Int = 0,
+    /** Tapping very often ends a wait early. */
+    val tapsEndWait: Boolean = true,
+    val waiting: List<WaitingChange> = emptyList(),
 ) {
     val active get() = consented && enabled
 }

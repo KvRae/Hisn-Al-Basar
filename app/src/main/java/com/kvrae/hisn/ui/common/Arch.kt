@@ -37,11 +37,11 @@ private val sky = Brush.verticalGradient(listOf(Color(0xFFF7A58A), Color(0xFFFFD
 /**
  * The view from inside the fort: the doors stand open to a calm morning while the user is protected
  * ([open] is 1), and are shut while they are not (0). The picture repeats what the text beside it
- * says, so screen readers skip it.
+ * says, so screen readers skip it. [from] is where the doors start to move.
  */
 @Composable
-fun Arch(open: Float, modifier: Modifier = Modifier) {
-    val opened = remember { Animatable(0f) }
+fun Arch(open: Float, modifier: Modifier = Modifier, from: Float = 0f) {
+    val opened = remember { Animatable(from) }
     LaunchedEffect(open) { opened.animateTo(open, tween(1_100)) }
     Canvas(modifier) {
         val scale = minOf(size.width / WIDTH, size.height / HEIGHT)

@@ -7,6 +7,7 @@ import com.kvrae.hisn.domain.detection.Strictness
 import com.kvrae.hisn.domain.settings.Language
 import com.kvrae.hisn.domain.settings.Settings
 import com.kvrae.hisn.domain.settings.SettingsRepository
+import com.kvrae.hisn.domain.waiting.WaitingChange
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -31,6 +32,10 @@ class SettingsStore private constructor(context: Context) : SettingsRepository {
             breakStarts = prefs.getStringSet("breakStarts", null).orEmpty()
                 .mapNotNull { it.toLongOrNull() }.toSet(),
             breakUntil = prefs.getLong("breakUntil", 0),
+            waitHours = prefs.getInt("waitHours", 0),
+            tapsEndWait = prefs.getBoolean("tapsEndWait", true),
+            waiting = prefs.getStringSet("waiting", null).orEmpty()
+                .mapNotNull(WaitingChange::decode).sortedBy { it.readyAt },
         )
     )
     override val settings: StateFlow<Settings> = _settings.asStateFlow()
@@ -51,6 +56,9 @@ class SettingsStore private constructor(context: Context) : SettingsRepository {
             putStringSet("trustedApps", new.trustedApps)
             putStringSet("breakStarts", new.breakStarts.map { it.toString() }.toSet())
             putLong("breakUntil", new.breakUntil)
+            putInt("waitHours", new.waitHours)
+            putBoolean("tapsEndWait", new.tapsEndWait)
+            putStringSet("waiting", new.waiting.map { it.encode() }.toSet())
         }
     }
 

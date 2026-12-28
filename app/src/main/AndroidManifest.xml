@@ -69,6 +69,10 @@
             </intent-filter>
         </receiver>
 
+        <receiver
+            android:name=".guard.WaitReceiver"
+            android:exported="false" />
+
         <!-- Only used on Android 7-10. -->
         <service
             android:name=".capture.ScreenCaptureService"

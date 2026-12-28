@@ -16,6 +16,7 @@ import com.kvrae.hisn.domain.protection.BreakPolicy
 import com.kvrae.hisn.domain.settings.Language
 import com.kvrae.hisn.domain.settings.Settings
 import com.kvrae.hisn.domain.settings.SettingsRepository
+import com.kvrae.hisn.domain.waiting.WaitingTime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -48,15 +49,26 @@ class DashboardViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { ScanEngine.load(app) }
     }
 
-    fun update(change: (Settings) -> Settings) = repository.update(change)
+    /** Returns false if part of the [change] weakens protection and therefore has to wait. */
+    fun update(change: (Settings) -> Settings): Boolean {
+        val old = repository.settings.value
+        val wanted = change(old)
+        repository.update { WaitingTime.guard(old, wanted, System.currentTimeMillis()) }
+        return repository.settings.value.copy(waiting = emptyList()) == wanted.copy(waiting = emptyList())
+    }
 
-    fun setLanguage(language: Language) = update { it.copy(language = language) }
+    fun setLanguage(language: Language) {
+        update { it.copy(language = language) }
+    }
 
-    fun acceptDisclosure() = update { it.copy(consented = true, enabled = true) }
+    fun acceptDisclosure() {
+        update { it.copy(consented = true, enabled = true) }
+    }
 
-    fun setProtection(on: Boolean) {
-        update { it.copy(enabled = on) }
-        if (!on) ScreenCaptureService.stop(getApplication())
+    fun setProtection(on: Boolean): Boolean {
+        val done = update { it.copy(enabled = on) }
+        if (done && !on) ScreenCaptureService.stop(getApplication())
+        return done
     }
 
     fun startBreak() {

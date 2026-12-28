@@ -12,6 +12,7 @@ import com.kvrae.hisn.data.settings.SettingsStore
 import com.kvrae.hisn.data.settings.inLanguage
 import com.kvrae.hisn.domain.detection.EngineState
 import com.kvrae.hisn.guard.ProtectionAlerts
+import com.kvrae.hisn.guard.WaitKeeper
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -41,6 +42,7 @@ class HisnApp : Application() {
                 ProtectionAlerts.refresh(this@HisnApp)
             }
         }
+        scope.launch { WaitKeeper.run(this@HisnApp) }
         scope.launch {
             ScanEngine.state.map { it is EngineState.Failed }.distinctUntilChanged()
                 .collect { ProtectionAlerts.refresh(this@HisnApp) }

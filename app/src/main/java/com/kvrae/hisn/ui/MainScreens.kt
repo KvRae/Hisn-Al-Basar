@@ -9,13 +9,16 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,10 +30,13 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kvrae.hisn.capture.ScreenCaptureService
 import com.kvrae.hisn.domain.detection.EngineState
+import com.kvrae.hisn.domain.settings.Settings
 import com.kvrae.hisn.domain.setup.SetupStep
 import com.kvrae.hisn.domain.setup.stepsFor
+import com.kvrae.hisn.domain.waiting.Choice
 import com.kvrae.hisn.guard.ProtectionAlerts
 import com.kvrae.hisn.setup.SetupScreens
 import com.kvrae.hisn.setup.isXiaomi
@@ -47,13 +53,29 @@ import com.kvrae.hisn.ui.setup.SetupFlow
 import com.kvrae.hisn.ui.sites.SitesPage
 import com.kvrae.hisn.ui.sites.rememberSiteBlocking
 import com.kvrae.hisn.ui.strictness.StrictnessPage
+import com.kvrae.hisn.ui.theme.Deep
+import com.kvrae.hisn.ui.waiting.WaitPage
+import com.kvrae.hisn.ui.waiting.WaitViewModel
+import com.kvrae.hisn.ui.waiting.WaitingPage
 
 /** Everything after consent: three tabs, and one page for each thing that can be changed. */
 @Composable
 fun MainScreens(state: DashboardState, viewModel: DashboardViewModel) {
     val context = LocalContext.current
-    val sites = rememberSiteBlocking()
+    val wait: WaitViewModel = viewModel()
     var place by rememberSaveable { mutableStateOf(Place.HOME) }
+    // Whatever has to wait is explained at once, wherever it was chosen.
+    val update = { change: (Settings) -> Settings ->
+        if (!viewModel.update(change)) place = Place.WAITING
+    }
+    val sites = rememberSiteBlocking(state.settings.waiting.any { it.choice == Choice.SITES }) {
+        val now = state.settings.waitHours == 0
+        if (!now) {
+            wait.askForSitesOff()
+            place = Place.WAITING
+        }
+        now
+    }
     val home = { place = Place.HOME }
     BackHandler(place != Place.HOME, home)
 
@@ -69,8 +91,8 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel) {
     // Opens by itself right after consent and whenever protection can't work, then leads through the
     // optional steps too. Later on, a card on Home reminds of those.
     var showSetup by rememberSaveable { mutableStateOf(state.settings.enabled && next?.required == true && !connecting) }
-    val settingUp = showSetup && next != null
-    StatusBarIcons(onDark = place == Place.HOME && !settingUp)
+    val settingUp = showSetup && next != null && state.settings.enabled
+    StatusBarIcons(onDark = (place == Place.HOME || place == Place.WAITING) && !settingUp)
     if (settingUp && next != null) return SetupFlow(
         step = next,
         steps = steps,
@@ -81,10 +103,11 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel) {
 
     Scaffold(
         bottomBar = { if (place.isTab) Tabs(place) { place = it } },
+        containerColor = if (place == Place.WAITING) Deep else MaterialTheme.colorScheme.background,
         contentWindowInsets = if (place.isTab) WindowInsets() else ScaffoldInsets
     ) { padding: PaddingValues ->
         AnimatedContent(
-            place, Modifier.padding(padding),
+            place, Modifier.padding(padding).consumeWindowInsets(padding),
             transitionSpec = { fadeIn() + slideInVertically { it / 24 } togetherWith fadeOut() }
         ) { shown ->
             Box {
@@ -102,7 +125,7 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel) {
                             }
                         },
                         onSetup = { showSetup = true },
-                        onTurnOff = { viewModel.setProtection(false) },
+                        onTurnOff = { if (!viewModel.setProtection(false)) place = Place.WAITING },
                         onOpen = { place = it },
                     )
                     Place.ACTIVITY -> {
@@ -114,10 +137,20 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel) {
                     }
                     Place.PERMISSIONS ->
                         PermissionsPage(state, steps, canNotify, sites.wanted) { place = Place.SITES }
-                    Place.STRICTNESS -> StrictnessPage(state.settings, viewModel::update, home)
-                    Place.PEOPLE -> PeoplePage(state.settings, viewModel::update, home)
+                    Place.STRICTNESS -> StrictnessPage(state.settings, update, home)
+                    Place.PEOPLE -> PeoplePage(state.settings, update, home)
                     Place.SITES -> SitesPage(sites, home)
-                    Place.BANKING -> BankingPage(state, viewModel::startBreak, viewModel::update, home)
+                    Place.BANKING -> BankingPage(state, viewModel::startBreak, update, home)
+                    Place.WAIT -> WaitPage(state.settings, update, home)
+                    Place.WAITING -> {
+                        val waiting = state.settings.waiting
+                        // Settled, cancelled or allowed: Home shows what is the case now.
+                        LaunchedEffect(waiting.isEmpty()) { if (waiting.isEmpty()) home() }
+                        WaitingPage(
+                            waiting, state.now, state.settings.tapsEndWait,
+                            wait::cancelAll, wait::cancel, wait::allowNow, home
+                        )
+                    }
                 }
             }
         }

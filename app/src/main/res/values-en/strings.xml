@@ -160,7 +160,7 @@
     <string name="disclosure_private">They can include private things, such as messages. They stay in memory only while being checked.</string>
     <string name="disclosure_never_saved">Never saved</string>
     <string name="disclosure_never_sent">Never sent or shared</string>
-    <string name="disclosure_off">You can turn protection off at any time, in Hisn or in Android’s settings.</string>
+    <string name="disclosure_off">You can turn protection off at any time in Android’s settings, and in Hisn too, unless you later choose a waiting time there.</string>
     <string name="disclosure_question">Do you agree to this use of the Accessibility Service?</string>
     <string name="setup_accessibility_why">This is the main permission. Without it, Hisn can’t protect you.</string>
     <string name="setup_accessibility_warning">Android will warn about full control of your device. It shows this for every app of this kind. Hisn uses the permission only to see which app is open, take pictures of the screen and cover it, and press Back and Home for you.</string>
@@ -170,4 +170,42 @@
     <string name="setup_picture_title">Android settings: Accessibility</string>
     <string name="setup_autostart_body">Find Hisn in the list and turn it on. Then come back here.</string>
     <string name="setup_battery_body">Choose Hisn and allow it to run without restrictions. Then come back here.</string>
+    <string name="wait">Waiting time</string>
+    <string name="wait_off">Off. Turn it on to protect yourself from a weak moment.</string>
+    <string name="wait_is_on">Anything that weakens protection waits %1$s.</string>
+    <string name="wait_title">Give yourself time before giving in</string>
+    <string name="wait_explanation">Decide now, while you’re calm, how long anything that weakens protection has to wait. A weak moment passes, and you’re still protected.</string>
+    <string name="wait_how_long">How long to wait</string>
+    <string name="wait_weaker">Turning protection off or down happens only after the wait, and you can cancel it at any time</string>
+    <string name="wait_stronger">Anything that makes protection stronger happens at once</string>
+    <string name="wait_limit">Hisn can’t stop you from turning it off or uninstalling it in Android’s settings. That is always your right</string>
+    <string name="wait_start">Turn waiting time on</string>
+    <string name="wait_stop">Turn waiting time off</string>
+    <string name="taps_title">End the wait with 100 taps</string>
+    <string name="taps_text">For when you need a way out. It takes about a minute: enough to think again.</string>
+    <string name="taps_explanation">If you’re sure, tap here 100 times to end the wait now.</string>
+    <string name="taps_1">There’s no hurry. What are you feeling right now?</string>
+    <string name="taps_2">Remember why you chose a waiting time.</string>
+    <string name="taps_3">You can stop now, and you’ll stay protected.</string>
+    <string name="taps_4">You’re nearly there. Do you still really want this?</string>
+    <string name="waiting_title">Take a deep breath</string>
+    <string name="waiting_text">This moment will pass. Nothing changes until the time you chose yourself is over.</string>
+    <string name="waiting_when">%1$s · %2$s left</string>
+    <string name="waiting_cancel">Cancel</string>
+    <string name="waiting_keep">I want to stay protected</string>
+    <string name="waiting_value">%1$s: %2$s</string>
+    <string name="waiting_off">Turn off: %1$s</string>
+    <string name="waiting_trust">Don’t scan %1$s</string>
+    <string name="waiting_card">Soon: %1$s</string>
+    <string name="waiting_card_text">%1$s left. Tap if you’ve changed your mind.</string>
+    <string name="time_left">%1$d h %2$d min</string>
+    <string name="turn_off_wait">You chose to wait %1$s before protection turns off. Until then you stay protected, and you can change your mind at any time.</string>
+    <plurals name="hours">
+        <item quantity="one">%1$d hour</item>
+        <item quantity="other">%1$d hours</item>
+    </plurals>
+    <plurals name="days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
 </resources>
