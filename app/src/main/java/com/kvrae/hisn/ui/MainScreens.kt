@@ -54,6 +54,7 @@ import com.kvrae.hisn.ui.sites.SitesPage
 import com.kvrae.hisn.ui.sites.rememberSiteBlocking
 import com.kvrae.hisn.ui.strictness.StrictnessPage
 import com.kvrae.hisn.ui.theme.Deep
+import com.kvrae.hisn.ui.waiting.StopPage
 import com.kvrae.hisn.ui.waiting.WaitPage
 import com.kvrae.hisn.ui.waiting.WaitViewModel
 import com.kvrae.hisn.ui.waiting.WaitingPage
@@ -92,7 +93,7 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel) {
     // optional steps too. Later on, a card on Home reminds of those.
     var showSetup by rememberSaveable { mutableStateOf(state.settings.enabled && next?.required == true && !connecting) }
     val settingUp = showSetup && next != null && state.settings.enabled
-    StatusBarIcons(onDark = (place == Place.HOME || place == Place.WAITING) && !settingUp)
+    StatusBarIcons(onDark = place.isDark && !settingUp)
     if (settingUp && next != null) return SetupFlow(
         step = next,
         steps = steps,
@@ -103,7 +104,7 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel) {
 
     Scaffold(
         bottomBar = { if (place.isTab) Tabs(place) { place = it } },
-        containerColor = if (place == Place.WAITING) Deep else MaterialTheme.colorScheme.background,
+        containerColor = if (place.isCalm) Deep else MaterialTheme.colorScheme.background,
         contentWindowInsets = if (place.isTab) WindowInsets() else ScaffoldInsets
     ) { padding: PaddingValues ->
         AnimatedContent(
@@ -142,6 +143,13 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel) {
                     Place.SITES -> SitesPage(sites, home)
                     Place.BANKING -> BankingPage(state, viewModel::startBreak, update, home)
                     Place.WAIT -> WaitPage(state.settings, update, home)
+                    Place.STOP -> StopPage(
+                        onStop = {
+                            viewModel.setProtection(false)
+                            home()
+                        },
+                        onKeep = home,
+                    )
                     Place.WAITING -> {
                         val waiting = state.settings.waiting
                         // Settled, cancelled or allowed: Home shows what is the case now.

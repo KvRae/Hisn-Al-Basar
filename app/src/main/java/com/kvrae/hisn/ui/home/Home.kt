@@ -89,7 +89,7 @@ fun Home(
         }
         WaitCard(settings.waitHours) { onOpen(Place.WAIT) }
         val asked = settings.waiting.any { it.choice == Choice.PROTECTION }
-        if (settings.enabled && !asked) TurnOff(settings.waitHours, onTurnOff, Modifier.align(Alignment.CenterHorizontally))
+        if (settings.enabled && !asked) TurnOff(settings.waitHours, onTurnOff, { onOpen(Place.STOP) }, Modifier.align(Alignment.CenterHorizontally))
     }
 }
 
@@ -135,20 +135,17 @@ private fun OpenStep(onSetup: () -> Unit) = Surface(
 }
 
 @Composable
-private fun TurnOff(waitHours: Int, onTurnOff: () -> Unit, modifier: Modifier) {
+private fun TurnOff(
+    waitHours: Int, onTurnOff: () -> Unit, onStopPage: () -> Unit, modifier: Modifier,
+) {
     var asking by rememberSaveable { mutableStateOf(false) }
-    TextButton({ asking = true }, modifier) {
+    TextButton({ if (waitHours == 0) onStopPage() else asking = true }, modifier) {
         Text(stringResource(R.string.turn_off), color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     if (asking) AlertDialog(
         onDismissRequest = { asking = false },
         title = { Text(stringResource(R.string.turn_off_question)) },
-        text = {
-            Text(
-                if (waitHours == 0) stringResource(R.string.turn_off_text)
-                else stringResource(R.string.turn_off_wait, hours(waitHours))
-            )
-        },
+        text = { Text(stringResource(R.string.turn_off_wait, hours(waitHours))) },
         confirmButton = { Button({ asking = false }) { Text(stringResource(R.string.stay_protected)) } },
         dismissButton = {
             TextButton({ asking = false; onTurnOff() }) { Text(stringResource(R.string.turn_off)) }

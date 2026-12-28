@@ -3,6 +3,7 @@ package com.kvrae.hisn.ui.waiting
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -41,11 +42,28 @@ import com.kvrae.hisn.ui.theme.Dawn
 import com.kvrae.hisn.ui.theme.Deep
 import com.kvrae.hisn.ui.theme.OnDeep
 
-/** A calm moment between wanting something and getting it. Staying protected is the easy way out. */
+/** What will become weaker, and when. Staying protected is the easy way out. */
 @Composable
 fun WaitingPage(
     waiting: List<WaitingChange>, now: Long, tapsEndWait: Boolean,
     onKeepAll: () -> Unit, onCancel: (WaitingChange) -> Unit, onAllow: () -> Unit, onBack: () -> Unit,
+) = CalmPage(
+    stringResource(R.string.waiting_text), onKeepAll, onBack,
+    tapsTo = stringResource(R.string.taps_explanation).takeIf { tapsEndWait }, onTapped = onAllow
+) { waiting.forEach { change -> Waiting(change, now) { onCancel(change) } } }
+
+/** Without a waiting time, stopping still takes patience. Leaving the page changes nothing. */
+@Composable
+fun StopPage(onStop: () -> Unit, onKeep: () -> Unit) = CalmPage(
+    stringResource(R.string.stop_text), onKeep, onKeep,
+    tapsTo = stringResource(R.string.stop_taps), onTapped = onStop
+) {}
+
+/** A calm moment between wanting something and getting it, after 100 taps if [tapsTo] says for what. */
+@Composable
+private fun CalmPage(
+    text: String, onKeep: () -> Unit, onBack: () -> Unit,
+    tapsTo: String?, onTapped: () -> Unit, content: @Composable ColumnScope.() -> Unit,
 ) = Column(
     Modifier.fillMaxSize().background(Deep).statusBarsPadding().verticalScroll(rememberScrollState())
         .padding(horizontal = 24.dp).padding(bottom = 24.dp),
@@ -63,14 +81,14 @@ fun WaitingPage(
         color = Color.White, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center
     )
     Text(
-        stringResource(R.string.waiting_text), Modifier.fillMaxWidth(),
+        text, Modifier.fillMaxWidth(),
         color = OnDeep, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center
     )
-    waiting.forEach { change -> Waiting(change, now) { onCancel(change) } }
-    MainButton(stringResource(R.string.waiting_keep), bright = true, onClick = onKeepAll)
-    if (tapsEndWait) Taps(taps) {
+    content()
+    MainButton(stringResource(R.string.waiting_keep), bright = true, onClick = onKeep)
+    if (tapsTo != null) Taps(taps, tapsTo) {
         taps++
-        if (taps == WaitingTime.TAPS) onAllow()
+        if (taps == WaitingTime.TAPS) onTapped()
     }
 }
 
