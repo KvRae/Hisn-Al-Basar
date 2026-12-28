@@ -39,7 +39,7 @@ fun SetupFlow(
         if (!granted && !canAskAgain) SetupScreens.openNotifications(context)
         if (granted) ProtectionAlerts.refresh(context)
     }
-    SetupDialog(
+    SetupPage(
         step = step,
         number = steps.indexOf(step) + 1,
         total = steps.size,

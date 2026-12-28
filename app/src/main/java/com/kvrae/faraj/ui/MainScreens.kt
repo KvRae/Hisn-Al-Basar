@@ -56,7 +56,6 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel) {
     var place by rememberSaveable { mutableStateOf(Place.HOME) }
     val home = { place = Place.HOME }
     BackHandler(place != Place.HOME, home)
-    StatusBarIcons(onDark = place == Place.HOME)
 
     var canNotify by remember { mutableStateOf(ProtectionAlerts.canNotify(context)) }
     LifecycleResumeEffect(Unit) {
@@ -70,7 +69,9 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel) {
     // Opens by itself right after consent and whenever protection can't work, then leads through the
     // optional steps too. Later on, a card on Home reminds of those.
     var showSetup by rememberSaveable { mutableStateOf(state.settings.enabled && next?.required == true && !connecting) }
-    if (showSetup && next != null) SetupFlow(
+    val settingUp = showSetup && next != null
+    StatusBarIcons(onDark = place == Place.HOME && !settingUp)
+    if (settingUp && next != null) return SetupFlow(
         step = next,
         steps = steps,
         onConfirm = { viewModel.update { it.copy(confirmedSteps = it.confirmedSteps + next.name) } },
