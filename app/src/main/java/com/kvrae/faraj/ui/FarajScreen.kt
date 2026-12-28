@@ -11,26 +11,24 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.kvrae.faraj.ui.dashboard.Dashboard
 import com.kvrae.faraj.ui.dashboard.DashboardViewModel
 import com.kvrae.faraj.ui.disclosure.Disclosure
 
-/** The dashboard, or the disclosure as long as the user hasn't agreed to it. */
+/** The app, or the disclosure as long as the user hasn't agreed to it. */
 @Composable
 fun FarajScreen(viewModel: DashboardViewModel = viewModel()) {
     val context = LocalContext.current
     val state by viewModel.state.collectAsStateWithLifecycle()
-    Scaffold(Modifier.fillMaxSize()) { padding ->
-        val modifier = Modifier.padding(padding).padding(horizontal = 20.dp)
-        if (state.settings.consented) {
-            Dashboard(state, viewModel, modifier)
-        } else {
+    if (state.settings.consented) MainScreens(state, viewModel)
+    else {
+        StatusBarIcons(onDark = false)
+        Scaffold(Modifier.fillMaxSize()) { padding ->
             Disclosure(
                 language = state.settings.language,
                 onLanguage = viewModel::setLanguage,
                 onAccept = viewModel::acceptDisclosure,
                 onDecline = { (context as? Activity)?.finish() },
-                modifier = modifier,
+                modifier = Modifier.padding(padding).padding(horizontal = 24.dp),
             )
         }
     }

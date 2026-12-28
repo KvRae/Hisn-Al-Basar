@@ -1,0 +1,73 @@
+package com.kvrae.faraj.ui.sites
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.kvrae.faraj.R
+import com.kvrae.faraj.ui.common.MainButton
+import com.kvrae.faraj.ui.common.Note
+import com.kvrae.faraj.ui.common.Page
+import com.kvrae.faraj.ui.common.Point
+import com.kvrae.faraj.ui.theme.Deep
+
+/** Shows the way of a site's name before asking for consent, so nobody has to guess what a VPN sees. */
+@Composable
+fun SitesPage(sites: SiteBlockingControl, onBack: () -> Unit) = Page(
+    stringResource(R.string.sites_title), stringResource(R.string.sites_explanation), onBack = onBack
+) {
+    sites.problem?.let { Note(stringResource(it), problem = true) }
+    if (sites.stopped) MainButton(stringResource(R.string.sites_turn_on), onClick = sites.turnOn)
+    if (sites.works) Note(stringResource(R.string.sites_working))
+
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        Stop(stringResource(R.string.sites_step_phone), stringResource(R.string.sites_step_phone_text))
+        Text("↓", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Stop(
+            stringResource(R.string.sites_step_faraj), stringResource(R.string.sites_step_faraj_text),
+            ours = true
+        )
+        Text("↓", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Stop(stringResource(R.string.sites_step_filter), stringResource(R.string.sites_step_filter_text))
+    }
+    Point(stringResource(R.string.sites_private))
+    Point(stringResource(R.string.sites_youtube))
+    Point(stringResource(R.string.sites_one_vpn), good = false)
+
+    if (!sites.wanted) {
+        Text(
+            stringResource(R.string.sites_next),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        MainButton(stringResource(R.string.sites_accept), onClick = sites.turnOn)
+    } else OutlinedButton(sites.turnOff, Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.sites_turn_off))
+    }
+}
+
+@Composable
+private fun Stop(title: String, text: String, ours: Boolean = false) = Surface(
+    Modifier.fillMaxWidth(),
+    shape = MaterialTheme.shapes.medium,
+    color = if (ours) Deep else MaterialTheme.colorScheme.surfaceVariant,
+    contentColor = if (ours) Color.White else MaterialTheme.colorScheme.onSurface
+) {
+    Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Text(title, style = MaterialTheme.typography.titleSmall)
+        Text(text, style = MaterialTheme.typography.bodySmall)
+    }
+}

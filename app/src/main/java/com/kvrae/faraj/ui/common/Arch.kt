@@ -1,0 +1,81 @@
+package com.kvrae.faraj.ui.common
+
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.vector.PathParser
+import com.kvrae.faraj.ui.theme.Dawn
+import com.kvrae.faraj.ui.theme.DeepLight
+
+private const val WIDTH = 200f
+private const val HEIGHT = 232f
+
+private fun path(data: String) = PathParser().parsePathString(data).toPath()
+private val frame = path("M20 232V104C20 50 56 14 100 6C144 14 180 50 180 104V232Z")
+private val frameLight = path("M20 232V104C20 50 56 14 100 6V24C66 32 36 62 36 108V232Z")
+private val doorway = path("M36 232V108C36 62 66 32 100 24C134 32 164 62 164 108V232Z")
+private val farHills = path("M20 166c26-22 48-22 74-4s60 12 92-10v80H20z")
+private val nearHills = path("M20 190c34-20 66-10 92-2s44-4 68-14v60H20z")
+private val road =
+    path("M62 240c4-22 52-22 48-36-3-9-20-8-14-18 1 8 34 6 36 22 2 14-22 16-24 32z")
+private val panels = path("M50 116c0-26 16-46 36-54v72H50zM50 150h36v66H50z")
+private val sky = Brush.verticalGradient(listOf(Color(0xFFF7A58A), Color(0xFFFFD7A6)), 24f, 150f)
+
+/**
+ * Faraj means relief, or an opening: the doors stand open to the morning while the user is protected
+ * ([open] is 1), and are shut while they are not (0). The picture repeats what the text beside it
+ * says, so screen readers skip it.
+ */
+@Composable
+fun Arch(open: Float, modifier: Modifier = Modifier) {
+    val opened = remember { Animatable(0f) }
+    LaunchedEffect(open) { opened.animateTo(open, tween(1_100)) }
+    Canvas(modifier) {
+        val scale = minOf(size.width / WIDTH, size.height / HEIGHT)
+        withTransform({
+            translate((size.width - WIDTH * scale) / 2, size.height - HEIGHT * scale)
+            scale(scale, scale, Offset.Zero)
+        }) { arch(opened.value) }
+    }
+}
+
+private fun DrawScope.arch(open: Float) {
+    drawPath(frame, DeepLight)
+    drawPath(frameLight, Color.White, alpha = .12f)
+    clipPath(doorway) {
+        drawRect(sky, size = Size(WIDTH, HEIGHT))
+        drawCircle(Color(0xFFFFF3DC), 27f, Offset(100f, 126f + 60f * (1 - open)))
+        drawPath(farHills, Color(0xFFE98D74))
+        drawPath(nearHills, Color(0xFFB8655F))
+        drawPath(road, Color(0xFFFFD9B0))
+        drawRect(Color(0xFF0B2226), size = Size(WIDTH, HEIGHT), alpha = .6f * (1 - open))
+    }
+    if (open < 1f) {
+        door(open)
+        withTransform({ scale(-1f, 1f, Offset(WIDTH / 2, 0f)) }) { door(open) }
+    }
+}
+
+/** The left door. It gets narrower as it turns on its hinge. */
+private fun DrawScope.door(open: Float) =
+    withTransform({ scale(1 - open, 1f, Offset(36f, 0f)) }) {
+        clipPath(doorway) {
+            drawRect(Color(0xFF25464B), Offset(36f, 0f), Size(64f, HEIGHT))
+            drawPath(panels, Color(0xFF3B646A), style = Stroke(3f))
+            drawLine(Color(0xFF0B2226), Offset(99.5f, 0f), Offset(99.5f, HEIGHT), 1.5f)
+            drawCircle(Dawn, 3.5f, Offset(91f, 142f))
+        }
+    }

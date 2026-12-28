@@ -23,6 +23,9 @@ adults who want help with self-control, and for parents.
 
 Three strictness levels and an optional, slower check for small images are available in the app.
 
+Home shows at a glance whether you are protected. Each choice has its own page, and the Permissions tab
+lists what Faraj may do, why, and what stops without it.
+
 The app opens in Arabic on every phone, and the user can switch it to English. In Arabic the name is
 always written with vowels, فَرَج (relief). Android's own settings and the launcher follow the phone's
 language, so they may show "Faraj" instead.
@@ -80,7 +83,7 @@ Cloudflare for Families over encrypted DNS (DoH), which filters again.
 
 - Screen images are checked on the phone and kept in memory only while being checked. They are
   never saved or sent.
-- Recent scan results (app name, scores and timings, no images) are kept in memory only.
+- Recent scan results (app name, time and result, no images) are kept in memory only.
 - When site blocking is on, the names of the sites and services that the phone contacts are sent, encrypted, to
   Cloudflare, except those blocked on the phone. Faraj doesn't log them and can't see page contents.
 - Faraj has no account, ads or analytics code of its own. Google Play services supplies the model runtime.
