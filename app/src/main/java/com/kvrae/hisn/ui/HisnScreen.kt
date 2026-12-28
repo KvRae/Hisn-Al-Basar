@@ -14,19 +14,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.kvrae.hisn.R
 import com.kvrae.hisn.ui.dashboard.DashboardViewModel
 import com.kvrae.hisn.ui.disclosure.Disclosure
-import com.kvrae.hisn.ui.opening.OpeningVerse
+import com.kvrae.hisn.ui.opening.WrittenPage
 import com.kvrae.hisn.ui.welcome.Welcome
 
-/** The [opening] verse first, then the app. */
+/** When [opening], the verse the app is built on (24:30) first, then the app. */
 @Composable
 fun HisnScreen(opening: Boolean, viewModel: DashboardViewModel = viewModel()) {
     var showVerse by rememberSaveable { mutableStateOf(opening) }
     Crossfade(showVerse, animationSpec = tween(500)) { verse ->
         if (verse) {
             StatusBarIcons(onDark = true)
-            OpeningVerse { showVerse = false }
+            WrittenPage(R.string.verse, R.string.verse_source, afterSplash = true) { showVerse = false }
         } else AppOrWelcome(viewModel)
     }
 }

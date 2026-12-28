@@ -2,4 +2,6 @@
 <resources>
     <!-- The same as Deep in Color.kt. -->
     <color name="deep">#FF0F2E33</color>
+    <!-- The same as Dawn in Color.kt. -->
+    <color name="cover_source">#FFFFB48F</color>
 </resources>

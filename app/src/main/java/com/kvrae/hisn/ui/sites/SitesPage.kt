@@ -23,7 +23,7 @@ import com.kvrae.hisn.ui.theme.Deep
 
 /** Shows the way of a site's name before asking for consent, so nobody has to guess what a VPN sees. */
 @Composable
-fun SitesPage(sites: SiteBlockingControl, onBack: () -> Unit) = Page(
+fun SitesPage(sites: SiteBlockingControl, onTurnOff: () -> Unit, onBack: () -> Unit) = Page(
     stringResource(R.string.sites_title), stringResource(R.string.sites_explanation), onBack = onBack
 ) {
     sites.problem?.let { Note(stringResource(it), problem = true) }
@@ -54,7 +54,7 @@ fun SitesPage(sites: SiteBlockingControl, onBack: () -> Unit) = Page(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         MainButton(stringResource(R.string.sites_accept), onClick = sites.turnOn)
-    } else OutlinedButton(sites.turnOff, Modifier.fillMaxWidth()) {
+    } else OutlinedButton(onTurnOff, Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.sites_turn_off))
     }
 }

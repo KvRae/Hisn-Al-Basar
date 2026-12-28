@@ -47,9 +47,12 @@ import com.kvrae.hisn.ui.dashboard.DashboardState
 import com.kvrae.hisn.ui.dashboard.DashboardViewModel
 import com.kvrae.hisn.ui.home.Home
 import com.kvrae.hisn.ui.home.Status
+import com.kvrae.hisn.ui.opening.Dua
+import com.kvrae.hisn.ui.opening.WrittenPage
 import com.kvrae.hisn.ui.people.PeoplePage
 import com.kvrae.hisn.ui.permissions.PermissionsPage
 import com.kvrae.hisn.ui.setup.SetupFlow
+import com.kvrae.hisn.ui.sites.SitesOffPage
 import com.kvrae.hisn.ui.sites.SitesPage
 import com.kvrae.hisn.ui.sites.rememberSiteBlocking
 import com.kvrae.hisn.ui.strictness.StrictnessPage
@@ -69,7 +72,10 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel) {
     val update = { change: (Settings) -> Settings ->
         if (!viewModel.update(change)) place = Place.WAITING
     }
-    val sites = rememberSiteBlocking(state.settings.waiting.any { it.choice == Choice.SITES }) {
+    val sites = rememberSiteBlocking(
+        waits = state.settings.waiting.any { it.choice == Choice.SITES },
+        onTurnedOn = { place = Place.DUA },
+    ) {
         val now = state.settings.waitHours == 0
         if (!now) {
             wait.askForSitesOff()
@@ -140,7 +146,18 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel) {
                         PermissionsPage(state, steps, canNotify, sites.wanted) { place = Place.SITES }
                     Place.STRICTNESS -> StrictnessPage(state.settings, update, home)
                     Place.PEOPLE -> PeoplePage(state.settings, update, home)
-                    Place.SITES -> SitesPage(sites, home)
+                    Place.SITES -> SitesPage(sites, onTurnOff = { place = Place.SITES_OFF }, onBack = home)
+                    Place.SITES_OFF -> SitesOffPage(
+                        onTurnOff = {
+                            place = Place.SITES // unless it has to wait, which has its own page
+                            sites.turnOff()
+                        },
+                        onKeep = { place = Place.SITES },
+                    )
+                    Place.DUA -> {
+                        val dua = rememberSaveable { Dua.entries.random() }
+                        WrittenPage(dua.text, dua.source, afterSplash = false) { place = Place.SITES }
+                    }
                     Place.BANKING -> BankingPage(state, viewModel::startBreak, update, home)
                     Place.WAIT -> WaitPage(state.settings, update, home)
                     Place.STOP -> StopPage(
