@@ -29,7 +29,7 @@ The upstream licence notes that the project also contains third-party material u
 
 ### Women and men model
 
-- File: `app/src/main/assets/gender.tflite`, trained for Faraj with `tools/train_gender_model.py`
+- File: `app/src/main/assets/gender.tflite`, trained for Hisn with `tools/train_gender_model.py`
 - Training pictures: [FairFace](https://github.com/joojs/fairface) by Kimmo Kärkkäinen and Jungseock
   Joo, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). They were cropped,
   resized and altered at random for training, and are not included.
@@ -47,9 +47,9 @@ The upstream licence notes that the project also contains third-party material u
 
 ### Logo lettering
 
-- Files: `logo_word.xml`, `ic_faraj.xml` and `ic_launcher_*.xml` in `app/src/main/res/drawable/`,
+- Files: `logo_word.xml`, `ic_hisn.xml` and `ic_launcher_*.xml` in `app/src/main/res/drawable/`,
   drawn with `tools/draw_logo.py`. The font itself is not included.
-- Source: [Rakkas](https://github.com/zeynepakay/Rakkas), Copyright 2016 Zeynep Akay
+- Source: [Lalezar](https://github.com/BornaIz/Lalezar), Copyright 2015 The Lalezar Project Authors
 - Licence: SIL Open Font License 1.1
 
 ### Adult-site blocklist

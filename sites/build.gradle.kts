@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "com.kvrae.faraj.sites"
+    namespace = "com.kvrae.hisn.sites"
     compileSdk {
         version = release(37)
     }

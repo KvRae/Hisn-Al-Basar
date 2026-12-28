@@ -1,0 +1,10 @@
+<!-- Made by tools/draw_logo.py from the Lalezar font. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M9.2 14.84Q9.2 17.56 13.89 17.56Q15.43 17.56 17.24 17.28Q17.4 17.79 17.59 19.25Q17.77 20.71 17.75 21.42Q15.76 22 13.64 22Q11.39 22 9.57 21.29Q7.74 20.59 6.66 19.2Q5.59 17.81 5.59 15.87Q5.59 13.78 6.66 11.89Q7.74 9.99 9.91 8.61Q11.34 7.7 12.5 7.15Q10.94 6.62 9.91 6.39Q8.92 6.16 7.28 6.09L6.65 6.06L6.55 5.96Q6.63 5.1 6.92 3.89Q7.21 2.68 7.51 2.1Q8.11 2 8.44 2Q9.58 2 10.73 2.43Q11.87 2.86 13.51 3.72Q15.25 4.62 16.31 5.05Q17.37 5.48 18.4 5.48Q18.43 6.14 18.18 7.57Q17.93 9.16 17.6 10.15Q15.93 10.27 13.97 10.88Q12 11.48 10.6 12.5Q9.2 13.53 9.2 14.84Z" />
+</vector>

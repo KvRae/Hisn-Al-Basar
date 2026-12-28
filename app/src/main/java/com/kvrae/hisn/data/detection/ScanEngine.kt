@@ -1,0 +1,114 @@
+package com.kvrae.hisn.data.detection
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.os.SystemClock
+import android.util.Log
+import com.google.ai.edge.litert.Accelerator
+import com.google.ai.edge.litert.LiteRtException
+import com.kvrae.hisn.domain.detection.BlurTarget
+import com.kvrae.hisn.domain.detection.EngineState
+import com.kvrae.hisn.domain.detection.Region
+import com.kvrae.hisn.domain.detection.ScanResult
+import com.kvrae.hisn.domain.detection.Scores
+import com.kvrae.hisn.domain.detection.Strictness
+import com.kvrae.hisn.domain.detection.scanRegions
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import java.util.concurrent.Executors
+
+/** Owns the model. Frames are only read in memory; nothing is stored or sent anywhere. */
+object ScanEngine {
+    private const val TAG = "HisnEngine"
+
+    /** Play services may have to download the runtime first, or may never answer when offline. */
+    private const val MAX_WAIT_MS = 60_000L
+
+    private val dispatcher = Executors.newSingleThreadExecutor { Thread(it, "hisn-model") }
+        .asCoroutineDispatcher()
+    private val loading = Mutex()
+    private var classifier: NsfwClassifier? = null
+    private var peopleFinder: PeopleFinder? = null
+
+    private val _state = MutableStateFlow<EngineState>(EngineState.Idle)
+    val state: StateFlow<EngineState> = _state.asStateFlow()
+
+    /** Returns true once the model is usable. Safe to call repeatedly. */
+    suspend fun load(context: Context): Boolean = loading.withLock {
+        withContext(dispatcher) {
+            if (classifier != null) return@withContext true
+            // While retrying, keep showing what went wrong.
+            if (_state.value !is EngineState.Failed) _state.value = EngineState.Loading
+            try {
+                val app = context.applicationContext
+                val environment = withTimeoutOrNull(MAX_WAIT_MS) {
+                    PlayServicesEnvironment.get(app)
+                } ?: error("Google Play services did not answer")
+                peopleFinder = PeopleFinder(app, environment)
+                val used = try {
+                    classifier = NsfwClassifier(app, Accelerator.GPU, environment)
+                    Accelerator.GPU
+                } catch (e: LiteRtException) {
+                    Log.i(TAG, "GPU unavailable, using CPU", e)
+                    classifier = NsfwClassifier(app, Accelerator.CPU, environment)
+                    Accelerator.CPU
+                }
+                _state.value = EngineState.Ready(used.name)
+                true
+            } catch (e: CancellationException) {
+                _state.value = EngineState.Idle
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Model failed to load", e)
+                _state.value = EngineState.Failed(e.message ?: e.javaClass.simpleName)
+                false
+            }
+        }
+    }
+
+    /** Areas showing people that [target] includes, or null if a model can't run. */
+    suspend fun findPeople(bitmap: Bitmap, target: BlurTarget): List<Region>? = withContext(dispatcher) {
+        try {
+            peopleFinder?.find(bitmap, target)
+        } catch (e: LiteRtException) {
+            Log.e(TAG, "Finding people failed", e)
+            null
+        }
+    }
+
+    /**
+     * Stops at the first region that must be blocked. Returns null if the model isn't loaded.
+     * Regions outside [changed] are skipped, so they must have been allowed before.
+     */
+    suspend fun scan(
+        bitmap: Bitmap,
+        strictness: Strictness,
+        thorough: Boolean,
+        changed: Region = Region(0, 0, bitmap.width, bitmap.height),
+    ): ScanResult? =
+        withContext(dispatcher) {
+            val model = classifier ?: return@withContext null
+            val start = SystemClock.elapsedRealtime()
+            var worst: Scores? = null
+            var scanned = 0
+            var blocked = false
+            for (region in scanRegions(bitmap.width, bitmap.height, thorough)) {
+                if (!region.overlaps(changed)) continue
+                val scores = model.classify(bitmap, region)
+                scanned++
+                blocked = strictness.blocks(scores)
+                if (blocked || worst == null ||
+                    scores.explicit + scores.sexy > worst.explicit + worst.sexy
+                ) worst = scores
+                if (blocked) break
+            }
+            ScanResult(blocked, worst!!, scanned, SystemClock.elapsedRealtime() - start)
+        }
+}

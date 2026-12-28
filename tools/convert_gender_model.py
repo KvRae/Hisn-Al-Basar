@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Turns the result of train_gender_model.py into the .tflite file Faraj uses.
+"""Turns the result of train_gender_model.py into the .tflite file Hisn uses.
 
 Usage:
   pip install litert-torch timm pyarrow pillow

@@ -1,0 +1,94 @@
+package com.kvrae.hisn.ui.common
+
+
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.kvrae.hisn.R
+import com.kvrae.hisn.ui.theme.Dawn
+import com.kvrae.hisn.ui.theme.Ink
+
+/** An icon in a small arch, the shape Hisn uses everywhere. */
+@Composable
+fun ArchIcon(@DrawableRes icon: Int, modifier: Modifier = Modifier) = Box(
+    modifier.size(48.dp).background(
+        MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(24.dp, 24.dp, 10.dp, 10.dp)
+    ),
+    contentAlignment = Alignment.Center
+) { Icon(painterResource(icon), null, tint = MaterialTheme.colorScheme.primary) }
+
+/** The one thing to do on a page. [bright] is for dark grounds. */
+@Composable
+fun MainButton(
+    text: String, modifier: Modifier = Modifier,
+    enabled: Boolean = true, bright: Boolean = false, onClick: () -> Unit,
+) = Button(
+    onClick, modifier.fillMaxWidth().heightIn(min = 54.dp),
+    enabled = enabled,
+    shape = MaterialTheme.shapes.medium,
+    colors = if (bright) ButtonDefaults.buttonColors(Dawn, Ink) else ButtonDefaults.buttonColors(),
+) { Text(text, textAlign = TextAlign.Center) }
+
+/** A sentence that needs to be noticed. */
+@Composable
+fun Note(text: String, modifier: Modifier = Modifier, problem: Boolean = false) = Surface(
+    modifier.fillMaxWidth(),
+    shape = MaterialTheme.shapes.medium,
+    color = MaterialTheme.colorScheme.run { if (problem) errorContainer else surfaceVariant },
+    contentColor = MaterialTheme.colorScheme.run { if (problem) onErrorContainer else onSurface },
+) { Text(text, Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium) }
+
+/** What to expect ([good]) and what to watch out for. */
+@Composable
+fun Point(text: String, good: Boolean = true) =
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Icon(
+            painterResource(if (good) R.drawable.ic_check else R.drawable.ic_cross), null,
+            Modifier.padding(top = 2.dp).size(20.dp),
+            tint = MaterialTheme.colorScheme.run { if (good) primary else error }
+        )
+        Text(text, style = MaterialTheme.typography.bodyMedium)
+    }
+
+/** Icon, name, explanation and what is currently the case. */
+@Composable
+fun InfoRow(
+    @DrawableRes icon: Int, title: String, text: String, state: String, stateColor: Color,
+    modifier: Modifier = Modifier,
+) = Row(
+    modifier.fillMaxWidth().padding(vertical = 12.dp),
+    horizontalArrangement = Arrangement.spacedBy(14.dp),
+    verticalAlignment = Alignment.CenterVertically
+) {
+    ArchIcon(icon)
+    Column(Modifier.weight(1f)) {
+        Text(title, style = MaterialTheme.typography.titleSmall)
+        Text(
+            text,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+    Text(state, style = MaterialTheme.typography.labelMedium, color = stateColor)
+}

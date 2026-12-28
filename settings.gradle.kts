@@ -22,7 +22,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Faraj"
+rootProject.name = "Hisn"
 include(":app")
 include(":domain")
 include(":sites")

@@ -1,6 +1,6 @@
 # Contributing
 
-Faraj is an early prototype, so open an issue before starting a large change.
+Hisn is an early prototype, so open an issue before starting a large change.
 
 No licence has been chosen for the project yet. Until there is one, ask before
 reusing the code or sending a substantial contribution.
