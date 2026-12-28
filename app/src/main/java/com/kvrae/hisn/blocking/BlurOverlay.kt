@@ -16,6 +16,8 @@ import android.view.View
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityWindowInfo
 import androidx.annotation.RequiresApi
+import com.kvrae.hisn.domain.detection.Region
+import com.kvrae.hisn.domain.protection.Shift
 
 /**
  * Draws blurred patches over the screen while touches pass through to the app below.
@@ -33,16 +35,21 @@ class BlurOverlay(private val service: AccessibilityService) {
     /** How strong the live blur is right now. It fades in and out instead of jumping. */
     private var veilRadius = 0
 
+    /** Where the page is. */
+    private var moved = Shift.NONE
+    private var ahead = Shift.NONE
+
     /** Where the keyboard is, if it is open. It must stay readable. */
     private var keyboard: Rect? = null
 
     /** A blurred copy of the whole screen, for when Android can't blur live. */
     private var page: BlurPatch? = null
 
-    fun show(patches: List<BlurPatch>, page: BlurPatch) {
+    /** Shows [patches] made when the page was [at] there. */
+    fun show(patches: List<BlurPatch>, page: BlurPatch, at: Shift) {
         this.page = page
         if (patches.isEmpty()) removePatches()
-        else draw(patches)
+        else draw(patches, at)
         // Prepared ahead: a new window takes too long to appear once the page moves.
         if (veil == null) veil = View(service).takeIf { add(it, veilParams(radius = 0, size = 1)) }
         if (!isVeiled) return
@@ -59,7 +66,7 @@ class BlurOverlay(private val service: AccessibilityService) {
         // The live blur always covers the whole screen, so also the keyboard.
         if (window == null || keyboard != null || !windowManager.isCrossWindowBlurEnabled) {
             handler.removeCallbacksAndMessages(null)
-            draw(listOfNotNull(page))
+            draw(listOfNotNull(page), moved)
             if (isVeiled && window != null) setBlur(window, false)
             isVeiled = false
             return
@@ -67,7 +74,14 @@ class BlurOverlay(private val service: AccessibilityService) {
         isVeiled = true
         setBlur(window, true)
         // The patches stay until Android has switched the live blur on.
-        afterOverlap { view?.draw(emptyList()) }
+        afterOverlap { view?.draw(emptyList(), moved) }
+    }
+
+    /** Moves the patches along with the page, which is [now] there and about to go [ahead]. */
+    fun moveTo(now: Shift, ahead: Shift) {
+        moved = now
+        this.ahead = ahead
+        view?.invalidate()
     }
 
     /** Call when a window opens, moves or closes. */
@@ -86,9 +100,9 @@ class BlurOverlay(private val service: AccessibilityService) {
         removeVeil()
     }
 
-    private fun draw(patches: List<BlurPatch>) {
+    private fun draw(patches: List<BlurPatch>, at: Shift) {
         view = view ?: PatchView().takeIf { add(it, layoutParams()) }
-        view?.draw(patches)
+        view?.draw(patches, at)
     }
 
     private fun removePatches() {
@@ -166,12 +180,14 @@ class BlurOverlay(private val service: AccessibilityService) {
 
     private inner class PatchView : View(service) {
         private var patches = emptyList<BlurPatch>()
+        private var madeAt = Shift.NONE
         private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
         private val origin = IntArray(2)
         private val shape = Path()
 
-        fun draw(patches: List<BlurPatch>) {
+        fun draw(patches: List<BlurPatch>, at: Shift) {
             this.patches = patches
+            madeAt = at
             invalidate()
         }
 
@@ -179,10 +195,9 @@ class BlurOverlay(private val service: AccessibilityService) {
             getLocationOnScreen(origin)
             canvas.translate(-origin[0].toFloat(), -origin[1].toFloat())
             keyboard?.let(canvas::clipOutRect)
+            val way = moved - madeAt
             for (patch in patches) {
-                val area = with(patch.region) {
-                    RectF(left.toFloat(), top.toFloat(), right.toFloat(), bottom.toFloat())
-                }
+                val area = patch.region.after(way)
                 val corner = minOf(area.width(), area.height()) / CORNER
                 shape.rewind()
                 shape.addRoundRect(area, corner, corner, Path.Direction.CW)
@@ -194,7 +209,23 @@ class BlurOverlay(private val service: AccessibilityService) {
         }
     }
 
+    /** Where a patch belongs after the page went [way]. It reaches ahead, to where the page is by then. */
+    private fun Region.after(way: Shift): RectF {
+        val height = service.resources.displayMetrics.heightPixels
+        val area = RectF(
+            (left + way.x + minOf(ahead.x, 0)).toFloat(), (top + way.y + minOf(ahead.y, 0)).toFloat(),
+            (right + way.x + maxOf(ahead.x, 0)).toFloat(), (bottom + way.y + maxOf(ahead.y, 0)).toFloat()
+        )
+        // Whoever was cut off by the edge of the screen goes on beyond it.
+        if (way.y < 0 && bottom > height * (1 - EDGE)) area.bottom = maxOf(area.bottom, height.toFloat())
+        if (way.y > 0 && top < height * EDGE) area.top = minOf(area.top, 0f)
+        return area
+    }
+
     private companion object {
+        /** People this near to the edge of the screen are taken as cut off. Bars can be there too. */
+        const val EDGE = .12f
+
         /**
          * Soft, so that scrolling stays pleasant: shapes and headlines can be followed, details of a
          * person can't. Once the page stops, the people on it get their much stronger patches.

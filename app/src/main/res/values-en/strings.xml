@@ -91,7 +91,7 @@
     <string name="people_explanation">Hisn covers people in pictures instead of closing the app.</string>
     <string name="whose_pictures">Whose pictures?</string>
     <string name="blur_whole_body">Covers the whole body, not only the face</string>
-    <string name="blur_moving">A page with people stays blurred while you scroll</string>
+    <string name="blur_moving">The blur follows people while you scroll, a moment late at times</string>
     <string name="blur_late">New pictures can show for a moment before the blur</string>
     <string name="sites_title">Block adult sites in every app</string>
     <string name="sites_explanation">Hisn uses Android’s VPN feature only to look up site names. Your browsing doesn’t go through us.</string>
