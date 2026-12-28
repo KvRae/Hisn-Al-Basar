@@ -62,6 +62,10 @@ class PersonTest {
         assertFalse(BlurTarget.MEN.includes(someone(0.95f)))
         assertTrue(BlurTarget.MEN.includes(someone(0.6f)))
         for (target in BlurTarget.entries) assertTrue(target.includes(someone(null)))
+        // A body has to be clearer than a face.
+        assertTrue(BlurTarget.WOMEN.includes(Person(body, 0.15f, byBody = true)))
+        assertFalse(BlurTarget.WOMEN.includes(Person(body, 0.05f, byBody = true)))
+        assertTrue(BlurTarget.MEN.includes(Person(body, 0.85f, byBody = true)))
         assertTrue(BlurTarget.EVERYONE.includes(someone(0.5f)))
     }
 }
