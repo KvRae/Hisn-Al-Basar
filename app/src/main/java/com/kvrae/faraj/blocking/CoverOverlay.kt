@@ -1,14 +1,11 @@
 package com.kvrae.faraj.blocking
 
 import android.accessibilityservice.AccessibilityService
-import android.graphics.Color
 import android.graphics.PixelFormat
 import android.os.Build
 import android.util.Log
-import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
-import android.widget.TextView
 
 /** Opaque full-screen cover. Call on the main thread. */
 class CoverOverlay(private val service: AccessibilityService) {
@@ -17,15 +14,7 @@ class CoverOverlay(private val service: AccessibilityService) {
 
     fun show(message: CharSequence) {
         if (view != null) return
-        val cover = TextView(service).apply {
-            text = message
-            textSize = 22f
-            gravity = Gravity.CENTER
-            setTextColor(Color.WHITE)
-            setBackgroundColor(Color.rgb(16, 42, 45))
-            setPadding(64, 64, 64, 64)
-            isClickable = true // swallow touches meant for the app underneath
-        }
+        val cover = coverView(service, message)
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.MATCH_PARENT,
