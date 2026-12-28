@@ -62,7 +62,7 @@
     <string name="blur_women">Women</string>
     <string name="blur_men">Men</string>
     <string name="blur_everyone">Both</string>
-    <string name="blur_unsure">Hisn goes by the face and can be wrong. When it can\'t tell, for example when someone is seen from behind, it blurs them too.</string>
+    <string name="blur_unsure">Hisn goes by the face, or by the body and clothes if no face shows, and can be wrong. When it can’t tell, it blurs the person too.</string>
     <string name="blur_needs_android_14">Blurring pictures of people needs Android 14 or newer.</string>
     <string name="back">Back</string>
     <string name="tab_home">Home</string>

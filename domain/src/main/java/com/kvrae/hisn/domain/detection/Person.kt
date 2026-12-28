@@ -4,8 +4,11 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
-/** Someone on the screen. [woman] is the probability of a woman, or null if no face tells. */
-data class Person(val area: Box, val woman: Float?)
+/**
+ * Someone on the screen. [woman] is the probability of a woman, or null if nothing tells. It comes
+ * from the face, or if [byBody] from the body and the clothes, which say less.
+ */
+data class Person(val area: Box, val woman: Float?, val byBody: Boolean = false)
 
 /** Whose pictures to blur. */
 enum class BlurTarget {
@@ -14,29 +17,42 @@ enum class BlurTarget {
     /** Someone is left out only if the model is certain, because a missed picture is worse. */
     fun includes(person: Person): Boolean {
         val woman = person.woman ?: return true
+        val certain = if (person.byBody) CERTAIN_BY_BODY else CERTAIN
         return when (this) {
-            WOMEN -> woman > 1 - CERTAIN
-            MEN -> woman < CERTAIN
+            WOMEN -> woman > 1 - certain
+            MEN -> woman < certain
             EVERYONE -> true
         }
     }
 
     private companion object {
         const val CERTAIN = 0.8f
+
+        /** Measured without heads: 5% of women and 2% of men are left out although they shouldn't be. */
+        const val CERTAIN_BY_BODY = 0.9f
     }
 }
 
 /**
- * Gives every face its body. [womanAt] judges a face. A face without a body gets the area around
- * it, and a body without a face, such as someone seen from behind, is still a person.
+ * Gives every face its body. A face without a body gets the area around it, and a body without a
+ * face, such as someone seen from behind, is still a person. [faceOfWoman] judges a face, and
+ * [bodyOfWoman] a body whose face is missing or too small.
  */
-fun peopleFrom(faces: List<Box>, bodies: List<Box>, womanAt: (Box) -> Float?): List<Person> {
+fun peopleFrom(
+    faces: List<Box>, bodies: List<Box>, faceOfWoman: (Box) -> Float?, bodyOfWoman: (Box) -> Float?,
+): List<Person> {
     val bodyOf = faces.associateWith { face -> bodies.filter { face.isIn(it) }.minByOrNull(face::distanceToHead) }
     val withFace = faces.map { face ->
         val head = face.withHairAndShoulders()
-        Person(bodyOf[face]?.let { head and it.withMargin() } ?: head, womanAt(face))
+        val body = bodyOf[face]
+        val area = body?.let { head and it.withMargin() } ?: head
+        val woman = faceOfWoman(face)
+        if (woman == null && body != null) Person(area, bodyOfWoman(body), byBody = true)
+        else Person(area, woman)
     }
-    return withFace + (bodies - bodyOf.values.filterNotNull().toSet()).map { Person(it.withMargin(), null) }
+    return withFace + (bodies - bodyOf.values.filterNotNull().toSet()).map {
+        Person(it.withMargin(), bodyOfWoman(it), byBody = true)
+    }
 }
 
 /**

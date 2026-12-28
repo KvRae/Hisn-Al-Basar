@@ -6,7 +6,7 @@ import com.google.ai.edge.litert.Accelerator
 import com.google.ai.edge.litert.Environment
 import com.kvrae.hisn.domain.detection.Box
 
-/** Tells women from men. Not thread safe: use it on the same thread as [FaceFinder]. */
+/** Tells women from men by the face. Not thread safe: use it on the same thread as [FaceFinder]. */
 class GenderClassifier(context: Context, environment: Environment) : AutoCloseable {
     private val model = ImageModel(
         context, environment, "gender.tflite", Accelerator.CPU, SIDE, SIDE, blueFirst = false

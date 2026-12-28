@@ -65,6 +65,7 @@ Cloudflare for Families over encrypted DNS (DoH), which filters again.
 | Cover, back-out and app lock | Work on the same phone with a **simulated** detection |
 | Detection accuracy on real content | Not measured. Strict sometimes blocks harmless pages |
 | Blurring only women or only men (Android 14+) | On 9,454 test faces, 2.6% of women and 2.1% of men were left clear by mistake. When unsure, Hisn blurs, so about 1 in 4 or 5 others are blurred too. Weaker for babies and people over 60. No weaker for turned heads, or for women with a headscarf (1 of 249 left clear); faces behind a veil were not measured |
+| The same for people without a visible face | Hisn then goes by the body and clothes. On 7,244 people with the head cut off, 4.5% of women and 2.1% of men were left clear by mistake, and about half of the others are blurred too. Weaker for sports clothes; long black robes of women can be taken for a man's |
 | Site blocking | Works on the test phone. After a phone cleaner ends Hisn, sites were unfiltered for 2 to 18 seconds |
 | Banking break and stopped-protection alerts | Built, not yet verified on a phone |
 | Behaviour after a restart | Built, not yet verified on a phone |
@@ -139,7 +140,7 @@ app/                 The app: package com.kvrae.hisn
   guard/, setup/     Alerts, and shortcuts to Android's settings screens
   ui/                Compose screens and the ViewModel, one folder per section
 sites/               Site blocking: DNS-only VPN, rules and blocklist
-tools/               Blocklist generator and face model conversion
+tools/               Blocklist generator, model training and conversion
 ```
 
 Screens and services depend on `data` and `domain`; `domain` depends on neither. Don't rename or move

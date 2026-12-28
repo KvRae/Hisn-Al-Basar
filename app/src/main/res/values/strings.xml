@@ -63,7 +63,7 @@
     <string name="blur_women">النساء</string>
     <string name="blur_men">الرجال</string>
     <string name="blur_everyone">الجميع</string>
-    <string name="blur_unsure">يعتمد «حصن» على الوجه وقد يخطئ. وعندما لا يتأكد، كأن يظهر شخص من الخلف، فإنه يموّهه أيضًا.</string>
+    <string name="blur_unsure">يعتمد «حصن» على الوجه، وإن لم يظهر فعلى الجسم والملابس، وقد يخطئ. وعندما لا يتأكد، فإنه يموّه الشخص أيضًا.</string>
     <string name="blur_needs_android_14">يحتاج تمويه صور الأشخاص إلى أندرويد 14 أو أحدث.</string>
     <string name="back">رجوع</string>
     <string name="tab_home">الرئيسية</string>
