@@ -45,6 +45,13 @@ The upstream licence notes that the project also contains third-party material u
 - Licence: SIL Open Font License 1.1, Copyright 2018 The Readex Pro Project Authors
 - Full text: [`app/src/main/assets/licenses/readex_pro.txt`](app/src/main/assets/licenses/readex_pro.txt)
 
+### Logo lettering
+
+- Files: `logo_word.xml`, `ic_faraj.xml` and `ic_launcher_*.xml` in `app/src/main/res/drawable/`,
+  drawn with `tools/draw_logo.py`. The font itself is not included.
+- Source: [Rakkas](https://github.com/zeynepakay/Rakkas), Copyright 2016 Zeynep Akay
+- Licence: SIL Open Font License 1.1
+
 ### Adult-site blocklist
 
 - File: `sites/src/main/assets/blocklist.bin`, hashed from the source by `tools/build_blocklist.py`

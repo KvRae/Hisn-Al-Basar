@@ -138,7 +138,7 @@ class ScreenCaptureService : Service() {
             this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
         )
         val notification = NotificationCompat.Builder(this, CHANNEL)
-            .setSmallIcon(R.drawable.ic_shield)
+            .setSmallIcon(R.drawable.ic_faraj)
             .setContentTitle(applicationContext.getString(R.string.capture_notification))
             .setContentIntent(open)
             .setOngoing(true)

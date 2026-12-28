@@ -1,23 +1,13 @@
+<!-- Made by tools/draw_logo.py from the Rakkas font. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group android:scaleX="0.2328" android:scaleY="0.2328" android:translateX="30.72" android:translateY="26">
-        <path android:fillColor="#3A7078" android:pathData="M20,232V104C20,50 56,14 100,6C144,14 180,50 180,104V232Z" />
-        <path android:fillColor="#1FFFFFFF" android:pathData="M20,232V104C20,50 56,14 100,6V24C66,32 36,62 36,108V232Z" />
-        <group>
-            <clip-path android:pathData="M36,232V108C36,62 66,32 100,24C134,32 164,62 164,108V232Z" />
-            <path android:pathData="M0,0h200v232h-200z">
-                <aapt:attr name="android:fillColor">
-                    <gradient android:type="linear" android:startX="100" android:startY="24" android:endX="100" android:endY="150" android:startColor="#F7A58A" android:endColor="#FFD7A6" />
-                </aapt:attr>
-            </path>
-            <path android:fillColor="#FFF3DC" android:pathData="M73,126a27,27 0,1 0,54 0a27,27 0,1 0,-54 0z" />
-            <path android:fillColor="#E98D74" android:pathData="M20,166c26,-22 48,-22 74,-4s60,12 92,-10v80H20z" />
-            <path android:fillColor="#B8655F" android:pathData="M20,190c34,-20 66,-10 92,-2s44,-4 68,-14v60H20z" />
-            <path android:fillColor="#FFD9B0" android:pathData="M62,240c4,-22 52,-22 48,-36c-3,-9 -20,-8 -14,-18c1,8 34,6 36,22c2,14 -22,16 -24,32z" />
-        </group>
-    </group>
+    <path
+        android:fillColor="#FFB48F"
+        android:pathData="M77 54.63Q77 57.99 75.65 62.24Q74.3 66.49 72.72 68.8Q70.87 70.64 66.79 72.35Q62.7 74.07 57.62 75.09Q52.55 76.11 47.94 76.11Q40.03 76.11 35.51 73.24Q31 70.38 31 65.3Q32.58 60.89 35.18 57.03Q37.79 53.18 42.14 48.89L43.39 54.56Q40.09 56.93 36.87 60.23Q38.58 63.33 42.2 64.71Q45.83 66.09 52.09 66.09Q57.43 66.09 62.77 65.07Q68.1 64.05 71.79 62.53L71.53 60.1H68.23Q65.73 60.1 64.21 59.34Q62.7 58.58 62.7 57.2Q62.7 55.55 64.48 52.78Q66.26 50.01 68.7 47.87Q71.13 45.73 72.91 45.73Q74.69 45.73 75.85 48.23Q77 50.74 77 54.63Z" />
+    <path
+        android:fillColor="#FFF3DC"
+        android:pathData="M65.8 35.98 71.93 31.89 72.85 33.41Q74.69 36.44 75.95 38.02L70.41 41.64Q68.1 39.86 65.8 35.98Z" />
 </vector>
