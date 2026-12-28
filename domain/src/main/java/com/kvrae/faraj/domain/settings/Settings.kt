@@ -1,5 +1,6 @@
 package com.kvrae.faraj.domain.settings
 
+import com.kvrae.faraj.domain.detection.BlurTarget
 import com.kvrae.faraj.domain.detection.Strictness
 
 data class Settings(
@@ -9,6 +10,7 @@ data class Settings(
     val thorough: Boolean = false,
     /** Blur pictures of people, but leave the app open. */
     val blurPeople: Boolean = false,
+    val blurTarget: BlurTarget = BlurTarget.EVERYONE,
     /** Optional setup steps the user says are done; Android gives us no way to check them. */
     val confirmedSteps: Set<String> = emptySet(),
     /** Screen protection has worked before, so if it is off now, it stopped. */

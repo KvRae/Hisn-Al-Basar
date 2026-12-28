@@ -7,6 +7,7 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.ChecksSdkIntAtLeast
 import com.kvrae.faraj.data.detection.ScanEngine
+import com.kvrae.faraj.domain.detection.BlurTarget
 import com.kvrae.faraj.domain.detection.Region
 import com.kvrae.faraj.domain.protection.ScrollTracker
 import kotlinx.coroutines.Dispatchers
@@ -52,12 +53,14 @@ class PeopleBlur(service: AccessibilityService) {
         if (isSupported) overlay?.onWindowsChanged()
     }
 
-    /** Finds people in [frame] and covers them, if [app] is still showing by then. */
-    suspend fun update(frame: Bitmap, capturedAt: Long, app: String, isStillShowing: () -> Boolean) {
+    /** Finds the [target] people in [frame] and covers them, if [app] is still showing by then. */
+    suspend fun update(
+        frame: Bitmap, capturedAt: Long, app: String, target: BlurTarget, isStillShowing: () -> Boolean
+    ) {
         if (isVeiled && isMoving(app, capturedAt)) return
         lastLook = capturedAt
         val start = SystemClock.elapsedRealtime()
-        val people = ScanEngine.findPeople(frame) ?: return clear()
+        val people = ScanEngine.findPeople(frame, target) ?: return clear()
         val whole = Region(0, 0, frame.width, frame.height)
         val (patches, page) = withContext(Dispatchers.Default) {
             people.map { BlurPatch.of(frame, it) } to BlurPatch.of(frame, whole)

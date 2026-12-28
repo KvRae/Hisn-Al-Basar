@@ -52,7 +52,7 @@ Cloudflare for Families over encrypted DNS (DoH), which filters again.
 | Model output | Matches the desktop result on the same phone |
 | Cover, back-out and app lock | Work on the same phone with a **simulated** detection |
 | Detection accuracy on real content | Not measured. Strict sometimes blocks harmless pages |
-| Blurring only women or only men | Not built |
+| Blurring only women or only men (Android 14+) | On 9,454 test faces, 2.6% of women and 2.1% of men were left clear by mistake. When unsure, Faraj blurs, so about 1 in 4 or 5 others are blurred too. Weaker for babies and people over 60; covered hair and side views were not measured |
 | Site blocking | Works on the test phone. After a phone cleaner ends Faraj, sites were unfiltered for 2 to 18 seconds |
 | Banking break and stopped-protection alerts | Built, not yet verified on a phone |
 | Behaviour after a restart | Built, not yet verified on a phone |

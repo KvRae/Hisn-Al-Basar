@@ -6,6 +6,7 @@ import android.os.SystemClock
 import android.util.Log
 import com.google.ai.edge.litert.Accelerator
 import com.google.ai.edge.litert.LiteRtException
+import com.kvrae.faraj.domain.detection.BlurTarget
 import com.kvrae.faraj.domain.detection.EngineState
 import com.kvrae.faraj.domain.detection.Region
 import com.kvrae.faraj.domain.detection.ScanResult
@@ -72,10 +73,10 @@ object ScanEngine {
         }
     }
 
-    /** Areas showing people, or null if a model can't run. */
-    suspend fun findPeople(bitmap: Bitmap): List<Region>? = withContext(dispatcher) {
+    /** Areas showing people that [target] includes, or null if a model can't run. */
+    suspend fun findPeople(bitmap: Bitmap, target: BlurTarget): List<Region>? = withContext(dispatcher) {
         try {
-            peopleFinder?.find(bitmap)
+            peopleFinder?.find(bitmap, target)
         } catch (e: LiteRtException) {
             Log.e(TAG, "Finding people failed", e)
             null

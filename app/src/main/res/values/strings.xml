@@ -79,5 +79,9 @@
     <string name="cancel">Cancel</string>
     <string name="close">Close</string>
     <string name="blur_people">Blur pictures of people</string>
+    <string name="blur_women">Women</string>
+    <string name="blur_men">Men</string>
+    <string name="blur_everyone">Both</string>
+    <string name="blur_unsure">Faraj goes by the face and can be wrong. When it can\'t tell, for example when someone is seen from behind, it blurs them too.</string>
     <string name="blur_needs_android_14">Blurring pictures of people needs Android 14 or newer.</string>
 </resources>

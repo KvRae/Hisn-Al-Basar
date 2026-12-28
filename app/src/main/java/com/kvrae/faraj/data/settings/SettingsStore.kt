@@ -2,6 +2,7 @@ package com.kvrae.faraj.data.settings
 
 import android.content.Context
 import androidx.core.content.edit
+import com.kvrae.faraj.domain.detection.BlurTarget
 import com.kvrae.faraj.domain.detection.Strictness
 import com.kvrae.faraj.domain.settings.Settings
 import com.kvrae.faraj.domain.settings.SettingsRepository
@@ -19,6 +20,8 @@ class SettingsStore private constructor(context: Context) : SettingsRepository {
                 ?: Strictness.STRICT,
             thorough = prefs.getBoolean("thorough", false),
             blurPeople = prefs.getBoolean("blurPeople", false),
+            blurTarget = BlurTarget.entries.find { it.name == prefs.getString("blurTarget", null) }
+                ?: BlurTarget.EVERYONE,
             confirmedSteps = prefs.getStringSet("confirmedSteps", null)?.toSet().orEmpty(),
             everStarted = prefs.getBoolean("everStarted", false),
             trustedApps = prefs.getStringSet("trustedApps", null)?.toSet().orEmpty(),
@@ -38,6 +41,7 @@ class SettingsStore private constructor(context: Context) : SettingsRepository {
             putString("strictness", new.strictness.name)
             putBoolean("thorough", new.thorough)
             putBoolean("blurPeople", new.blurPeople)
+            putString("blurTarget", new.blurTarget.name)
             putStringSet("confirmedSteps", new.confirmedSteps)
             putBoolean("everStarted", new.everStarted)
             putStringSet("trustedApps", new.trustedApps)

@@ -27,6 +27,16 @@ The upstream licence notes that the project also contains third-party material u
 - Licence: Apache License 2.0, Copyright (c) 2021-2022 Megvii Inc.
 - Full text: [`app/src/main/assets/licenses/yolox.txt`](app/src/main/assets/licenses/yolox.txt)
 
+### Women and men model
+
+- File: `app/src/main/assets/gender.tflite`, trained for Faraj with `tools/train_gender_model.py`
+- Training pictures: [FairFace](https://github.com/joojs/fairface) by Kimmo Kärkkäinen and Jungseock
+  Joo, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). They were cropped,
+  resized and altered at random for training, and are not included.
+- Starting weights: [mobilenetv3_small_100.lamb_in1k](https://huggingface.co/timm/mobilenetv3_small_100.lamb_in1k)
+  from timm, Apache License 2.0, changed by further training
+- Full text: [`app/src/main/assets/licenses/timm.txt`](app/src/main/assets/licenses/timm.txt)
+
 ### Adult-site blocklist
 
 - File: `sites/src/main/assets/blocklist.bin`, hashed from the source by `tools/build_blocklist.py`
