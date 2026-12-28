@@ -75,8 +75,16 @@ object ScanEngine {
         }
     }
 
-    /** Stops at the first region that must be blocked. Returns null if the model isn't loaded. */
-    suspend fun scan(bitmap: Bitmap, strictness: Strictness, thorough: Boolean): ScanResult? =
+    /**
+     * Stops at the first region that must be blocked. Returns null if the model isn't loaded.
+     * Regions outside [changed] are skipped, so they must have been allowed before.
+     */
+    suspend fun scan(
+        bitmap: Bitmap,
+        strictness: Strictness,
+        thorough: Boolean,
+        changed: Region = Region(0, 0, bitmap.width, bitmap.height),
+    ): ScanResult? =
         withContext(dispatcher) {
             val model = classifier ?: return@withContext null
             val start = SystemClock.elapsedRealtime()
@@ -84,6 +92,7 @@ object ScanEngine {
             var scanned = 0
             var blocked = false
             for (region in scanRegions(bitmap.width, bitmap.height, thorough)) {
+                if (!region.overlaps(changed)) continue
                 val scores = model.classify(bitmap, region)
                 scanned++
                 blocked = strictness.blocks(scores)

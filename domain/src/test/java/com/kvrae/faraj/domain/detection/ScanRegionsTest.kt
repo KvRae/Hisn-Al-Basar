@@ -5,6 +5,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ScanRegionsTest {
+    @Test fun smallChangeTouchesOnlyTheAreasAroundIt() {
+        val changed = Region(600, 100, 700, 200)
+        assertEquals(2, scanRegions(720, 1600, false).count { it.overlaps(changed) })
+    }
+
     @Test fun regionsCoverWholeScreen() {
         for ((w, h) in listOf(1080 to 2400, 2400 to 1080, 540 to 541, 500 to 500, 1 to 3)) {
             for (thorough in listOf(false, true)) {

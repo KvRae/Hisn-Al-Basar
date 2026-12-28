@@ -12,6 +12,7 @@ import com.kvrae.faraj.blocking.PeopleBlur
 import com.kvrae.faraj.data.detection.FrameFingerprint
 import com.kvrae.faraj.data.detection.ScanEngine
 import com.kvrae.faraj.data.detection.ScanLog
+import com.kvrae.faraj.domain.detection.Region
 import com.kvrae.faraj.domain.protection.StrikeTracker
 import com.kvrae.faraj.domain.settings.Settings
 import com.kvrae.faraj.domain.settings.SettingsRepository
@@ -34,7 +35,7 @@ class ScreenWatcher(
     private val changes = Channel<Unit>(Channel.CONFLATED)
     private var lastCapture = 0L
 
-    /** The last frame that was fully scanned and allowed; frames that look the same are skipped. */
+    /** The last frame that was allowed; only what changed since then is scanned. */
     private var lastSafe: SafeFrame? = null
 
     /** Call when something on the screen may have changed. */
@@ -79,22 +80,33 @@ class ScreenWatcher(
         lastCapture = SystemClock.elapsedRealtime()
         val frame = capture(settings) ?: return
         val captureMs = SystemClock.elapsedRealtime() - lastCapture
-        val candidate = SafeFrame(app, settings, fingerprintOf(frame.bitmap))
-        if (!simulateDetection && lastSafe?.looksLike(candidate) == true) {
+        val fingerprint = fingerprintOf(frame.bitmap)
+        // Areas that were allowed before and still look the same don't need another scan.
+        val before = lastSafe?.takeIf { it.app == app && it.settings == settings }?.fingerprint
+        val whole = Region(0, 0, frame.bitmap.width, frame.bitmap.height)
+        val changed =
+            if (before == null) whole
+            else fingerprint.changedArea(before, frame.bitmap.width, frame.bitmap.height)
+        if (changed == null && !simulateDetection) {
             frame.bitmap.recycle()
             return
         }
-        scan(frame, candidate, captureMs)
+        val seen = before?.let(fingerprint::keepingUnchanged) ?: fingerprint
+        scan(frame, SafeFrame(app, settings, seen), changed ?: whole, captureMs)
     }
 
-    private suspend fun scan(frame: Frame, candidate: SafeFrame, captureMs: Long) {
+    private suspend fun scan(
+        frame: Frame, candidate: SafeFrame, changed: Region, captureMs: Long
+    ) {
         val (app, settings) = candidate
         lastSafe = null
         // Faces first: this is much faster than the full scan.
         if (!settings.blurPeople) blur.clear()
         else if (!frame.showsOurBlur) blur.update(frame.bitmap, app) { isShowing(app) }
 
-        val result = ScanEngine.scan(frame.bitmap, settings.strictness, settings.thorough) ?: return
+        val result = ScanEngine.scan(
+            frame.bitmap, settings.strictness, settings.thorough, changed
+        ) ?: return
         frame.bitmap.recycle()
         Log.d(TAG, "Scanned ${result.regionsScanned} areas in ${result.inferenceMs} ms")
         ScanLog.add(app, captureMs, result)
@@ -134,10 +146,7 @@ class ScreenWatcher(
         val app: String,
         val settings: Settings,
         val fingerprint: FrameFingerprint,
-    ) {
-        fun looksLike(other: SafeFrame) = app == other.app && settings == other.settings &&
-            fingerprint.looksLike(other.fingerprint)
-    }
+    )
 
     companion object {
         private const val TAG = "FarajWatcher"

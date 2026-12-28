@@ -1,6 +1,9 @@
 package com.kvrae.faraj.domain.detection
 
-data class Region(val left: Int, val top: Int, val right: Int, val bottom: Int)
+data class Region(val left: Int, val top: Int, val right: Int, val bottom: Int) {
+    fun overlaps(other: Region) =
+        left < other.right && other.left < right && top < other.bottom && other.top < bottom
+}
 
 /**
  * The model sees 224x224 pixels, so squashing a whole phone screen into it hides small pictures.

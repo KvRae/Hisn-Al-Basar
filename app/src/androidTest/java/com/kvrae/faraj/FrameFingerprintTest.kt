@@ -6,7 +6,8 @@ import android.graphics.Color
 import android.graphics.Paint
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.kvrae.faraj.data.detection.FrameFingerprint
-import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -18,9 +19,11 @@ class FrameFingerprintTest {
         return FrameFingerprint.of(bitmap)
     }
 
-    @Test fun sameScreenLooksTheSame() = assertEquals(true, screen().looksLike(screen()))
+    private fun change(old: FrameFingerprint, now: FrameFingerprint) = now.changedArea(old, 720, 1600)
 
-    @Test fun rotationIsAChange() = assertEquals(false, screen().looksLike(screen(1600, 720)))
+    @Test fun sameScreenLooksTheSame() = assertNull(change(screen(), screen()))
+
+    @Test fun rotationIsAChange() = assertNotNull(change(screen(), screen(1600, 720)))
 
     /** A 40 px picture is far smaller than anything the model can recognise. */
     @Test fun smallPictureIsAChangeAnywhere() {
@@ -30,7 +33,7 @@ class FrameFingerprintTest {
                 paint.color = Color.rgb(200, 150, 120)
                 drawRect(x.toFloat(), y.toFloat(), x + 40f, y + 40f, paint)
             }
-            assertEquals("at $x,$y", false, blank.looksLike(picture))
+            assertNotNull("at $x,$y", change(blank, picture))
         }
     }
 }
