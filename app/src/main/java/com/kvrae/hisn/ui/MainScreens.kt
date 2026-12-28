@@ -9,14 +9,15 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -52,6 +53,7 @@ import com.kvrae.hisn.ui.setup.SetupFlow
 import com.kvrae.hisn.ui.sites.SitesPage
 import com.kvrae.hisn.ui.sites.rememberSiteBlocking
 import com.kvrae.hisn.ui.strictness.StrictnessPage
+import com.kvrae.hisn.ui.theme.Deep
 import com.kvrae.hisn.ui.waiting.WaitPage
 import com.kvrae.hisn.ui.waiting.WaitViewModel
 import com.kvrae.hisn.ui.waiting.WaitingPage
@@ -61,7 +63,6 @@ import com.kvrae.hisn.ui.waiting.WaitingPage
 fun MainScreens(state: DashboardState, viewModel: DashboardViewModel) {
     val context = LocalContext.current
     val wait: WaitViewModel = viewModel()
-    val hasPerson by wait.hasPerson.collectAsStateWithLifecycle()
     var place by rememberSaveable { mutableStateOf(Place.HOME) }
     // Whatever has to wait is explained at once, wherever it was chosen.
     val update = { change: (Settings) -> Settings ->
@@ -90,7 +91,7 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel) {
     // Opens by itself right after consent and whenever protection can't work, then leads through the
     // optional steps too. Later on, a card on Home reminds of those.
     var showSetup by rememberSaveable { mutableStateOf(state.settings.enabled && next?.required == true && !connecting) }
-    val settingUp = showSetup && next != null
+    val settingUp = showSetup && next != null && state.settings.enabled
     StatusBarIcons(onDark = (place == Place.HOME || place == Place.WAITING) && !settingUp)
     if (settingUp && next != null) return SetupFlow(
         step = next,
@@ -102,10 +103,11 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel) {
 
     Scaffold(
         bottomBar = { if (place.isTab) Tabs(place) { place = it } },
+        containerColor = if (place == Place.WAITING) Deep else MaterialTheme.colorScheme.background,
         contentWindowInsets = if (place.isTab) WindowInsets() else ScaffoldInsets
     ) { padding: PaddingValues ->
         AnimatedContent(
-            place, Modifier.padding(padding),
+            place, Modifier.padding(padding).consumeWindowInsets(padding),
             transitionSpec = { fadeIn() + slideInVertically { it / 24 } togetherWith fadeOut() }
         ) { shown ->
             Box {
@@ -139,16 +141,14 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel) {
                     Place.PEOPLE -> PeoplePage(state.settings, update, home)
                     Place.SITES -> SitesPage(sites, home)
                     Place.BANKING -> BankingPage(state, viewModel::startBreak, update, home)
-                    Place.WAIT -> WaitPage(state.settings, hasPerson, wait::start, update, home)
+                    Place.WAIT -> WaitPage(state.settings, update, home)
                     Place.WAITING -> {
-                        val answer by wait.answer.collectAsStateWithLifecycle()
                         val waiting = state.settings.waiting
                         // Settled, cancelled or allowed: Home shows what is the case now.
                         LaunchedEffect(waiting.isEmpty()) { if (waiting.isEmpty()) home() }
-                        DisposableEffect(Unit) { onDispose(wait::forgetAnswer) }
                         WaitingPage(
-                            waiting, state.now, hasPerson, answer,
-                            wait::cancelAll, wait::cancel, wait::unlock, home
+                            waiting, state.now, state.settings.tapsEndWait,
+                            wait::cancelAll, wait::cancel, wait::allowNow, home
                         )
                     }
                 }

@@ -29,6 +29,7 @@ fun WaitingChange.describe(): String = when (choice) {
         ?: stringResource(R.string.waiting_off, stringResource(R.string.blur_people))
     Choice.TRUSTED_APP -> stringResource(R.string.waiting_trust, appName(value))
     Choice.SITES -> stringResource(R.string.sites_turn_off)
+    Choice.TAPS -> stringResource(R.string.taps_title)
     Choice.WAIT -> when (val hours = value.toIntOrNull() ?: 0) {
         0 -> stringResource(R.string.wait_stop)
         else -> stringResource(R.string.waiting_value, stringResource(R.string.wait), hours(hours))
@@ -45,8 +46,8 @@ fun WaitingChange.moment(): String {
 
 @Composable
 fun timeLeft(ms: Long): String {
-    // Rounded up, so that it never says 0 while something still waits.
-    val minutes = ((ms + 59_999) / 60_000).coerceAtLeast(1).toInt()
+    // Never says 0 while something still waits.
+    val minutes = ((ms + 30_000) / 60_000).coerceAtLeast(1).toInt()
     return stringResource(R.string.time_left, minutes / 60, minutes % 60)
 }
 

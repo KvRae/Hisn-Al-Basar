@@ -7,7 +7,6 @@ import android.content.Context
 import android.content.Intent
 import com.kvrae.hisn.capture.ScreenCaptureService
 import com.kvrae.hisn.data.settings.SettingsStore
-import com.kvrae.hisn.data.waiting.TrustedPerson
 import com.kvrae.hisn.domain.waiting.Choice
 import com.kvrae.hisn.domain.waiting.WaitingChange
 import com.kvrae.hisn.domain.waiting.WaitingTime
@@ -49,7 +48,7 @@ object WaitKeeper {
         return next
     }
 
-    /** The trusted person allowed everything that waits. */
+    /** The user ended the wait early. */
     fun applyAll(context: Context) = apply(context, SettingsStore.get(context).settings.value.waiting)
 
     private fun apply(context: Context, changes: List<WaitingChange>) {
@@ -57,7 +56,6 @@ object WaitKeeper {
         if (changes.any { it.choice == Choice.SITES }) SiteBlocking.disable(context)
         store.update { WaitingTime.apply(it, changes) }
         if (!store.settings.value.enabled) ScreenCaptureService.stop(context)
-        if (store.settings.value.waitHours == 0) TrustedPerson.get(context).forget()
     }
 }
 

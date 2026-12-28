@@ -12,6 +12,8 @@ import com.kvrae.hisn.domain.settings.Settings
 object WaitingTime {
     val HOURS = listOf(1, 12, 24, 72)
     const val SUGGESTED_HOURS = 24
+    /** So many taps end a wait early, if the user allowed that beforehand. */
+    const val TAPS = 100
     const val MAX_TRUSTED_APPS = 5
     private const val HOUR_MS = 60 * 60_000L
     private const val BLUR_OFF = "OFF"
@@ -39,7 +41,7 @@ object WaitingTime {
         return if (waitEnds) settings.waiting else ready
     }
 
-    /** Makes the [changes] happen, whether they are due or a trusted person allowed them. */
+    /** Makes the [changes] happen, whether they are due or the user ended the wait. */
     fun apply(settings: Settings, changes: List<WaitingChange>): Settings =
         changes.fold(settings) { result, change -> result.with(change) }
             .copy(waiting = settings.waiting - changes.toSet())
@@ -69,6 +71,7 @@ object WaitingTime {
         }
         (new.trustedApps - old.trustedApps).forEach { add(Choice.TRUSTED_APP to it) }
         if (new.waitHours < old.waitHours) add(Choice.WAIT to new.waitHours.toString())
+        if (new.tapsEndWait && !old.tapsEndWait) add(Choice.TAPS to "")
     }
 
     private fun Settings.keep(choice: Choice, old: Settings) = when (choice) {
@@ -79,6 +82,7 @@ object WaitingTime {
         Choice.TRUSTED_APP -> copy(trustedApps = trustedApps intersect old.trustedApps)
         Choice.SITES -> this
         Choice.WAIT -> copy(waitHours = old.waitHours)
+        Choice.TAPS -> copy(tapsEndWait = false)
     }
 
     private fun Settings.with(change: WaitingChange): Settings = when (change.choice) {
@@ -93,6 +97,7 @@ object WaitingTime {
             if (trustedApps.size < MAX_TRUSTED_APPS) copy(trustedApps = trustedApps + change.value) else this
         Choice.SITES -> this
         Choice.WAIT -> copy(waitHours = change.value.toIntOrNull() ?: waitHours)
+        Choice.TAPS -> copy(tapsEndWait = true)
     }
 
     private fun Settings.valueOf(choice: Choice): Any? = when (choice) {
@@ -101,6 +106,7 @@ object WaitingTime {
         Choice.THOROUGH -> thorough
         Choice.BLUR -> blurPeople to blurTarget
         Choice.WAIT -> waitHours
+        Choice.TAPS -> tapsEndWait
         Choice.TRUSTED_APP, Choice.SITES -> null
     }
 }

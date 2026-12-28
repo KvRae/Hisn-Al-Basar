@@ -14,7 +14,7 @@ class WaitingTimeTest {
     private val now = 1_000 * hour
     private val day = Settings(
         consented = true, enabled = true, strictness = Strictness.BALANCED, thorough = true,
-        blurPeople = true, trustedApps = setOf("bank"), waitHours = 24
+        blurPeople = true, trustedApps = setOf("bank"), waitHours = 24, tapsEndWait = false
     )
 
     private fun Settings.change(at: Long = now, change: (Settings) -> Settings) =
@@ -55,7 +55,7 @@ class WaitingTimeTest {
         val asked = day.change {
             it.copy(
                 enabled = false, strictness = Strictness.RELAXED, thorough = false, blurPeople = false,
-                trustedApps = setOf("bank", "other"), waitHours = 1
+                trustedApps = setOf("bank", "other"), waitHours = 1, tapsEndWait = true
             )
         }
         assertEquals(day, asked.copy(waiting = emptyList()))
@@ -65,6 +65,13 @@ class WaitingTimeTest {
         assertEquals(Strictness.RELAXED, done.strictness)
         assertEquals(setOf("bank", "other"), done.trustedApps)
         assertEquals(1, done.waitHours)
+        assertTrue(done.tapsEndWait)
+    }
+
+    @Test fun givingUpTheShortcutHappensAtOnce() {
+        val stricter = day.copy(tapsEndWait = true).change { it.copy(tapsEndWait = false) }
+        assertFalse(stricter.tapsEndWait)
+        assertTrue(stricter.waiting.isEmpty())
     }
 
     @Test fun blurringOthersInsteadIsWeakerToo() {

@@ -24,6 +24,8 @@ data class Settings(
     val breakUntil: Long = 0,
     /** How long a choice that weakens protection has to wait. 0 means that nothing waits. */
     val waitHours: Int = 0,
+    /** Tapping very often ends a wait early. */
+    val tapsEndWait: Boolean = true,
     val waiting: List<WaitingChange> = emptyList(),
 ) {
     val active get() = consented && enabled

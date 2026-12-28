@@ -33,6 +33,7 @@ class SettingsStore private constructor(context: Context) : SettingsRepository {
                 .mapNotNull { it.toLongOrNull() }.toSet(),
             breakUntil = prefs.getLong("breakUntil", 0),
             waitHours = prefs.getInt("waitHours", 0),
+            tapsEndWait = prefs.getBoolean("tapsEndWait", true),
             waiting = prefs.getStringSet("waiting", null).orEmpty()
                 .mapNotNull(WaitingChange::decode).sortedBy { it.readyAt },
         )
@@ -56,6 +57,7 @@ class SettingsStore private constructor(context: Context) : SettingsRepository {
             putStringSet("breakStarts", new.breakStarts.map { it.toString() }.toSet())
             putLong("breakUntil", new.breakUntil)
             putInt("waitHours", new.waitHours)
+            putBoolean("tapsEndWait", new.tapsEndWait)
             putStringSet("waiting", new.waiting.map { it.encode() }.toSet())
         }
     }
