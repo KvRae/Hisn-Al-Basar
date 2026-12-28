@@ -155,7 +155,7 @@ The source list changes over time, so the result will differ from the committed 
 - Blocklist: derived from [StevenBlack/hosts](https://github.com/StevenBlack/hosts), MIT. That list
   merges other sources whose licences have not been reviewed yet.
 - Font: [Readex Pro](https://github.com/ThomasJockin/readexpro), SIL Open Font License 1.1
-- Logo lettering: [Lalezar](https://github.com/BornaIz/Lalezar) by Borna Izadpanah, SIL Open Font License 1.1
+- Logo lettering: [Noto Nastaliq Urdu](https://github.com/notofonts/nastaliq), SIL Open Font License 1.1
 - HTTP client: [OkHttp](https://github.com/square/okhttp), Apache 2.0
 
 See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for details, and
