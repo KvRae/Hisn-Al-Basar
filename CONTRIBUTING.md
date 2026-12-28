@@ -7,7 +7,8 @@ reusing the code or sending a substantial contribution.
 
 ## Making a change
 
-1. Create a branch from `main`.
+1. Create a branch from `develop`, and open the pull request into `develop`. `main` is only for
+   deployment: it changes when `develop` is ready to release.
 2. Keep the change small, and add unit tests for logic that doesn't need a phone.
 3. Run the checks that CI runs:
 
