@@ -24,10 +24,16 @@ android {
 
     buildTypes {
         release {
-            optimization {
-                enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
-            }
+            // All of it: with only some packages optimised, the app crashed at the start.
+            optimization { enable = true }
+            proguardFiles("proguard-rules.pro")
+        }
+        // As fast as the release, but installs over a debug build. For judging speed on a phone.
+        create("fast") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
+            isProfileable = true
         }
     }
     compileOptions {

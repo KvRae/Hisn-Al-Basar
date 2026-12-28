@@ -1,6 +1,6 @@
 # Hisn
 
-[![CI](https://github.com/KvRae/Faraj/actions/workflows/ci.yml/badge.svg)](https://github.com/KvRae/Faraj/actions/workflows/ci.yml)
+[![CI](https://github.com/KvRae/Hisn/actions/workflows/ci.yml/badge.svg)](https://github.com/KvRae/Hisn/actions/workflows/ci.yml)
 
 An Android app that blocks porn, nudity and other NSFW content on the phone. It is meant for
 adults who want help with self-control, and for parents.
@@ -33,7 +33,7 @@ lists what Hisn may do, why, and what stops without it.
 
 The app opens in Arabic on every phone, and the user can switch it to English. Its name is حصن (Hisn,
 a fort). Android's own settings and the launcher follow the phone's language, so they may show "Hisn"
-instead. It was called Faraj until December 2026, and the repository still is.
+instead. It was called Faraj until December 2026.
 
 ## How it works
 
@@ -77,7 +77,8 @@ Cloudflare for Families over encrypted DNS (DoH), which filters again.
 
 - Detection makes mistakes in both directions: it can miss explicit content and block harmless images.
 - Content can be visible briefly before it is scanned and covered. Between scans, Hisn rests for up to
-  350 ms so that the open app stays smooth.
+  350 ms so that the open app stays smooth. When nothing has changed for a while, it looks every 2 seconds
+  instead of every second, so something that starts without any notice from the app can show a second longer.
 - Hisn can always be turned off or uninstalled in Android's settings, also during a waiting time. Google Play
   [forbids](https://support.google.com/googleplay/android-developer/answer/9888170) preventing that, except
   in parental control or company apps. Changing the phone's clock ends a wait early, and banking breaks
@@ -112,10 +113,11 @@ Screen protection and site blocking each ask for consent before they start.
 ## Build and test
 
 ```sh
-git clone https://github.com/KvRae/Faraj.git
+git clone https://github.com/KvRae/Hisn.git
 cd Hisn
 
 ./gradlew :app:assembleDebug                               # build
+./gradlew :app:assembleFast                                # optimised like the release, to judge speed
 ./gradlew :app:installDebug                                # install on a connected phone
 ./gradlew :domain:test :app:testDebugUnitTest :sites:testDebugUnitTest  # unit tests
 ./gradlew :app:lintDebug :sites:lintDebug                  # lint

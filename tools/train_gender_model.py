@@ -9,7 +9,7 @@ Usage:
   tools/train_gender_model.py gender.pt epochs train-*.parquet
   (then tools/convert_gender_model.py turns gender.pt into the .tflite file)
 
-The weights and measured results are in the private repository KvRae/faraj-models.
+The weights and measured results are in the private repository KvRae/hisn-models.
 
 The model takes 128x128 RGB pixels in 0..255 that show a square around the face, twice as large as
 the face itself (1.3 times the box from YuNet), and gives the probability of a woman.

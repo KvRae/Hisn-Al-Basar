@@ -44,6 +44,9 @@ class ScreenWatcher(
     private var lastCapture = 0L
     private var restUntil = 0L
 
+    /** How often in a row the screen looked the same and no app reported a change. */
+    private var quietLooks = 0
+
     /** The last frame that was allowed; only what changed since then is scanned. */
     private var lastSafe: SafeFrame? = null
 
@@ -81,7 +84,9 @@ class ScreenWatcher(
             val power = service.getSystemService(PowerManager::class.java)
             while (true) {
                 // Video often sends no events, so also scan on a timer.
-                withTimeoutOrNull(IDLE_INTERVAL_MS) { changes.receive() }
+                // A page that is only being read costs less battery.
+                val interval = if (quietLooks < MAX_QUIET_LOOKS) IDLE_INTERVAL_MS else QUIET_INTERVAL_MS
+                if (withTimeoutOrNull(interval) { changes.receive() } != null) quietLooks = 0
                 if (power.isInteractive) checkSafely()
             }
         } finally {
@@ -119,6 +124,7 @@ class ScreenWatcher(
             if (before == null) whole
             else fingerprint.changedArea(before, frame.bitmap.width, frame.bitmap.height)
         if (changed != null || blur.isVeiled) updateBlur(frame, app, settings)
+        if (changed == null) quietLooks++ else quietLooks = 0
         if (changed == null && !simulateDetection) {
             frame.bitmap.recycle()
             return
@@ -202,6 +208,8 @@ class ScreenWatcher(
         /** The model uses the GPU that the open app draws with, so leave it as much time as we took. */
         private const val MAX_REST_MS = 350L
         private const val IDLE_INTERVAL_MS = 1_000L
+        private const val QUIET_INTERVAL_MS = 2_000L
+        private const val MAX_QUIET_LOOKS = 10
         private const val RETRY_LOAD_MS = 15_000L
 
         /** Treats the next scan as a detection. Only the debug build's receiver sets this. */
