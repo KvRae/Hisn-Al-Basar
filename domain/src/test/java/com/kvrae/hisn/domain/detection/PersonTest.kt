@@ -14,13 +14,13 @@ class PersonTest {
     private val face = box(70, 20, 130, 100)
 
     @Test fun coversTheBodyThatBelongsToAFace() {
-        val person = peopleFrom(listOf(face), listOf(body)) { 0.9f }.single()
+        val person = peopleFrom(listOf(face), listOf(body), { 0.9f }, { null }).single()
         assertEquals(0.9f, person.woman)
         assertEquals(box(-10, -30, 210, 630), person.area)
     }
 
     @Test fun coversFacesWithoutBodyAndBodiesWithoutFace() {
-        val people = peopleFrom(listOf(box(500, 100, 600, 200)), listOf(body)) { 0.9f }
+        val people = peopleFrom(listOf(box(500, 100, 600, 200)), listOf(body), { 0.9f }, { null })
         assertEquals(box(455, 50, 645, 260), people[0].area)
         assertEquals(box(-10, -30, 210, 630), people[1].area)
         assertNull(people[1].woman)
@@ -28,9 +28,18 @@ class PersonTest {
 
     @Test fun choosesTheBodyWithTheFaceAtItsTop() {
         val neighbour = box(60, -300, 400, 500)
-        val people = peopleFrom(listOf(face), listOf(neighbour, body)) { 0.9f }
+        val people = peopleFrom(listOf(face), listOf(neighbour, body), { 0.9f }, { null })
         assertEquals(630f, people.single { it.woman != null }.area.bottom)
         assertEquals(540f, people.single { it.woman == null }.area.bottom)
+    }
+
+    @Test fun theBodyTellsWhenTheFaceCannot() {
+        val behind = peopleFrom(emptyList(), listOf(body), { 0.9f }, { 0.1f }).single()
+        assertEquals(0.1f, behind.woman)
+        val tinyFace = peopleFrom(listOf(face), listOf(body), { null }, { 0.1f }).single()
+        assertEquals(0.1f, tinyFace.woman)
+        val clearFace = peopleFrom(listOf(face), listOf(body), { 0.9f }, { 0.1f }).single()
+        assertEquals(0.9f, clearFace.woman)
     }
 
     @Test fun joinsSomeoneCutInTwo() {
