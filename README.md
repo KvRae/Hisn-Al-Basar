@@ -67,8 +67,7 @@ Cloudflare for Families over encrypted DNS (DoH), which filters again.
 | Cover, back-out and app lock | Work on the same phone with a **simulated** detection |
 | Harmless pages closed by mistake | On 440 made-up feed pages with an ordinary photo of a person, 2.0% on Strict and 1.4% on Balanced. With the quick model alone it was 33% and 23%. 0 of 160 pages without people |
 | Finding explicit content | Not measured. On 160 pages with swimwear, which is a borderline case, Strict closes 40% |
-| Blurring only women or only men (Android 14+) | On 9,454 test faces, 2.6% of women and 2.1% of men were left clear by mistake. When unsure, Hisn blurs, so about 1 in 4 or 5 others are blurred too. Weaker for babies and people over 60. No weaker for turned heads, or for women with a headscarf (1 of 249 left clear); faces behind a veil were not measured |
-| The same for people without a visible face | Hisn then goes by the body and clothes. On 7,244 people with the head cut off, 4.5% of women and 2.1% of men were left clear by mistake, and about half of the others are blurred too. Weaker for sports clothes; long black robes of women can be taken for a man's |
+| Blurring only women or only men (Android 14+) | Hisn goes by the face, or by the body and clothes without a usable face, and by what is more likely. On 170 made-up feed pages that show only men, "women" still blurs something on 26%. On 170 that show only women, it blurs nothing on 4.7%. Weaker for babies, people over 60 and sports clothes; long black robes of women can be taken for a man's. Faces behind a veil were not measured |
 | Site blocking | Works on the test phone. After a phone cleaner ends Hisn, sites were unfiltered for 2 to 18 seconds |
 | Banking break and stopped-protection alerts | Built, not yet verified on a phone |
 | Behaviour after a restart | Built, not yet verified on a phone |
