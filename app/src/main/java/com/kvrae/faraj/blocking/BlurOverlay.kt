@@ -2,11 +2,14 @@ package com.kvrae.faraj.blocking
 
 import android.accessibilityservice.AccessibilityService
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PixelFormat
 import android.graphics.RectF
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import android.view.View
 import android.view.WindowManager
@@ -19,39 +22,97 @@ import androidx.annotation.RequiresApi
 @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
 class BlurOverlay(private val service: AccessibilityService) {
     private val windowManager = service.getSystemService(WindowManager::class.java)
-    private val radius = (VEIL_RADIUS_DP * service.resources.displayMetrics.density).toInt()
-    private val params = layoutParams()
+    private val handler = Handler(Looper.getMainLooper())
     private var view: PatchView? = null
+    private var veil: View? = null
+    private var nudge: Runnable? = null
+    private var isVeiled = false
+
+    /** A blurred copy of the whole screen, for when Android can't blur live. */
     private var page: BlurPatch? = null
 
-    /** [page] is a blurred copy of the whole screen, for phones that can't blur live. */
     fun show(patches: List<BlurPatch>, page: BlurPatch) {
         this.page = page
-        if (patches.isEmpty()) hide() else draw(patches, blurBehind = 0)
+        if (patches.isEmpty()) removePatches()
+        else draw(patches)
+        // Prepared ahead: a new window takes too long to appear once the page moves.
+        if (veil == null) veil = View(service).takeIf { add(it, veilParams(blurred = false, size = 1)) }
+        if (!isVeiled) return
+        // The live blur stays until the patches are on the screen.
+        afterOverlap {
+            isVeiled = false
+            veil?.let { setBlur(it, false) }
+        }
     }
 
-    /** Blurs everything below. Android does this live, so it moves with the page. */
+    /** Blurs the whole app. Android does this live, so it moves with the page. */
     fun veil() {
-        if (windowManager.isCrossWindowBlurEnabled) draw(emptyList(), blurBehind = radius)
-        else draw(listOfNotNull(page), blurBehind = 0)
+        val window = veil
+        if (window == null || !windowManager.isCrossWindowBlurEnabled) {
+            handler.removeCallbacksAndMessages(null)
+            draw(listOfNotNull(page))
+            if (isVeiled && window != null) setBlur(window, false)
+            isVeiled = false
+            return
+        }
+        isVeiled = true
+        setBlur(window, true)
+        // The patches stay until Android has switched the live blur on.
+        afterOverlap { view?.draw(emptyList()) }
     }
 
     fun hide() {
+        handler.removeCallbacksAndMessages(null)
+        removePatches()
+        removeVeil()
+    }
+
+    private fun draw(patches: List<BlurPatch>) {
+        view = view ?: PatchView().takeIf { add(it, layoutParams()) }
+        view?.draw(patches)
+    }
+
+    private fun removePatches() {
         view?.let(windowManager::removeView)
         view = null
     }
 
-    private fun draw(patches: List<BlurPatch>, blurBehind: Int) {
-        val blurChanged = params.blurBehindRadius != blurBehind
-        params.blurBehindRadius = blurBehind
-        params.flags =
-            if (blurBehind > 0) params.flags or WindowManager.LayoutParams.FLAG_BLUR_BEHIND
-            else params.flags and WindowManager.LayoutParams.FLAG_BLUR_BEHIND.inv()
-        val old = view
-        val current = old ?: add() ?: return
-        if (old != null && blurChanged) windowManager.updateViewLayout(old, params)
-        current.patches = patches
-        current.invalidate()
+    /**
+     * Android can leave a blur change waiting until a window is laid out again, so nudge it: each
+     * nudge changes the size, and the pixel, which is almost transparent either way.
+     */
+    private fun setBlur(window: View, blurred: Boolean, nudges: Int = NUDGES) {
+        val size = 1 + nudges % 2
+        windowManager.updateViewLayout(window, veilParams(blurred, size))
+        window.setBackgroundColor(Color.argb(size, 0, 0, 0))
+        window.removeCallbacks(nudge)
+        if (nudges > 0) {
+            nudge = Runnable { setBlur(window, blurred, nudges - 1) }
+            window.postDelayed(nudge, NUDGE_MS)
+        }
+    }
+
+    private fun removeVeil() {
+        veil?.removeCallbacks(nudge)
+        veil?.let(windowManager::removeView)
+        veil = null
+        isVeiled = false
+    }
+
+    /** Runs [step] once the previous change is on the screen, unless another one comes first. */
+    private fun afterOverlap(step: () -> Unit) {
+        handler.removeCallbacksAndMessages(null)
+        handler.postDelayed(step, OVERLAP_MS)
+    }
+
+    /** A tiny window is enough: the blur behind it always covers the whole screen. */
+    private fun veilParams(blurred: Boolean, size: Int) = layoutParams().apply {
+        width = size
+        height = size
+        if (blurred) {
+            flags = flags or WindowManager.LayoutParams.FLAG_BLUR_BEHIND
+            blurBehindRadius = (VEIL_RADIUS_DP * service.resources.displayMetrics.density).toInt()
+        }
     }
 
     private fun layoutParams() =
@@ -69,25 +130,25 @@ class BlurOverlay(private val service: AccessibilityService) {
             layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
         }
 
-    private fun add(): PatchView? {
-        val added = PatchView()
-        return try {
-            windowManager.addView(added, params)
-            added.also { view = it }
-        } catch (e: WindowManager.BadTokenException) {
-            Log.e("FarajBlur", "Could not show patches", e)
-            null
-        }
+    /** Returns false if Android refused the window. */
+    private fun add(window: View, params: WindowManager.LayoutParams): Boolean = try {
+        window.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        windowManager.addView(window, params)
+        true
+    } catch (e: WindowManager.BadTokenException) {
+        Log.e("FarajBlur", "Could not show the blur", e)
+        false
     }
 
     private inner class PatchView : View(service) {
-        var patches = emptyList<BlurPatch>()
+        private var patches = emptyList<BlurPatch>()
         private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
         private val origin = IntArray(2)
         private val shape = Path()
 
-        init {
-            importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        fun draw(patches: List<BlurPatch>) {
+            this.patches = patches
+            invalidate()
         }
 
         override fun onDraw(canvas: Canvas) {
@@ -111,5 +172,11 @@ class BlurOverlay(private val service: AccessibilityService) {
     private companion object {
         /** Strong enough that a person can't be made out. */
         const val VEIL_RADIUS_DP = 30
+
+        const val NUDGES = 3
+        const val NUDGE_MS = 32L
+
+        /** Patches and live blur overlap this long, so nothing is uncovered in between. */
+        const val OVERLAP_MS = 200L
     }
 }

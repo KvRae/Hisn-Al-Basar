@@ -29,7 +29,10 @@ class PeopleBlur(service: AccessibilityService) {
     fun onScroll(app: String): Boolean {
         if (app != blurredApp) return false
         scrolling.onScroll(SystemClock.elapsedRealtime())
-        if (!isVeiled && isSupported) overlay?.veil()
+        if (!isVeiled) {
+            if (isSupported) overlay?.veil()
+            Log.d(TAG, "Blurred everything")
+        }
         isVeiled = true
         return true
     }
