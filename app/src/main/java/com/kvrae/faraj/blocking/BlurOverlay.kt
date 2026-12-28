@@ -175,7 +175,7 @@ class BlurOverlay(private val service: AccessibilityService) {
                 val area = with(patch.region) {
                     RectF(left.toFloat(), top.toFloat(), right.toFloat(), bottom.toFloat())
                 }
-                val corner = minOf(area.width(), area.height()) / 4
+                val corner = minOf(area.width(), area.height()) / CORNER
                 shape.rewind()
                 shape.addRoundRect(area, corner, corner, Path.Direction.CW)
                 canvas.save()
@@ -189,6 +189,9 @@ class BlurOverlay(private val service: AccessibilityService) {
     private companion object {
         /** Strong enough that a person can't be made out. */
         const val VEIL_RADIUS_DP = 30
+
+        /** Part of a patch that is rounded. More would show feet and the tops of heads. */
+        const val CORNER = 10
 
         const val NUDGES = 3
         const val NUDGE_MS = 32L

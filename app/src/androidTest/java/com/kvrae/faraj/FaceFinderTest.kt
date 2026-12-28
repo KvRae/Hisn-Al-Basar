@@ -42,7 +42,8 @@ class FaceFinderTest {
         val context = instrumentation.targetContext
         FaceFinder(context, PlayServicesEnvironment.get(context)).use { finder ->
             val last = finder.find(chat).maxBy { it.top }
-            val row = Rect(0, last.top - 8, chat.width, last.bottom + 8)
+            val edge = last.height * 0.6f // the picture around the face
+            val row = Rect(0, (last.top - edge).toInt(), chat.width, (last.bottom + edge).toInt())
             val screen = Bitmap.createBitmap(chat.width, chat.height, Bitmap.Config.ARGB_8888)
             val positions = 180..600 step 7
             val missed = positions.count { y ->

@@ -19,6 +19,14 @@ The upstream licence notes that the project also contains third-party material u
 - Licence: MIT, Copyright (c) 2020 Shiqi Yu
 - Full text: [`app/src/main/assets/licenses/yunet.txt`](app/src/main/assets/licenses/yunet.txt)
 
+### Body detection model
+
+- File: `app/src/main/assets/bodies.tflite`
+- Source: [YOLOX-Nano for LiteRT](https://huggingface.co/litert-community/yolox-nano-litert), from
+  [Megvii YOLOX](https://github.com/Megvii-BaseDetection/YOLOX)
+- Licence: Apache License 2.0, Copyright (c) 2021-2022 Megvii Inc.
+- Full text: [`app/src/main/assets/licenses/yolox.txt`](app/src/main/assets/licenses/yolox.txt)
+
 ### Adult-site blocklist
 
 - File: `sites/src/main/assets/blocklist.bin`, hashed from the source by `tools/build_blocklist.py`
