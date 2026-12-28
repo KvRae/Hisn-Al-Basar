@@ -32,7 +32,10 @@ class VisibleApps(private val service: AccessibilityService) {
         val launchers = service.packageManager
             .queryIntentActivities(home, PackageManager.MATCH_DEFAULT_ONLY)
             .map { it.activityInfo.packageName }
-        return launchers.toSet() +
-            setOf(service.packageName, "com.android.systemui", "com.android.settings")
+        return launchers.toSet() + setOf(
+            service.packageName, "com.android.systemui", "com.android.settings",
+            // Shows Xiaomi's app lock. Closing it makes every locked app impossible to open.
+            "com.miui.securitycenter",
+        )
     }
 }
