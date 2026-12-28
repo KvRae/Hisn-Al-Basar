@@ -30,6 +30,9 @@ class BlurOverlay(private val service: AccessibilityService) {
     private var nudge: Runnable? = null
     private var isVeiled = false
 
+    /** How strong the live blur is right now. It fades in and out instead of jumping. */
+    private var veilRadius = 0
+
     /** Where the keyboard is, if it is open. It must stay readable. */
     private var keyboard: Rect? = null
 
@@ -41,7 +44,7 @@ class BlurOverlay(private val service: AccessibilityService) {
         if (patches.isEmpty()) removePatches()
         else draw(patches)
         // Prepared ahead: a new window takes too long to appear once the page moves.
-        if (veil == null) veil = View(service).takeIf { add(it, veilParams(blurred = false, size = 1)) }
+        if (veil == null) veil = View(service).takeIf { add(it, veilParams(radius = 0, size = 1)) }
         if (!isVeiled) return
         // The live blur stays until the patches are on the screen.
         afterOverlap {
@@ -94,16 +97,20 @@ class BlurOverlay(private val service: AccessibilityService) {
     }
 
     /**
-     * Android can leave a blur change waiting until a window is laid out again, so nudge it: each
-     * nudge changes the size, and the pixel, which is almost transparent either way.
+     * Fades the live blur in or out. Android can leave a blur change waiting until a window is laid
+     * out again, so nudge it a few times after the last step: each nudge changes the size, and the
+     * pixel, which is almost transparent either way.
      */
     private fun setBlur(window: View, blurred: Boolean, nudges: Int = NUDGES) {
-        val size = 1 + nudges % 2
-        windowManager.updateViewLayout(window, veilParams(blurred, size))
+        val goal = if (blurred) VEIL_RADIUS_DP else 0
+        veilRadius += (goal - veilRadius).coerceIn(-VEIL_STEP_DP, VEIL_STEP_DP)
+        val fading = veilRadius != goal
+        val size = if (window.layoutParams.width == 1) 2 else 1
+        windowManager.updateViewLayout(window, veilParams(veilRadius, size))
         window.setBackgroundColor(Color.argb(size, 0, 0, 0))
         window.removeCallbacks(nudge)
-        if (nudges > 0) {
-            nudge = Runnable { setBlur(window, blurred, nudges - 1) }
+        if (fading || nudges > 0) {
+            nudge = Runnable { setBlur(window, blurred, if (fading) nudges else nudges - 1) }
             window.postDelayed(nudge, NUDGE_MS)
         }
     }
@@ -112,6 +119,7 @@ class BlurOverlay(private val service: AccessibilityService) {
         veil?.removeCallbacks(nudge)
         veil?.let(windowManager::removeView)
         veil = null
+        veilRadius = 0
         isVeiled = false
     }
 
@@ -122,12 +130,12 @@ class BlurOverlay(private val service: AccessibilityService) {
     }
 
     /** A tiny window is enough: the blur behind it always covers the whole screen. */
-    private fun veilParams(blurred: Boolean, size: Int) = layoutParams().apply {
+    private fun veilParams(radius: Int, size: Int) = layoutParams().apply {
         width = size
         height = size
-        if (blurred) {
+        if (radius > 0) {
             flags = flags or WindowManager.LayoutParams.FLAG_BLUR_BEHIND
-            blurBehindRadius = (VEIL_RADIUS_DP * service.resources.displayMetrics.density).toInt()
+            blurBehindRadius = (radius * service.resources.displayMetrics.density).toInt()
         }
     }
 
@@ -187,8 +195,12 @@ class BlurOverlay(private val service: AccessibilityService) {
     }
 
     private companion object {
-        /** Strong enough that a person can't be made out. */
-        const val VEIL_RADIUS_DP = 30
+        /**
+         * Soft, so that scrolling stays pleasant: shapes and headlines can be followed, details of a
+         * person can't. Once the page stops, the people on it get their much stronger patches.
+         */
+        const val VEIL_RADIUS_DP = 12
+        const val VEIL_STEP_DP = 4
 
         /** Part of a patch that is rounded. More would show feet and the tops of heads. */
         const val CORNER = 10
