@@ -1,6 +1,7 @@
 package com.kvrae.faraj
 
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -27,11 +28,17 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         lifecycleScope.launch {
             SettingsStore.get(this@MainActivity).settings.map { it.language }
-                .distinctUntilChanged().drop(1).collect { recreate() }
+                .distinctUntilChanged().drop(1).collect { reopen() }
         }
         setContent {
             FarajTheme { FarajScreen() }
         }
+    }
+
+    /** recreate() would keep the old window, which then no longer draws behind the system bars. */
+    private fun reopen() {
+        startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION))
+        finish()
     }
 
     override fun onResume() {
