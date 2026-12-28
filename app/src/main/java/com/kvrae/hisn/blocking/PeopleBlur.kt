@@ -14,12 +14,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * Keeps the blurred patches in step with the app they were made for. Patches can't follow a moving
- * page, so an app that shows people is blurred as a whole until it stops. Use on the main thread.
+ * Keeps the blurred patches in step with the app they were made for. While a page moves, they follow
+ * it. Where that doesn't work, the whole app is softly blurred until it stops. Use on the main thread.
  */
 class PeopleBlur(service: AccessibilityService) {
     private val overlay = if (isSupported) BlurOverlay(service) else null
     private val scrolling = ScrollTracker()
+    private val page = PageFollower(service, ::moveAlong)
     private var blurredApp: String? = null
     private var hasPeople = false
 
@@ -38,8 +39,12 @@ class PeopleBlur(service: AccessibilityService) {
     fun onScroll(app: String): Boolean {
         if (app != blurredApp) return false
         scrolling.onScroll(SystemClock.elapsedRealtime())
-        if (hasPeople) veil()
+        if (isSupported && !page.follow(app) && hasPeople) veil()
         return true
+    }
+
+    private fun moveAlong() {
+        if (isSupported) overlay?.moveTo(page.motion.now, page.motion.ahead(LATE_MS))
     }
 
     private fun veil() {
@@ -62,16 +67,24 @@ class PeopleBlur(service: AccessibilityService) {
         val start = SystemClock.elapsedRealtime()
         val people = ScanEngine.findPeople(frame, target) ?: return clear()
         val whole = Region(0, 0, frame.width, frame.height)
-        val (patches, page) = withContext(Dispatchers.Default) {
+        val (patches, picture) = withContext(Dispatchers.Default) {
             people.map { BlurPatch.of(frame, it) } to BlurPatch.of(frame, whole)
         }
         if (!isStillShowing()) return clear()
-        // The people have moved on since the capture, so patches would be in the wrong place.
-        if (isMoving(app, capturedAt)) {
+        val isMoving = isMoving(app, capturedAt)
+        // The people have moved on since the capture, and nobody knows how far.
+        if (isMoving && !page.knowsTheWay) {
             if (people.isNotEmpty()) veil()
             return
         }
-        if (isSupported) overlay?.show(patches, page)
+        if (isSupported) {
+            overlay?.moveTo(page.motion.now, page.motion.ahead(LATE_MS))
+            overlay?.show(patches, picture, page.motion.at(capturedAt))
+        }
+        if (!isMoving) people.firstOrNull().let {
+            // Something next to a person moves the way that person does.
+            page.prepare(app, it?.centreX ?: (frame.width / 2), it?.centreY ?: (frame.height / 2))
+        }
         blurredApp = app
         hasPeople = people.isNotEmpty()
         isVeiled = false
@@ -93,13 +106,20 @@ class PeopleBlur(service: AccessibilityService) {
 
     fun clear() {
         if (isSupported) overlay?.hide()
+        page.stop()
         blurredApp = null
         hasPeople = false
         isVeiled = false
     }
 
+    private val Region.centreX get() = (left + right) / 2
+    private val Region.centreY get() = (top + bottom) / 2
+
     companion object {
         private const val TAG = "HisnBlur"
+
+        /** Patches are drawn this long after the page, at most. */
+        private const val LATE_MS = 60L
 
         @get:ChecksSdkIntAtLeast(api = Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
         val isSupported get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE

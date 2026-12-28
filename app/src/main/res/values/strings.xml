@@ -92,7 +92,7 @@
     <string name="people_explanation">يغطي «حصن» الأشخاص في الصور بدل أن يغلق التطبيق.</string>
     <string name="whose_pictures">صور من؟</string>
     <string name="blur_whole_body">يغطي الجسم كله، لا الوجه فقط</string>
-    <string name="blur_moving">تبقى الصفحة التي فيها أشخاص مموّهة أثناء التمرير</string>
+    <string name="blur_moving">يتبع التمويه الأشخاص أثناء التمرير، وقد يتأخر لحظة</string>
     <string name="blur_late">قد تظهر الصور الجديدة لحظة قبل تمويهها</string>
     <string name="sites_title">احجب المواقع الإباحية في كل التطبيقات</string>
     <string name="sites_explanation">يستخدم «حصن» ميزة VPN في أندرويد لمعرفة أسماء المواقع فقط. لا يمرّ تصفحك عبرنا.</string>
