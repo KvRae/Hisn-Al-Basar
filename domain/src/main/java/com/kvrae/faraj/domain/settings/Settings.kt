@@ -4,6 +4,7 @@ import com.kvrae.faraj.domain.detection.BlurTarget
 import com.kvrae.faraj.domain.detection.Strictness
 
 data class Settings(
+    val language: Language = Language.ARABIC,
     val consented: Boolean = false,
     val enabled: Boolean = false,
     val strictness: Strictness = Strictness.STRICT,

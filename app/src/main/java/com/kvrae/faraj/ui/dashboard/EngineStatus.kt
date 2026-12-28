@@ -6,6 +6,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextDirection
 import com.kvrae.faraj.R
 import com.kvrae.faraj.domain.detection.EngineState
 
@@ -19,7 +20,11 @@ fun EngineStatus(engine: EngineState, onUpdate: () -> Unit) = when (engine) {
             stringResource(R.string.model_missing_body),
             color = MaterialTheme.colorScheme.error
         )
-        Text(engine.message, style = MaterialTheme.typography.bodySmall)
+        // Google writes this in English, also when the app is in Arabic.
+        Text(
+            engine.message,
+            style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Content)
+        )
         Button(onUpdate) { Text(stringResource(R.string.update_play_services)) }
     }
 }

@@ -1,12 +1,15 @@
 package com.kvrae.faraj
 
 import android.app.Application
+import android.content.Context
+import android.content.res.Resources
 import android.database.ContentObserver
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import com.kvrae.faraj.data.detection.ScanEngine
 import com.kvrae.faraj.data.settings.SettingsStore
+import com.kvrae.faraj.data.settings.inLanguage
 import com.kvrae.faraj.domain.detection.EngineState
 import com.kvrae.faraj.guard.ProtectionAlerts
 import kotlinx.coroutines.MainScope
@@ -16,9 +19,15 @@ import kotlinx.coroutines.launch
 
 class FarajApp : Application() {
     private val scope = MainScope()
+    private var localized: Context? = null
+
+    /** Services and notifications read their texts here, so that they follow the chosen language. */
+    override fun getResources(): Resources = localized?.resources ?: super.getResources()
 
     override fun onCreate() {
         super.onCreate()
+        val settings = SettingsStore.get(this).settings
+        localized = baseContext.inLanguage(settings.value.language)
         // Notices when someone switches the accessibility service off, while our process is alive.
         contentResolver.registerContentObserver(
             Settings.Secure.getUriFor(Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES), false,
@@ -27,7 +36,10 @@ class FarajApp : Application() {
             }
         )
         scope.launch {
-            SettingsStore.get(this@FarajApp).settings.collect { ProtectionAlerts.refresh(this@FarajApp) }
+            settings.collect {
+                localized = baseContext.inLanguage(it.language)
+                ProtectionAlerts.refresh(this@FarajApp)
+            }
         }
         scope.launch {
             ScanEngine.state.map { it is EngineState.Failed }.distinctUntilChanged()

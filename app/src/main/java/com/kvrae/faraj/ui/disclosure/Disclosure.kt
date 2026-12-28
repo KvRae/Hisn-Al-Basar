@@ -13,10 +13,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.kvrae.faraj.R
+import com.kvrae.faraj.domain.settings.Language
+import com.kvrae.faraj.ui.common.LanguageChoice
 
 @Composable
-fun Disclosure(onAccept: () -> Unit, onDecline: () -> Unit, modifier: Modifier) {
+fun Disclosure(
+    language: Language,
+    onLanguage: (Language) -> Unit,
+    onAccept: () -> Unit,
+    onDecline: () -> Unit,
+    modifier: Modifier,
+) {
     LazyColumn(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        item { LanguageChoice(language, onLanguage) }
         item {
             Text(
                 stringResource(R.string.disclosure_title),

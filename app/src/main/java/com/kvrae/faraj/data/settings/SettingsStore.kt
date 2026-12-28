@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.core.content.edit
 import com.kvrae.faraj.domain.detection.BlurTarget
 import com.kvrae.faraj.domain.detection.Strictness
+import com.kvrae.faraj.domain.settings.Language
 import com.kvrae.faraj.domain.settings.Settings
 import com.kvrae.faraj.domain.settings.SettingsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,6 +15,8 @@ class SettingsStore private constructor(context: Context) : SettingsRepository {
     private val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
     private val _settings = MutableStateFlow(
         Settings(
+            language = Language.entries.find { it.name == prefs.getString("language", null) }
+                ?: Language.ARABIC,
             consented = prefs.getBoolean("consented", false),
             enabled = prefs.getBoolean("enabled", false),
             strictness = Strictness.entries.find { it.name == prefs.getString("strictness", null) }
@@ -36,6 +39,7 @@ class SettingsStore private constructor(context: Context) : SettingsRepository {
         val new = change(_settings.value)
         _settings.value = new
         prefs.edit {
+            putString("language", new.language.name)
             putBoolean("consented", new.consented)
             putBoolean("enabled", new.enabled)
             putString("strictness", new.strictness.name)

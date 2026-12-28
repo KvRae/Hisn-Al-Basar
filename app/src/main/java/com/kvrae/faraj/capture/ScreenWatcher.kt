@@ -163,7 +163,7 @@ class ScreenWatcher(
     }
 
     private suspend fun close(message: Int, leavePageOf: String?) =
-        closer.close(service.getString(message), leavePageOf, onCovered = blur::clear)
+        closer.close(service.applicationContext.getString(message), leavePageOf, onCovered = blur::clear)
 
     private fun isShowing(app: String) =
         apps.toScan(repository.settings.value.trustedApps) == app

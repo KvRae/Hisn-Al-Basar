@@ -37,6 +37,14 @@ The upstream licence notes that the project also contains third-party material u
   from timm, Apache License 2.0, changed by further training
 - Full text: [`app/src/main/assets/licenses/timm.txt`](app/src/main/assets/licenses/timm.txt)
 
+### Readex Pro font
+
+- Files: `app/src/main/res/font/readex_pro_regular.ttf` and `readex_pro_semibold.ttf`, two fixed
+  weights taken from the variable font
+- Source: [Readex Pro](https://github.com/ThomasJockin/readexpro)
+- Licence: SIL Open Font License 1.1, Copyright 2018 The Readex Pro Project Authors
+- Full text: [`app/src/main/assets/licenses/readex_pro.txt`](app/src/main/assets/licenses/readex_pro.txt)
+
 ### Adult-site blocklist
 
 - File: `sites/src/main/assets/blocklist.bin`, hashed from the source by `tools/build_blocklist.py`
