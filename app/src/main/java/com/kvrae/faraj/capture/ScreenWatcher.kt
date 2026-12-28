@@ -106,8 +106,7 @@ class ScreenWatcher(
             return close(R.string.cover_locked, leavePageOf = null)
         }
 
-        // While everything is blurred, the user is waiting for us.
-        val earliest = maxOf(lastCapture + MIN_INTERVAL_MS, if (blur.isVeiled) 0 else restUntil)
+        val earliest = maxOf(lastCapture + MIN_INTERVAL_MS, if (blur.isAwaited) 0 else restUntil)
         delay(earliest - SystemClock.elapsedRealtime())
         lastCapture = SystemClock.elapsedRealtime()
         val frame = capture(settings) ?: return

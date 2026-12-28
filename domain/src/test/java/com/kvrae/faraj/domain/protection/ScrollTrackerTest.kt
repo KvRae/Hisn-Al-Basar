@@ -20,4 +20,12 @@ class ScrollTrackerTest {
         tracker.onScroll(5_000)
         assertFalse(tracker.isStill(4_000))
     }
+
+    @Test fun needsOneNewLookOnceItStopped() {
+        assertFalse(tracker.hasStoppedSince(lastLook = 0, now = 900))
+        tracker.onScroll(1_000)
+        assertFalse(tracker.hasStoppedSince(lastLook = 900, now = 1_100))
+        assertTrue(tracker.hasStoppedSince(lastLook = 900, now = 1_200))
+        assertFalse(tracker.hasStoppedSince(lastLook = 1_200, now = 1_300))
+    }
 }
