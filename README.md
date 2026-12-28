@@ -19,7 +19,7 @@ adults who want help with self-control, and for parents.
 - **Alerts** warn you when screen protection has stopped and link to the setting that turns it
   back on.
 - **Banking support** covers apps that refuse to run beside an accessibility service: 5-minute
-  breaks, twice in 24 hours, and a list of up to five apps that are never scanned.
+  breaks, twice in 24 hours, for one chosen app, while every other app is offline; and a list of up to five apps that are never scanned.
 - **Turning protection off** in the app takes 100 taps, which gives a weak moment time to pass.
 - **Waiting time** is optional. Whatever weakens protection, such as turning it off, then happens only
   after 1 hour, 12 hours, 1 day or 3 days, and can be cancelled until then. Making protection stronger
@@ -52,7 +52,8 @@ instead. It was called Faraj until December 2026, and the repository still is.
 
 ### Site blocking
 
-The VPN receives DNS lookups only; other traffic goes out directly. Lookups are checked against
+The VPN receives DNS lookups only; other traffic goes out directly. During a banking break it takes in
+the traffic of every app except the chosen one and Google Play services, and drops it unread. Lookups are checked against
 a bundled list of hashed domain names and a few adult endings and keywords. The rest go to
 Cloudflare for Families over encrypted DNS (DoH), which filters again.
 
@@ -81,6 +82,8 @@ Cloudflare for Families over encrypted DNS (DoH), which filters again.
   [forbids](https://support.google.com/googleplay/android-developer/answer/9888170) preventing that, except
   in parental control or company apps. Changing the phone's clock ends a wait early, and banking breaks
   don't have to wait.
+- During a banking break, pictures and videos that are already on the phone aren't checked. The other apps stay
+  offline until screen checking is back on, unless the VPN is switched off in Android's settings.
 - Screens that an app protects from screenshots can't be scanned.
 - On Android 7 to 10, screen capture must be allowed again after every restart.
 - Some phones stop background apps. Setup links to the battery and, on Xiaomi phones, autostart settings.

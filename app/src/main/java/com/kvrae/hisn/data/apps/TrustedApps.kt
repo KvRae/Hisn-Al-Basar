@@ -3,6 +3,7 @@ package com.kvrae.hisn.data.apps
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import com.kvrae.hisn.domain.waiting.WaitingTime
@@ -25,12 +26,27 @@ object TrustedApps {
         "org.videolan.vlc", "com.android.vending",
     )
 
-    /** Launchable apps, without browsers, social, photo, video, game and news apps. Slow. */
-    fun candidates(context: Context): List<InstalledApp> {
+    /** Payment apps that may come with the phone. */
+    private val WALLETS = setOf(
+        "com.google.android.apps.walletnfcrel", "com.samsung.android.spay", "com.mipay.wallet.in",
+    )
+
+    /** App stores that don't allow adult apps. */
+    private val STORES = setOf(
+        "com.android.vending", "com.xiaomi.mipicks", "com.xiaomi.market", "com.huawei.appmarket",
+        "com.hihonor.appmarket", "com.sec.android.app.samsungapps", "com.oppo.market",
+        "com.heytap.market", "com.vivo.appstore", "com.amazon.venezia",
+    )
+
+    /**
+     * Launchable apps, without browsers, social, photo, video, game and news apps. [forBreak] also
+     * leaves out what was installed from a file, and what came with the phone, such as mail and files. Slow.
+     */
+    fun candidates(context: Context, forBreak: Boolean = false): List<InstalledApp> {
         val packages = context.packageManager
         val web = Intent(Intent.ACTION_VIEW, Uri.parse("http://example.com"))
             .addCategory(Intent.CATEGORY_BROWSABLE)
-        val flag = android.content.pm.PackageManager.MATCH_ALL
+        val flag = PackageManager.MATCH_ALL
         val browsers = packages.queryIntentActivities(web, flag).map { it.activityInfo.packageName }
         val excluded = NEVER_TRUSTED + browsers + context.packageName
         val launchable = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
@@ -38,8 +54,19 @@ object TrustedApps {
             .map { it.activityInfo.applicationInfo }
             .distinctBy { it.packageName }
             .filter { it.packageName !in excluded && !it.showsMedia() }
+            .filter { !forBreak || it.packageName in WALLETS || it.isFromStore(packages) }
             .map { InstalledApp(it.packageName, it.loadLabel(packages).toString()) }
             .sortedBy { it.label.lowercase() }
+    }
+
+    private fun ApplicationInfo.isFromStore(packages: PackageManager) =
+        flags and ApplicationInfo.FLAG_SYSTEM == 0 && packages.installerOf(packageName) in STORES
+
+    private fun PackageManager.installerOf(app: String): String? = try {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) getInstallSourceInfo(app).installingPackageName
+        else @Suppress("DEPRECATION") getInstallerPackageName(app)
+    } catch (_: PackageManager.NameNotFoundException) {
+        null
     }
 
     private fun ApplicationInfo.showsMedia(): Boolean =

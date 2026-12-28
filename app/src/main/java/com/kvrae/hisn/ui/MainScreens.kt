@@ -158,7 +158,10 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel) {
                         val dua = rememberSaveable { Dua.entries.random() }
                         WrittenPage(dua.text, dua.source, afterSplash = false) { place = Place.SITES }
                     }
-                    Place.BANKING -> BankingPage(state, viewModel::startBreak, update, home)
+                    Place.BANKING -> {
+                        val failed by viewModel.breakFailed.collectAsStateWithLifecycle()
+                        BankingPage(state, failed, viewModel::startBreak, update, home)
+                    }
                     Place.WAIT -> WaitPage(state.settings, update, home)
                     Place.STOP -> StopPage(
                         onStop = {

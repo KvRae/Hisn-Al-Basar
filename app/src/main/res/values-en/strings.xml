@@ -110,7 +110,13 @@
     <string name="banking_title">A short pause for your bank app</string>
     <string name="banking_explanation">Some bank apps won’t run while an accessibility service is on.</string>
     <string name="break_length">5 minutes without screen checking</string>
-    <string name="break_sites">Site blocking stays as it is</string>
+    <string name="break_offline">Only your bank app and Google services stay online</string>
+    <string name="break_until">All other apps stay offline until you turn screen checking back on</string>
+    <string name="break_choose">Which app is this break for?</string>
+    <string name="break_choose_text">Only this app will stay online. Only apps you installed from an app store are listed, without browsers, social and media apps.</string>
+    <string name="break_choose_none">No suitable app was found.</string>
+    <string name="break_failed">The break didn’t start, because Hisn couldn’t take the other apps offline. You’re still protected.</string>
+    <string name="stopped_offline">Hisn can’t check your screen. Your other apps go back online when you turn it on again.</string>
     <string name="break_reminder">Hisn reminds you after 5 minutes</string>
     <string name="break_manual">Hisn can’t come back by itself. You turn it on again in Android’s settings</string>
     <string name="break_not_needed">Screen checking is off now, so you don’t need a break.</string>
@@ -134,7 +140,7 @@
     <string name="permission_battery">Run without battery limits</string>
     <string name="permission_battery_text">Without it: your phone may stop Hisn</string>
     <string name="permission_vpn">Look up site names (VPN)</string>
-    <string name="permission_vpn_text">Only used to block adult sites</string>
+    <string name="permission_vpn_text">Used to block adult sites, and to keep only your bank app online during its break</string>
     <string name="on">On</string>
     <string name="off">Off</string>
     <string name="confirmed">You confirmed</string>

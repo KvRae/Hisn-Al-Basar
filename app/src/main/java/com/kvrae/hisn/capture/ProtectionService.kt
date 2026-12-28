@@ -36,6 +36,8 @@ class ProtectionService : AccessibilityService() {
         val settings = SettingsStore.get(this)
         settings.update { it.copy(everStarted = true, breakUntil = 0) }
         if (returnToAppWhenEnabled) openApp()
+        // Screens are checked again, so the other apps may go online.
+        SiteBlocking.release(this)
         // Phone cleaners end the whole app, but Android only restarts this service by itself.
         SiteBlocking.resume(this)
 

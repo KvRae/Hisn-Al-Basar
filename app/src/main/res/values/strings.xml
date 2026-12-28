@@ -111,7 +111,13 @@
     <string name="banking_title">توقّف قصير لتطبيق البنك</string>
     <string name="banking_explanation">بعض تطبيقات البنوك لا تعمل عندما تكون خدمة إمكانية الوصول مفعّلة.</string>
     <string name="break_length">5 دقائق بلا فحص للشاشة</string>
-    <string name="break_sites">يبقى حجب المواقع كما هو</string>
+    <string name="break_offline">تطبيق البنك وخدمات Google فقط يبقيان متصلين بالإنترنت</string>
+    <string name="break_until">تبقى باقي التطبيقات بلا إنترنت حتى تعيد تفعيل فحص الشاشة</string>
+    <string name="break_choose">لأي تطبيق هذه الاستراحة؟</string>
+    <string name="break_choose_text">سيبقى هذا التطبيق وحده متصلًا بالإنترنت. تظهر هنا التطبيقات التي ثبّتّها من متجر فقط، دون المتصفحات وتطبيقات التواصل والوسائط.</string>
+    <string name="break_choose_none">لم يُعثر على تطبيق مناسب.</string>
+    <string name="break_failed">لم تبدأ الاستراحة، لأن «حصن» لم يستطع إيقاف الإنترنت عن باقي التطبيقات. ما زلت محميًا.</string>
+    <string name="stopped_offline">لا يستطيع «حصن» فحص شاشتك. ستعود باقي التطبيقات إلى الإنترنت عندما تعيد تفعيله.</string>
     <string name="break_reminder">يذكّرك «حصن» بعد 5 دقائق</string>
     <string name="break_manual">لا يستطيع «حصن» العودة وحده، فأنت تعيد تفعيله من إعدادات أندرويد</string>
     <string name="break_not_needed">فحص الشاشة متوقف الآن، فلا حاجة إلى استراحة.</string>
@@ -135,7 +141,7 @@
     <string name="permission_battery">العمل دون قيود البطارية</string>
     <string name="permission_battery_text">من دونه: قد يوقف هاتفك «حصن»</string>
     <string name="permission_vpn">معرفة أسماء المواقع (VPN)</string>
-    <string name="permission_vpn_text">يُستخدم فقط عند حجب المواقع الإباحية</string>
+    <string name="permission_vpn_text">لحجب المواقع الإباحية، ولإبقاء تطبيق البنك وحده متصلًا أثناء استراحته</string>
     <string name="on">مفعّل</string>
     <string name="off">متوقف</string>
     <string name="confirmed">أكّدته أنت</string>

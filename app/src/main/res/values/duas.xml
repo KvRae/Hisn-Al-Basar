@@ -27,4 +27,8 @@
     <string name="sites_off_verse_source">سورة مريم · الآية 59</string>
     <string name="sites_off_meaning_title">معنى الآية</string>
     <string name="sites_off_meaning">وعيد بالخسران أو العذاب الشديد لمن قدّم شهواته على الصلاة. وقيل: «غيًّا» وادٍ في جهنم.</string>
+    <!-- Quran 19:60. The meaning follows at-Tafsir al-Muyassar. -->
+    <string name="sites_off_hope" translatable="false">إِلَّا مَنْ تَابَ وَآمَنَ وَعَمِلَ صَالِحًا فَأُولَٰئِكَ يَدْخُلُونَ الْجَنَّةَ وَلَا يُظْلَمُونَ شَيْئًا</string>
+    <string name="sites_off_hope_source">سورة مريم · الآية 60</string>
+    <string name="sites_off_hope_meaning">من تاب من ذنبه وآمن بربه وعمل صالحًا، قبل الله توبته وأدخله الجنة، ولا يُنقَص شيئًا من أعماله الصالحة.</string>
 </resources>

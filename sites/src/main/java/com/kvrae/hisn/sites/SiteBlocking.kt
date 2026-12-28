@@ -19,6 +19,11 @@ object SiteBlocking {
     internal val mutableState = MutableStateFlow(SiteBlockingState.OFF)
     val state: StateFlow<SiteBlockingState> = mutableState.asStateFlow()
 
+    internal val mutableOnlineApp = MutableStateFlow<String?>(null)
+
+    /** The one app that is online while [holdOthers] really keeps the others offline, or null. */
+    val onlineApp: StateFlow<String?> = mutableOnlineApp.asStateFlow()
+
     /** Android's own VPN question, or null if the user already allowed it. */
     fun permissionIntent(context: Context): Intent? = VpnService.prepare(context)
 
@@ -33,8 +38,28 @@ object SiteBlocking {
 
     fun disable(context: Context) {
         prefs(context).edit { putBoolean("enabled", false) }
-        SiteBlockingService.stop()
+        SiteBlockingService.refresh()
     }
+
+    /**
+     * Takes every app offline except [app], until [release]. Survives restarts. Needs
+     * [permissionIntent] to be null; [onlineApp] says when it works.
+     */
+    fun holdOthers(context: Context, app: String) {
+        prefs(context).edit { putString("online_app", app) }
+        start(context)
+    }
+
+    /** All apps are online again, and sites are blocked as before. Main thread only. */
+    fun release(context: Context) {
+        if (heldFor(context) == null) return
+        prefs(context).edit { remove("online_app") }
+        // If taking the others offline failed, the service has ended and with it site blocking.
+        if (SiteBlockingService.isRunning) SiteBlockingService.refresh() else resume(context)
+    }
+
+    /** What was asked for with [holdOthers], whether or not it is running. */
+    fun heldFor(context: Context): String? = prefs(context).getString("online_app", null)
 
     /** A Private DNS server chosen in Android's settings bypasses the filter completely. */
     fun isBypassedByPrivateDns(context: Context): Boolean {
@@ -43,10 +68,10 @@ object SiteBlocking {
         return manager.getLinkProperties(manager.activeNetwork)?.privateDnsServerName != null
     }
 
-    /** Restarts site blocking if the user wants it but the system ended it, e.g. a phone cleaner. */
+    /** Restarts whatever the user wants here but the system ended it, e.g. a phone cleaner. */
     fun resume(context: Context) {
-        val stopped = state.value == SiteBlockingState.OFF
-        if (!stopped || !isEnabled(context) || permissionIntent(context) != null) return
+        val wanted = isEnabled(context) || heldFor(context) != null
+        if (SiteBlockingService.isRunning || !wanted || permissionIntent(context) != null) return
         try {
             start(context)
         } catch (e: IllegalStateException) {

@@ -17,6 +17,7 @@ import com.kvrae.hisn.domain.settings.Language
 import com.kvrae.hisn.domain.settings.Settings
 import com.kvrae.hisn.domain.settings.SettingsRepository
 import com.kvrae.hisn.domain.waiting.WaitingTime
+import com.kvrae.hisn.sites.SiteBlocking
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,10 +25,12 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** Connects the screens to settings, services and the model. */
 class DashboardViewModel(app: Application) : AndroidViewModel(app) {
@@ -36,14 +39,18 @@ class DashboardViewModel(app: Application) : AndroidViewModel(app) {
     val state: StateFlow<DashboardState> = combine(
         repository.settings, ProtectionService.connected, ScreenCaptureService.running,
         ScanEngine.state, clock()
-    ) { settings, serviceOn, capture, engine, now ->
-        DashboardState(settings, serviceOn, capture != null, engine, now)
+    ) { settings, serviceOn, capture, engine, _ ->
+        // Not the last tick, which may be older than a break that has just begun.
+        DashboardState(settings, serviceOn, capture != null, engine, System.currentTimeMillis())
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), currentState())
 
     val scans: StateFlow<List<ScanEntry>> = ScanLog.entries
 
     private val _photo = MutableStateFlow<PhotoTestResult?>(null)
     val photo: StateFlow<PhotoTestResult?> = _photo.asStateFlow()
+
+    private val _breakFailed = MutableStateFlow(false)
+    val breakFailed: StateFlow<Boolean> = _breakFailed.asStateFlow()
 
     init {
         viewModelScope.launch { ScanEngine.load(app) }
@@ -71,7 +78,24 @@ class DashboardViewModel(app: Application) : AndroidViewModel(app) {
         return done
     }
 
-    fun startBreak() {
+    /**
+     * Screen checking only stops once every app except [app] is offline, and they stay offline until
+     * it is back. Otherwise a break would be the easiest way around protection.
+     */
+    fun startBreak(app: String) {
+        viewModelScope.launch {
+            _breakFailed.value = false
+            SiteBlocking.holdOthers(getApplication(), app)
+            val held = withTimeoutOrNull(HOLD_TIMEOUT_MS) { SiteBlocking.onlineApp.first { it == app } }
+            if (held != null) switchOffForBreak()
+            else {
+                SiteBlocking.release(getApplication())
+                _breakFailed.value = true
+            }
+        }
+    }
+
+    private fun switchOffForBreak() {
         val start = System.currentTimeMillis()
         update {
             it.copy(
@@ -104,11 +128,13 @@ class DashboardViewModel(app: Application) : AndroidViewModel(app) {
     /** Lets a banking break end on the screen without any other change. */
     private fun clock() = flow {
         while (true) {
-            emit(System.currentTimeMillis())
+            emit(Unit)
             delay(5_000)
         }
     }
 }
+
+private const val HOLD_TIMEOUT_MS = 5_000L
 
 sealed interface PhotoTestResult {
     data object Unreadable : PhotoTestResult
