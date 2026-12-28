@@ -11,4 +11,12 @@ enum class Strictness(val explicitThreshold: Float, val sexyThreshold: Float) {
             scores.sexy >= sexyThreshold ||
             // An image split between "porn" and "sexy" is unsafe even if neither wins alone.
             scores.explicit + scores.sexy >= sexyThreshold
+
+    companion object {
+        /**
+         * Whether one look is enough. Half-drawn frames of an opening app can score just over the
+         * stricter limits, so a less certain detection needs a second frame.
+         */
+        fun isCertain(scores: Scores): Boolean = RELAXED.blocks(scores)
+    }
 }

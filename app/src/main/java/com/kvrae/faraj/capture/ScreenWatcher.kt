@@ -13,6 +13,7 @@ import com.kvrae.faraj.data.detection.FrameFingerprint
 import com.kvrae.faraj.data.detection.ScanEngine
 import com.kvrae.faraj.data.detection.ScanLog
 import com.kvrae.faraj.domain.detection.Region
+import com.kvrae.faraj.domain.detection.Strictness
 import com.kvrae.faraj.domain.protection.StrikeTracker
 import com.kvrae.faraj.domain.settings.Settings
 import com.kvrae.faraj.domain.settings.SettingsRepository
@@ -37,6 +38,9 @@ class ScreenWatcher(
 
     /** The last frame that was allowed; only what changed since then is scanned. */
     private var lastSafe: SafeFrame? = null
+
+    /** The app whose last frame looked unsafe, but not clearly enough to close it at once. */
+    private var suspect: String? = null
 
     /** Call when something on the screen may have changed. */
     fun onScreenChanged() {
@@ -108,10 +112,15 @@ class ScreenWatcher(
             frame.bitmap, settings.strictness, settings.thorough, changed
         ) ?: return
         frame.bitmap.recycle()
-        Log.d(TAG, "Scanned ${result.regionsScanned} areas in ${result.inferenceMs} ms")
+        val percent = (result.worst.explicit * 100).toInt() to (result.worst.sexy * 100).toInt()
+        Log.d(TAG, "Scanned ${result.regionsScanned} areas in ${result.inferenceMs} ms: $percent")
         ScanLog.add(app, captureMs, result)
         // A frame that contains our own patches says nothing about what is behind them.
         if (!result.blocked && !frame.showsOurBlur) lastSafe = candidate
+
+        val unsure = result.blocked && !Strictness.isCertain(result.worst) && suspect != app
+        suspect = if (unsure) app else null
+        if (unsure && !simulateDetection) return onScreenChanged() // look again right away
 
         // The user may have switched apps while the model was running.
         if (!(result.blocked || simulateDetection) || !isShowing(app)) return

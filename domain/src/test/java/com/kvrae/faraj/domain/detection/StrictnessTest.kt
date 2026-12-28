@@ -25,6 +25,11 @@ class StrictnessTest {
         assertFalse(it.blocks(scores(porn = .1f, sexy = .1f)))
     }
 
+    @Test fun onlyClearDetectionsAreCertain() {
+        assertTrue(Strictness.isCertain(scores(porn = .9f)))
+        assertFalse(Strictness.isCertain(scores(hentai = .55f)))
+    }
+
     @Test fun strictnessChangesResult() {
         assertTrue(Strictness.STRICT.blocks(scores(sexy = .6f)))
         assertFalse(Strictness.BALANCED.blocks(scores(sexy = .6f)))
