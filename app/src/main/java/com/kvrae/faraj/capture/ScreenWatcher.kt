@@ -35,6 +35,7 @@ class ScreenWatcher(
     private val strikes = StrikeTracker()
     private val changes = Channel<Unit>(Channel.CONFLATED)
     private var lastCapture = 0L
+    private var restUntil = 0L
 
     /** The last frame that was allowed; only what changed since then is scanned. */
     private var lastSafe: SafeFrame? = null
@@ -80,7 +81,8 @@ class ScreenWatcher(
             return close(R.string.cover_locked, leavePageOf = null)
         }
 
-        delay(lastCapture + MIN_INTERVAL_MS - SystemClock.elapsedRealtime())
+        val earliest = maxOf(lastCapture + MIN_INTERVAL_MS, restUntil)
+        delay(earliest - SystemClock.elapsedRealtime())
         lastCapture = SystemClock.elapsedRealtime()
         val frame = capture(settings) ?: return
         val captureMs = SystemClock.elapsedRealtime() - lastCapture
@@ -120,6 +122,8 @@ class ScreenWatcher(
 
         val unsure = result.blocked && !Strictness.isCertain(result.worst) && suspect != app
         suspect = if (unsure) app else null
+        val rest = if (unsure) 0 else result.inferenceMs.coerceAtMost(MAX_REST_MS)
+        restUntil = SystemClock.elapsedRealtime() + rest
         if (unsure && !simulateDetection) return onScreenChanged() // look again right away
 
         // The user may have switched apps while the model was running.
@@ -161,6 +165,9 @@ class ScreenWatcher(
         private const val TAG = "FarajWatcher"
         /** Android rejects accessibility screenshots taken less than 333 ms apart. */
         private const val MIN_INTERVAL_MS = 350L
+
+        /** The model uses the GPU that the open app draws with, so leave it as much time as we took. */
+        private const val MAX_REST_MS = 350L
         private const val IDLE_INTERVAL_MS = 1_000L
         private const val RETRY_LOAD_MS = 15_000L
 
