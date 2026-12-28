@@ -2,6 +2,7 @@ package com.kvrae.hisn.ui.home
 
 
 import android.text.format.DateFormat
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,10 +10,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -38,11 +40,9 @@ import java.util.Date
 fun Hero(
     status: Status, breakUntil: Long,
     language: Language, onLanguage: (Language) -> Unit, onFix: () -> Unit,
-) = Surface(
-    color = Deep, contentColor = Color.White,
-    shape = RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp)
-) {
-    Box(Modifier.fillMaxWidth()) {
+) = CompositionLocalProvider(LocalContentColor provides Color.White) {
+    // Not a Surface: that also cuts its content to the shape, for every frame while scrolling.
+    Box(Modifier.fillMaxWidth().background(Deep, RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))) {
         LanguageChoice(
             language, onLanguage, Modifier.align(Alignment.TopEnd).padding(8.dp), color = OnDeep
         )

@@ -12,10 +12,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.PathParser
 import com.kvrae.hisn.ui.theme.Dawn
 import com.kvrae.hisn.ui.theme.DeepLight
@@ -43,7 +45,8 @@ private val sky = Brush.verticalGradient(listOf(Color(0xFFF7A58A), Color(0xFFFFD
 fun Arch(open: Float, modifier: Modifier = Modifier, from: Float = 0f) {
     val opened = remember { Animatable(from) }
     LaunchedEffect(open) { opened.animateTo(open, tween(1_100)) }
-    Canvas(modifier) {
+    // Kept as a picture: cutting out the shapes again for every frame made scrolling stutter.
+    Canvas(modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
         val scale = minOf(size.width / WIDTH, size.height / HEIGHT)
         withTransform({
             translate((size.width - WIDTH * scale) / 2, size.height - HEIGHT * scale)
