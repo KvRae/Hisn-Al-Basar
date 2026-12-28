@@ -1,22 +1,21 @@
 package com.kvrae.hisn.domain.detection
 
-/** How sure the model must be before a picture is blocked. */
-enum class Strictness(val explicitThreshold: Float, val sexyThreshold: Float) {
-    RELAXED(0.85f, 0.95f),
-    BALANCED(0.70f, 0.80f),
-    STRICT(0.50f, 0.55f);
+/** How sure the second model must be, from 0 to 1, before a picture closes the app. */
+enum class Strictness(private val limit: Float) {
+    RELAXED(0.85f),
+    BALANCED(0.80f),
+    STRICT(0.70f);
 
-    fun blocks(scores: Scores): Boolean =
-        scores.explicit >= explicitThreshold ||
-            scores.sexy >= sexyThreshold ||
-            // An image split between "porn" and "sexy" is unsafe even if neither wins alone.
-            scores.explicit + scores.sexy >= sexyThreshold
+    fun blocks(opinion: Float): Boolean = opinion >= limit
 
     companion object {
+        /** The model rarely says more than 0.95, even about clear cases. */
+        private const val CERTAIN = 0.90f
+
         /**
-         * Whether one look is enough. Half-drawn frames of an opening app can score just over the
-         * stricter limits, so a less certain detection needs a second frame.
+         * Whether one look is enough. Half-drawn frames of an opening app can look unsafe, so a
+         * less certain detection needs a second frame.
          */
-        fun isCertain(scores: Scores): Boolean = RELAXED.blocks(scores)
+        fun isCertain(opinion: Float): Boolean = opinion >= CERTAIN
     }
 }

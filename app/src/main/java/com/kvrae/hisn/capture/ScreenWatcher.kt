@@ -30,7 +30,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** Scans the screen whenever it changes, and applies one fixed rule: too high a score, close the app. */
+/** Scans the screen whenever it changes, and applies one fixed rule: if both models find it sexual, close the app. */
 class ScreenWatcher(
     private val service: AccessibilityService,
     private val repository: SettingsRepository,
@@ -150,11 +150,12 @@ class ScreenWatcher(
         ) ?: return
         frame.bitmap.recycle()
         val percent = (result.worst.explicit * 100).toInt() to (result.worst.sexy * 100).toInt()
-        Log.d(TAG, "Scanned ${result.regionsScanned} areas in ${result.inferenceMs} ms: $percent")
+        val opinion = (result.opinion * 100).toInt()
+        Log.d(TAG, "Scanned ${result.regionsScanned} areas in ${result.inferenceMs} ms: $percent, then $opinion")
         // A frame that contains our own patches says nothing about what is behind them.
         if (!result.blocked && !frame.showsOurBlur) lastSafe = candidate
 
-        val unsure = result.blocked && !Strictness.isCertain(result.worst) && suspect != app
+        val unsure = result.blocked && !Strictness.isCertain(result.opinion) && suspect != app
         suspect = if (unsure) app else null
         val rest = if (unsure) 0 else result.inferenceMs.coerceAtMost(MAX_REST_MS)
         restUntil = SystemClock.elapsedRealtime() + rest

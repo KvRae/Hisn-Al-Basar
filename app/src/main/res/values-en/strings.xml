@@ -12,8 +12,8 @@
     <string name="strictness">How strict should Hisn be?</string>
     <string name="strictness_explanation">Every level looks for nudity and sexual images. The difference is how sure Hisn must be before it closes an app.</string>
     <string name="strict">Strict</string>
-    <string name="strict_blocks">Blocks anything that might be sexual, including revealing pictures such as underwear or swimwear.</string>
-    <string name="strict_cost">Most protection, but harmless pictures are sometimes blocked too.</string>
+    <string name="strict_blocks">Blocks nudity and sexual pictures, and often very revealing ones too, such as underwear or swimwear.</string>
+    <string name="strict_cost">Most protection, but a harmless picture is blocked now and then.</string>
     <string name="balanced">Balanced</string>
     <string name="balanced_blocks">Blocks pictures that are probably sexual or very revealing.</string>
     <string name="balanced_cost">Fewer harmless pictures blocked, but some revealing ones stay visible.</string>

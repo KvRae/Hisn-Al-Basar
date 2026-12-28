@@ -10,7 +10,6 @@ import com.kvrae.hisn.domain.detection.BlurTarget
 import com.kvrae.hisn.domain.detection.EngineState
 import com.kvrae.hisn.domain.detection.Region
 import com.kvrae.hisn.domain.detection.ScanResult
-import com.kvrae.hisn.domain.detection.Scores
 import com.kvrae.hisn.domain.detection.Strictness
 import com.kvrae.hisn.domain.detection.scanRegions
 import kotlinx.coroutines.CancellationException
@@ -24,17 +23,21 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.Executors
 
-/** Owns the model. Frames are only read in memory; nothing is stored or sent anywhere. */
+/** Owns the models. Frames are only read in memory; nothing is stored or sent anywhere. */
 object ScanEngine {
     private const val TAG = "HisnEngine"
 
     /** Play services may have to download the runtime first, or may never answer when offline. */
     private const val MAX_WAIT_MS = 60_000L
 
+    /** Each takes a while on the CPU. Asking about more areas hardly finds more. */
+    private const val MAX_OPINIONS = 4
+
     private val dispatcher = Executors.newSingleThreadExecutor { Thread(it, "hisn-model") }
         .asCoroutineDispatcher()
     private val loading = Mutex()
     private var classifier: NsfwClassifier? = null
+    private var secondOpinion: SecondOpinion? = null
     private var peopleFinder: PeopleFinder? = null
 
     private val _state = MutableStateFlow<EngineState>(EngineState.Idle)
@@ -52,6 +55,7 @@ object ScanEngine {
                     PlayServicesEnvironment.get(app)
                 } ?: error("Google Play services did not answer")
                 peopleFinder = PeopleFinder(app, environment)
+                secondOpinion = secondOpinion ?: SecondOpinion(app, environment)
                 val used = try {
                     classifier = NsfwClassifier(app, Accelerator.GPU, environment)
                     Accelerator.GPU
@@ -84,31 +88,31 @@ object ScanEngine {
     }
 
     /**
-     * Stops at the first region that must be blocked. Returns null if the model isn't loaded.
-     * Regions outside [changed] are skipped, so they must have been allowed before.
+     * The quick model looks everywhere, and the second one judges what looks most suspicious.
+     * Returns null if the models aren't loaded. Regions outside [changed] are skipped, so they must
+     * have been allowed before.
      */
     suspend fun scan(
         bitmap: Bitmap,
         strictness: Strictness,
         thorough: Boolean,
         changed: Region = Region(0, 0, bitmap.width, bitmap.height),
-    ): ScanResult? =
-        withContext(dispatcher) {
-            val model = classifier ?: return@withContext null
-            val start = SystemClock.elapsedRealtime()
-            var worst: Scores? = null
-            var scanned = 0
-            var blocked = false
-            for (region in scanRegions(bitmap.width, bitmap.height, thorough)) {
-                if (!region.overlaps(changed)) continue
-                val scores = model.classify(bitmap, region)
-                scanned++
-                blocked = strictness.blocks(scores)
-                if (blocked || worst == null ||
-                    scores.explicit + scores.sexy > worst.explicit + worst.sexy
-                ) worst = scores
-                if (blocked) break
-            }
-            ScanResult(blocked, worst!!, scanned, SystemClock.elapsedRealtime() - start)
+    ): ScanResult? = withContext(dispatcher) {
+        val quick = classifier ?: return@withContext null
+        val second = secondOpinion ?: return@withContext null
+        val start = SystemClock.elapsedRealtime()
+        val scores = scanRegions(bitmap.width, bitmap.height, thorough)
+            .filter { it.overlaps(changed) }
+            .map { it to quick.classify(bitmap, it) }
+            .sortedByDescending { (_, scores) -> scores.suspicion }
+        var opinion = 0f
+        for ((region, _) in scores.filter { it.second.isSuspicious }.take(MAX_OPINIONS)) {
+            opinion = maxOf(opinion, second.on(bitmap, region))
+            if (strictness.blocks(opinion)) break
         }
+        ScanResult(
+            strictness.blocks(opinion), scores.first().second, opinion, scores.size,
+            SystemClock.elapsedRealtime() - start
+        )
+    }
 }

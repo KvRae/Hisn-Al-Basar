@@ -18,23 +18,29 @@ class StrictnessTest {
         assertEquals(.25f, s.sexy)
     }
 
-    @Test fun blocksUnsafeAndAllowsNeutral() = Strictness.entries.forEach {
-        assertTrue(it.blocks(scores(porn = .97f)))
-        assertTrue(it.blocks(scores(hentai = .97f)))
-        assertTrue(it.blocks(scores(sexy = .97f)))
-        assertFalse(it.blocks(scores(porn = .1f, sexy = .1f)))
+    @Test fun quickModelOnlyPicksWhatToLookAt() {
+        assertTrue(scores(porn = .6f).isSuspicious)
+        assertTrue(scores(hentai = .6f).isSuspicious)
+        assertTrue(scores(sexy = .6f).isSuspicious)
+        assertTrue(scores(porn = .3f, sexy = .3f).isSuspicious)
+        assertFalse(scores(porn = .1f, sexy = .1f).isSuspicious)
     }
 
-    @Test fun onlyClearDetectionsAreCertain() {
-        assertTrue(Strictness.isCertain(scores(porn = .9f)))
-        assertFalse(Strictness.isCertain(scores(hentai = .55f)))
+    @Test fun allLevelsBlockClearCasesAndAllowDoubtfulOnes() = Strictness.entries.forEach {
+        assertTrue(it.blocks(.93f))
+        assertFalse(it.blocks(.5f))
+        assertFalse(it.blocks(0f))
     }
 
     @Test fun strictnessChangesResult() {
-        assertTrue(Strictness.STRICT.blocks(scores(sexy = .6f)))
-        assertFalse(Strictness.BALANCED.blocks(scores(sexy = .6f)))
+        assertTrue(Strictness.STRICT.blocks(.75f))
+        assertFalse(Strictness.BALANCED.blocks(.75f))
+        assertTrue(Strictness.BALANCED.blocks(.82f))
+        assertFalse(Strictness.RELAXED.blocks(.82f))
     }
 
-    @Test fun blocksWhenSplitBetweenPornAndSexy() =
-        assertTrue(Strictness.STRICT.blocks(scores(porn = .4f, sexy = .4f)))
+    @Test fun onlyClearDetectionsAreCertain() {
+        assertTrue(Strictness.isCertain(.93f))
+        assertFalse(Strictness.isCertain(.75f))
+    }
 }

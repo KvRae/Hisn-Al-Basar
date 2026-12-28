@@ -13,8 +13,8 @@
     <string name="strictness">ما درجة التشدد التي تريدها؟</string>
     <string name="strictness_explanation">تبحث كل الدرجات عن العُري والصور الجنسية. الفرق هو مقدار التأكد المطلوب قبل أن يغلق «حصن» التطبيق.</string>
     <string name="strict">متشدد</string>
-    <string name="strict_blocks">يحجب كل ما قد يكون جنسيًا، بما في ذلك الصور الكاشفة مثل الملابس الداخلية أو ملابس السباحة.</string>
-    <string name="strict_cost">أقوى حماية، لكن قد تُحجب أحيانًا صور عادية.</string>
+    <string name="strict_blocks">يحجب العُري والصور الجنسية، وكثيرًا من الصور الكاشفة جدًا مثل الملابس الداخلية أو ملابس السباحة.</string>
+    <string name="strict_cost">أقوى حماية، لكن قد تُحجب صورة عادية من حين لآخر.</string>
     <string name="balanced">متوازن</string>
     <string name="balanced_blocks">يحجب الصور التي يُرجَّح أنها جنسية أو كاشفة جدًا.</string>
     <string name="balanced_cost">يحجب صورًا عادية أقل، لكن بعض الصور الكاشفة تبقى ظاهرة.</string>

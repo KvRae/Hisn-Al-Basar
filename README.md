@@ -46,8 +46,9 @@ instead. It was called Faraj until December 2026.
 3. The frame is split into overlapping areas, since shrinking a whole screen to the model's
    224 × 224 input would hide small pictures.
 4. [LiteRT](https://ai.google.dev/edge/litert), supplied by Google Play services, scores each area on the GPU, or on the CPU if the
-   GPU isn't available. Scanning stops at the first area above the threshold.
-5. A clear detection acts at once. A less certain one needs a second frame, because half-drawn frames
+   GPU isn't available. This quick model takes many ordinary people for porn, so it only picks what to look at.
+5. A second, slower model judges the four most suspicious areas. The app closes only if that one agrees.
+6. A clear detection acts at once. A less certain one needs a second frame, because half-drawn frames
    of an opening app can look unsafe.
 
 ### Site blocking
@@ -64,7 +65,8 @@ Cloudflare for Families over encrypted DNS (DoH), which filters again.
 | Screen scanning | Works on one phone (Redmi 13C, Android 15) |
 | Model output | Matches the desktop result on the same phone |
 | Cover, back-out and app lock | Work on the same phone with a **simulated** detection |
-| Detection accuracy on real content | Not measured. Strict sometimes blocks harmless pages |
+| Harmless pages closed by mistake | On 440 made-up feed pages with an ordinary photo of a person, 2.0% on Strict and 1.4% on Balanced. With the quick model alone it was 33% and 23%. 0 of 160 pages without people |
+| Finding explicit content | Not measured. On 160 pages with swimwear, which is a borderline case, Strict closes 40% |
 | Blurring only women or only men (Android 14+) | On 9,454 test faces, 2.6% of women and 2.1% of men were left clear by mistake. When unsure, Hisn blurs, so about 1 in 4 or 5 others are blurred too. Weaker for babies and people over 60. No weaker for turned heads, or for women with a headscarf (1 of 249 left clear); faces behind a veil were not measured |
 | The same for people without a visible face | Hisn then goes by the body and clothes. On 7,244 people with the head cut off, 4.5% of women and 2.1% of men were left clear by mistake, and about half of the others are blurred too. Weaker for sports clothes; long black robes of women can be taken for a man's |
 | Site blocking | Works on the test phone. After a phone cleaner ends Hisn, sites were unfiltered for 2 to 18 seconds |
@@ -164,7 +166,8 @@ The source list changes over time, so the result will differ from the committed 
 
 ## Credits
 
-- Detection model: [GantMan/nsfw_model](https://github.com/GantMan/nsfw_model) 1.2.0, MIT
+- Detection models: [GantMan/nsfw_model](https://github.com/GantMan/nsfw_model) 1.2.0, MIT, and
+  [Marqo/nsfw-image-detection-384](https://huggingface.co/Marqo/nsfw-image-detection-384), Apache 2.0
 - Blocklist: derived from [StevenBlack/hosts](https://github.com/StevenBlack/hosts), MIT. That list
   merges other sources whose licences have not been reviewed yet.
 - Font: [Readex Pro](https://github.com/ThomasJockin/readexpro), SIL Open Font License 1.1
