@@ -175,7 +175,7 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel) {
                         // Settled, cancelled or allowed: Home shows what is the case now.
                         LaunchedEffect(waiting.isEmpty()) { if (waiting.isEmpty()) home() }
                         WaitingPage(
-                            waiting, state.now, state.settings.tapsEndWait,
+                            waiting, state.now, state.settings.prayersEndWait,
                             wait::cancelAll, wait::cancel, wait::allowNow, home
                         )
                     }

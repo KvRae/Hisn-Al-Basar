@@ -22,7 +22,7 @@
     <!-- Not from a hadith, and must never be shown as one -->
     <string name="dua_general" translatable="false">اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعِفَّةَ وَالطَّهَارَةَ، وَغَضَّ الْبَصَرِ، وَحِفْظَ الْفَرْجِ، وَاصْرِفْ عَنِّي الْفِتَنَ مَا ظَهَرَ مِنْهَا وَمَا بَطَنَ</string>
     <string name="dua_general_source">دعاء عام</string>
-    <!-- Quran 19:59, before site blocking is turned off. The meaning follows Ibn Kathir and al-Jalalayn. -->
+    <!-- Quran 19:59, before site blocking is turned off and on the block cover. The meaning follows Ibn Kathir and al-Jalalayn. -->
     <string name="sites_off_verse" translatable="false">فَخَلَفَ مِن بَعْدِهِمْ خَلْفٌ أَضَاعُوا الصَّلَاةَ وَاتَّبَعُوا الشَّهَوَاتِ ۖ فَسَوْفَ يَلْقَوْنَ غَيًّا</string>
     <string name="sites_off_verse_source">سورة مريم · الآية 59</string>
     <string name="sites_off_meaning_title">معنى الآية</string>

@@ -18,6 +18,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.resume
 
 /** Takes screenshots through the accessibility service. The images only ever exist in memory. */
@@ -90,7 +91,12 @@ class ScreenshotTaker(private val service: AccessibilityService) {
                 error != AccessibilityService.ERROR_TAKE_SCREENSHOT_SECURE_WINDOW
     }
 
+    /** Android sometimes never answers. Without a limit, checking would silently stop for good. */
     private suspend fun awaitShot(take: (TakeScreenshotCallback) -> Unit): Shot =
+        withTimeoutOrNull(MAX_WAIT_MS) { requestShot(take) }
+            ?: Shot(null).also { Log.w("HisnScreenshot", "No answer") }
+
+    private suspend fun requestShot(take: (TakeScreenshotCallback) -> Unit): Shot =
         suspendCancellableCoroutine { continuation ->
             take(object : TakeScreenshotCallback {
                 override fun onSuccess(screenshot: ScreenshotResult) {
@@ -111,5 +117,9 @@ class ScreenshotTaker(private val service: AccessibilityService) {
             // The model needs readable pixels.
             hardware?.copy(Bitmap.Config.ARGB_8888, false).also { hardware?.recycle() }
         }
+    }
+
+    private companion object {
+        const val MAX_WAIT_MS = 2_000L
     }
 }

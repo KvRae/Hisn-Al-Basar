@@ -7,7 +7,6 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.VisibleForTesting
-import com.kvrae.hisn.R
 import com.kvrae.hisn.blocking.PeopleBlur
 import com.kvrae.hisn.data.detection.FrameFingerprint
 import com.kvrae.hisn.data.detection.ScanEngine
@@ -30,7 +29,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** Scans the screen whenever it changes, and applies one fixed rule: too high a score, close the app. */
+/** Scans the screen whenever it changes, and applies one fixed rule: if both models find it sexual, close the app. */
 class ScreenWatcher(
     private val service: AccessibilityService,
     private val repository: SettingsRepository,
@@ -109,7 +108,7 @@ class ScreenWatcher(
         blur.clearUnlessFor(app)
         if (app == null) return
         if (strikes.isLocked(app, SystemClock.elapsedRealtime())) {
-            return close(R.string.cover_locked, leavePageOf = null)
+            return close(leavePageOf = null)
         }
 
         val earliest = maxOf(lastCapture + MIN_INTERVAL_MS, if (blur.isAwaited) 0 else restUntil)
@@ -150,11 +149,12 @@ class ScreenWatcher(
         ) ?: return
         frame.bitmap.recycle()
         val percent = (result.worst.explicit * 100).toInt() to (result.worst.sexy * 100).toInt()
-        Log.d(TAG, "Scanned ${result.regionsScanned} areas in ${result.inferenceMs} ms: $percent")
+        val opinion = (result.opinion * 100).toInt()
+        Log.d(TAG, "Scanned ${result.regionsScanned} areas in ${result.inferenceMs} ms: $percent, then $opinion")
         // A frame that contains our own patches says nothing about what is behind them.
         if (!result.blocked && !frame.showsOurBlur) lastSafe = candidate
 
-        val unsure = result.blocked && !Strictness.isCertain(result.worst) && suspect != app
+        val unsure = result.blocked && !Strictness.isCertain(result.opinion) && suspect != app
         suspect = if (unsure) app else null
         val rest = if (unsure) 0 else result.inferenceMs.coerceAtMost(MAX_REST_MS)
         restUntil = SystemClock.elapsedRealtime() + rest
@@ -169,11 +169,10 @@ class ScreenWatcher(
         ScanLog.add(app, Outcome.CLOSED)
         simulateDetection = false
         strikes.record(app, SystemClock.elapsedRealtime())
-        close(R.string.cover_message, leavePageOf = app)
+        close(leavePageOf = app)
     }
 
-    private suspend fun close(message: Int, leavePageOf: String?) =
-        closer.close(service.applicationContext.getString(message), leavePageOf, onCovered = blur::clear)
+    private suspend fun close(leavePageOf: String?) = closer.close(leavePageOf, onCovered = blur::clear)
 
     private fun isShowing(app: String) =
         apps.toScan(repository.settings.value.trustedApps) == app

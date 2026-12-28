@@ -36,9 +36,9 @@ class FaceFinder(private val context: Context, private val environment: Environm
 
     private companion object {
         /**
-         * Low, because a missed picture is worse here than a blurred object. A small face alone on
-         * the screen often scores below 0.5.
+         * Lower, it takes cloth and patterns for faces. A small face alone on the screen can score
+         * less, but then [BodyFinder] usually still finds the person.
          */
-        const val THRESHOLD = 0.25f
+        const val THRESHOLD = 0.5f
     }
 }

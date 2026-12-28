@@ -18,6 +18,6 @@ class WaitViewModel(app: Application) : AndroidViewModel(app) {
 
     fun cancelAll() = repository.update { it.copy(waiting = emptyList()) }
 
-    /** After all the taps. */
+    /** After all the prayers. */
     fun allowNow() = WaitKeeper.applyAll(getApplication())
 }

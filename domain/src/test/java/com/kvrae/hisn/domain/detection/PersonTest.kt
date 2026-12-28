@@ -55,17 +55,13 @@ class PersonTest {
         assertEquals(listOf(body), joinBodies(listOf(box(20, 300, 180, 590)), listOf(body), box(0, 900, 1, 901)))
     }
 
-    @Test fun leavesOutOnlyThoseItIsCertainOf() {
+    @Test fun goesByWhatIsMoreLikely() {
         fun someone(woman: Float?) = Person(body, woman)
-        assertFalse(BlurTarget.WOMEN.includes(someone(0.05f)))
-        assertTrue(BlurTarget.WOMEN.includes(someone(0.4f)))
-        assertFalse(BlurTarget.MEN.includes(someone(0.95f)))
-        assertTrue(BlurTarget.MEN.includes(someone(0.6f)))
-        for (target in BlurTarget.entries) assertTrue(target.includes(someone(null)))
-        // A body has to be clearer than a face.
-        assertTrue(BlurTarget.WOMEN.includes(Person(body, 0.15f, byBody = true)))
-        assertFalse(BlurTarget.WOMEN.includes(Person(body, 0.05f, byBody = true)))
-        assertTrue(BlurTarget.MEN.includes(Person(body, 0.85f, byBody = true)))
+        assertTrue(BlurTarget.WOMEN.includes(someone(0.6f)))
+        assertFalse(BlurTarget.WOMEN.includes(someone(0.4f)))
+        assertTrue(BlurTarget.MEN.includes(someone(0.4f)))
+        assertFalse(BlurTarget.MEN.includes(someone(0.6f)))
         assertTrue(BlurTarget.EVERYONE.includes(someone(0.5f)))
+        for (target in BlurTarget.entries) assertTrue(target.includes(someone(null)))
     }
 }

@@ -6,16 +6,21 @@ import android.os.Build
 import android.util.Log
 import android.view.View
 import android.view.WindowManager
+import com.kvrae.hisn.R
 
 /** Opaque full-screen cover. Call on the main thread. */
 class CoverOverlay(private val service: AccessibilityService) {
     private val windowManager = service.getSystemService(WindowManager::class.java)
     private var view: View? = null
 
-    /** With the [verse] about lowering the gaze, or only the message. */
-    fun show(message: CharSequence, verse: Boolean) {
-        if (view != null) return
-        val cover = coverView(service, message, verse)
+    /** Says that the app is locked for a moment. */
+    fun showLocked() = show(messageCover(service, R.string.cover_locked))
+
+    /** Shows a verse until the user has read it and closes it. Returns false if Android refused. */
+    fun showVerse(onClose: () -> Unit): Boolean = show(verseCover(service, onClose))
+
+    private fun show(cover: View): Boolean {
+        if (view != null) return true
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.MATCH_PARENT,
@@ -29,11 +34,13 @@ class CoverOverlay(private val service: AccessibilityService) {
             params.layoutInDisplayCutoutMode =
                 WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
         }
-        try {
+        return try {
             windowManager.addView(cover, params)
             view = cover
+            true
         } catch (e: WindowManager.BadTokenException) {
-            Log.e("HisnCover", "Could not show cover", e) // the caller still goes home
+            Log.e("HisnCover", "Could not show cover", e)
+            false // the caller still goes home
         }
     }
 

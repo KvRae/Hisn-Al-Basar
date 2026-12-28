@@ -29,7 +29,7 @@ fun WaitingChange.describe(): String = when (choice) {
         ?: stringResource(R.string.waiting_off, stringResource(R.string.blur_people))
     Choice.TRUSTED_APP -> stringResource(R.string.waiting_trust, appName(value))
     Choice.SITES -> stringResource(R.string.sites_turn_off)
-    Choice.TAPS -> stringResource(R.string.taps_title)
+    Choice.PRAYERS -> stringResource(R.string.prayers_title)
     Choice.WAIT -> when (val hours = value.toIntOrNull() ?: 0) {
         0 -> stringResource(R.string.wait_stop)
         else -> stringResource(R.string.waiting_value, stringResource(R.string.wait), hours(hours))

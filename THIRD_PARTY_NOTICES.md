@@ -11,6 +11,14 @@
 
 The upstream licence notes that the project also contains third-party material under other licences.
 
+### Second opinion model
+
+- File: `app/src/main/assets/second_opinion.tflite`, converted and stored in 8 bits with
+  `tools/convert_second_opinion.py`
+- Source: [Marqo/nsfw-image-detection-384](https://huggingface.co/Marqo/nsfw-image-detection-384)
+- Licence: Apache License 2.0
+- Full text: [`app/src/main/assets/licenses/timm.txt`](app/src/main/assets/licenses/timm.txt)
+
 ### Face detection model
 
 - Files: `app/src/main/assets/faces_832x384.tflite` and `faces_384x832.tflite`, converted with
