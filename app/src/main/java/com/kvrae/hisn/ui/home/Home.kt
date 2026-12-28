@@ -37,12 +37,14 @@ import com.kvrae.hisn.R
 import com.kvrae.hisn.domain.protection.BreakPolicy
 import com.kvrae.hisn.domain.settings.Language
 import com.kvrae.hisn.domain.setup.SetupStep
+import com.kvrae.hisn.domain.waiting.Choice
 import com.kvrae.hisn.ui.Place
 import com.kvrae.hisn.ui.common.ArchIcon
 import com.kvrae.hisn.ui.dashboard.DashboardState
 import com.kvrae.hisn.ui.people.label
 import com.kvrae.hisn.ui.strictness.label
 import com.kvrae.hisn.ui.theme.Deep
+import com.kvrae.hisn.ui.waiting.hours
 
 /** Whether the user is protected, and the four things they can change, each on its own page. */
 @Composable
@@ -60,6 +62,7 @@ fun Home(
     val left = BreakPolicy.left(settings.breakStarts, state.now)
     Hero(status, settings.breakUntil, settings.language, onLanguage) { onFix(status) }
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        WaitingCard(settings.waiting, state.now) { onOpen(Place.WAITING) }
         if (status == Status.PROTECTED && next != null) OpenStep(onSetup)
         CardRow {
             Card(
@@ -84,7 +87,9 @@ fun Home(
                 pluralStringResource(R.plurals.breaks_left, left, left), Modifier.weight(1f)
             ) { onOpen(Place.BANKING) }
         }
-        if (settings.enabled) TurnOff(onTurnOff, Modifier.align(Alignment.CenterHorizontally))
+        WaitCard(settings.waitHours) { onOpen(Place.WAIT) }
+        val asked = settings.waiting.any { it.choice == Choice.PROTECTION }
+        if (settings.enabled && !asked) TurnOff(settings.waitHours, onTurnOff, Modifier.align(Alignment.CenterHorizontally))
     }
 }
 
@@ -130,7 +135,7 @@ private fun OpenStep(onSetup: () -> Unit) = Surface(
 }
 
 @Composable
-private fun TurnOff(onTurnOff: () -> Unit, modifier: Modifier) {
+private fun TurnOff(waitHours: Int, onTurnOff: () -> Unit, modifier: Modifier) {
     var asking by rememberSaveable { mutableStateOf(false) }
     TextButton({ asking = true }, modifier) {
         Text(stringResource(R.string.turn_off), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -138,7 +143,12 @@ private fun TurnOff(onTurnOff: () -> Unit, modifier: Modifier) {
     if (asking) AlertDialog(
         onDismissRequest = { asking = false },
         title = { Text(stringResource(R.string.turn_off_question)) },
-        text = { Text(stringResource(R.string.turn_off_text)) },
+        text = {
+            Text(
+                if (waitHours == 0) stringResource(R.string.turn_off_text)
+                else stringResource(R.string.turn_off_wait, hours(waitHours))
+            )
+        },
         confirmButton = { Button({ asking = false }) { Text(stringResource(R.string.stay_protected)) } },
         dismissButton = {
             TextButton({ asking = false; onTurnOff() }) { Text(stringResource(R.string.turn_off)) }

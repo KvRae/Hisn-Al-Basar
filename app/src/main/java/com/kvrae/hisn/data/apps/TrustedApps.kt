@@ -1,11 +1,11 @@
 package com.kvrae.hisn.data.apps
 
-import com.kvrae.hisn.domain.waiting.WaitingTime
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.net.Uri
 import android.os.Build
+import com.kvrae.hisn.domain.waiting.WaitingTime
 
 data class InstalledApp(val packageName: String, val label: String)
 

@@ -160,7 +160,7 @@
     <string name="disclosure_private">They can include private things, such as messages. They stay in memory only while being checked.</string>
     <string name="disclosure_never_saved">Never saved</string>
     <string name="disclosure_never_sent">Never sent or shared</string>
-    <string name="disclosure_off">You can turn protection off at any time, in Hisn or in Android’s settings.</string>
+    <string name="disclosure_off">You can turn protection off at any time in Android’s settings, and in Hisn too, unless you later choose a waiting time there.</string>
     <string name="disclosure_question">Do you agree to this use of the Accessibility Service?</string>
     <string name="setup_accessibility_why">This is the main permission. Without it, Hisn can’t protect you.</string>
     <string name="setup_accessibility_warning">Android will warn about full control of your device. It shows this for every app of this kind. Hisn uses the permission only to see which app is open, take pictures of the screen and cover it, and press Back and Home for you.</string>
@@ -170,4 +170,48 @@
     <string name="setup_picture_title">Android settings: Accessibility</string>
     <string name="setup_autostart_body">Find Hisn in the list and turn it on. Then come back here.</string>
     <string name="setup_battery_body">Choose Hisn and allow it to run without restrictions. Then come back here.</string>
+    <string name="wait">Waiting time</string>
+    <string name="wait_off">Off. Turn it on to protect yourself from a weak moment.</string>
+    <string name="wait_is_on">Anything that weakens protection waits %1$s.</string>
+    <string name="wait_title">Give yourself time before giving in</string>
+    <string name="wait_explanation">Decide now, while you’re calm, how long anything that weakens protection has to wait. A weak moment passes, and you’re still protected.</string>
+    <string name="wait_how_long">How long to wait</string>
+    <string name="wait_weaker">Turning protection off or down happens only after the wait, and you can cancel it at any time</string>
+    <string name="wait_stronger">Anything that makes protection stronger happens at once</string>
+    <string name="wait_limit">Hisn can’t stop you from turning it off or uninstalling it in Android’s settings. That is always your right</string>
+    <string name="wait_start">Turn waiting time on</string>
+    <string name="wait_stop">Turn waiting time off</string>
+    <string name="person_title">Someone you trust (optional)</string>
+    <string name="person_text">They choose a PIN that can end the wait early.</string>
+    <string name="person_hand_over">Hand them the phone now, so that they type the PIN themselves: 4 to 8 digits. It can’t be recovered, but the wait always ends by itself.</string>
+    <string name="person_exists">The person you trust can end a wait with their PIN</string>
+    <string name="person_missing">To add someone you trust, turn waiting time off first, then on again</string>
+    <string name="pin">PIN</string>
+    <string name="pin_new">New PIN</string>
+    <string name="pin_again">PIN again</string>
+    <string name="pin_differs">The PINs are different</string>
+    <string name="pin_wrong">That PIN isn’t right</string>
+    <string name="pin_too_many">Too many tries. Try again in 15 minutes.</string>
+    <string name="unlock_title">Is the person you trust with you?</string>
+    <string name="unlock">Allow it now</string>
+    <string name="waiting_title">Take a deep breath</string>
+    <string name="waiting_text">This moment will pass. You’re protected until the time you chose yourself is over.</string>
+    <string name="waiting_when">%1$s · %2$s left</string>
+    <string name="waiting_cancel">Cancel</string>
+    <string name="waiting_keep">I want to stay protected</string>
+    <string name="waiting_value">%1$s: %2$s</string>
+    <string name="waiting_off">Turn off: %1$s</string>
+    <string name="waiting_trust">Don’t scan %1$s</string>
+    <string name="waiting_card">Soon: %1$s</string>
+    <string name="waiting_card_text">%1$s left. Tap if you’ve changed your mind.</string>
+    <string name="time_left">%1$d h %2$d min</string>
+    <string name="turn_off_wait">You chose to wait %1$s before protection turns off. Until then you stay protected, and you can change your mind at any time.</string>
+    <plurals name="hours">
+        <item quantity="one">%1$d hour</item>
+        <item quantity="other">%1$d hours</item>
+    </plurals>
+    <plurals name="days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
 </resources>
