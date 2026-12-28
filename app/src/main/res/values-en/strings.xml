@@ -210,5 +210,5 @@
         <item quantity="other">%1$d days</item>
     </plurals>
     <string name="verse_source">Surah An-Nur · Ayah 30</string>
-    <string name="verse_skip">Continue</string>
+    <string name="dua_skip">Continue</string>
 </resources>

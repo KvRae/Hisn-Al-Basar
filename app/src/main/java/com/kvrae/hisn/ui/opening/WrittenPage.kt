@@ -49,21 +49,21 @@ private const val MS_PER_LETTER = 55
 private const val READ_MS = 2_200L
 
 /**
- * Follows the splash screen: the logo rises from where Android showed it, and the verse the app is
- * built on (24:30) writes itself below. A tap goes on at once.
+ * A verse or prayer that writes itself below the logo, then its source. [afterSplash], the logo first rises from where Android
+ * showed it. A tap goes on at once.
  */
 @Composable
-fun OpeningVerse(onDone: () -> Unit) {
-    val verse = stringResource(R.string.verse)
+fun WrittenPage(words: Int, source: Int, afterSplash: Boolean, onDone: () -> Unit) {
+    val text = stringResource(words)
     val done by rememberUpdatedState(onDone)
-    val rise = remember { Animatable(0f) }
+    val rise = remember { Animatable(if (afterSplash) 0f else 1f) }
     val written = remember { Animatable(0f) }
-    val source = remember { Animatable(0f) }
+    val sourceShown = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
         delay(REST_MS)
         rise.animateTo(1f, tween(RISE_MS))
-        written.animateTo(1f, tween(verse.count(Char::isLetter) * MS_PER_LETTER, easing = LinearEasing))
-        source.animateTo(1f, tween(500))
+        written.animateTo(1f, tween(text.count(Char::isLetter) * MS_PER_LETTER, easing = LinearEasing))
+        sourceShown.animateTo(1f, tween(500))
         delay(READ_MS)
         done()
     }
@@ -72,7 +72,7 @@ fun OpeningVerse(onDone: () -> Unit) {
     var logoCentre by remember { mutableFloatStateOf(0f) }
     Column(
         Modifier.fillMaxSize().background(Deep)
-            .clickable(remember { MutableInteractionSource() }, null, onClickLabel = stringResource(R.string.verse_skip)) { done() }
+            .clickable(remember { MutableInteractionSource() }, null, onClickLabel = stringResource(R.string.dua_skip)) { done() }
             .systemBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 28.dp, vertical = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically)
@@ -86,10 +86,10 @@ fun OpeningVerse(onDone: () -> Unit) {
         ) {
             Image(painterResource(R.drawable.logo_word), null, Modifier.requiredSize(288.dp))
         }
-        WrittenText(verse, { written.value }, Modifier.fillMaxWidth())
+        WrittenText(text, { written.value }, Modifier.fillMaxWidth())
         Text(
-            stringResource(R.string.verse_source),
-            Modifier.fillMaxWidth().graphicsLayer { alpha = source.value },
+            stringResource(source),
+            Modifier.fillMaxWidth().graphicsLayer { alpha = sourceShown.value },
             color = Dawn, style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center
         )
     }

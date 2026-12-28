@@ -12,9 +12,10 @@ class CoverOverlay(private val service: AccessibilityService) {
     private val windowManager = service.getSystemService(WindowManager::class.java)
     private var view: View? = null
 
-    fun show(message: CharSequence) {
+    /** With the [verse] about lowering the gaze, or only the message. */
+    fun show(message: CharSequence, verse: Boolean) {
         if (view != null) return
-        val cover = coverView(service, message)
+        val cover = coverView(service, message, verse)
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.MATCH_PARENT,

@@ -25,15 +25,19 @@ class SiteBlockingControl(
 /**
  * Turning on asks Android's VPN question first, if it hasn't been answered yet. [waits] says that
  * turning off is already waiting; [askToTurnOff] returns true if it may happen at once.
+ * [onTurnedOn] follows once the user has turned it on and Android agreed.
  */
 @Composable
-fun rememberSiteBlocking(waits: Boolean, askToTurnOff: () -> Boolean): SiteBlockingControl {
+fun rememberSiteBlocking(
+    waits: Boolean, onTurnedOn: () -> Unit, askToTurnOff: () -> Boolean
+): SiteBlockingControl {
     val context = LocalContext.current
     val state by SiteBlocking.state.collectAsStateWithLifecycle()
     var wanted by remember(waits) { mutableStateOf(SiteBlocking.isEnabled(context)) }
     fun enable() {
         SiteBlocking.enable(context)
         wanted = true
+        onTurnedOn()
     }
     val permission = rememberLauncherForActivityResult(StartActivityForResult()) {
         if (it.resultCode == Activity.RESULT_OK) enable()

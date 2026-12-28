@@ -18,9 +18,11 @@ class AppCloser(private val service: AccessibilityService, private val apps: Vis
     /** Suspends until the cover is gone, so it never ends up in a screenshot. */
     suspend fun close(message: String, leavePageOf: String?, onCovered: () -> Unit) {
         try {
-            cover.show(message)
+            // The verse needs time to be read. It belongs to what was just seen, not to a locked app.
+            val verse = leavePageOf != null
+            cover.show(message, verse)
             onCovered()
-            val end = SystemClock.elapsedRealtime() + COVER_MS
+            val end = SystemClock.elapsedRealtime() + if (verse) VERSE_MS else COVER_MS
             if (leavePageOf != null) backOutOf(leavePageOf)
             delay(end - SystemClock.elapsedRealtime())
             service.performGlobalAction(GLOBAL_ACTION_HOME)
@@ -43,6 +45,7 @@ class AppCloser(private val service: AccessibilityService, private val apps: Vis
 
     private companion object {
         const val COVER_MS = 3_000L
+        const val VERSE_MS = 7_000L
         const val BACK_INTERVAL_MS = 400L
         const val MAX_BACK_PRESSES = 6
         const val HOME_ANIMATION_MS = 600L
