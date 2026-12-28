@@ -4,11 +4,13 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.net.VpnService
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.ParcelFileDescriptor
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
@@ -16,9 +18,12 @@ import androidx.core.app.ServiceCompat
 /**
  * A VPN that only receives DNS lookups. All other traffic uses the normal connection directly, so
  * Hisn never sees page contents. Host names are not logged.
+ *
+ * During a banking break it instead takes in the traffic of every other app and drops it unread.
  */
 class SiteBlockingService : VpnService() {
     private var tunnel: DnsTunnel? = null
+    private var hold: ParcelFileDescriptor? = null
     private val mainThread = Handler(Looper.getMainLooper())
 
     override fun onCreate() {
@@ -28,15 +33,42 @@ class SiteBlockingService : VpnService() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         showNotification()
-        if (tunnel == null) {
+        return if (update()) START_STICKY else START_NOT_STICKY
+    }
+
+    /** Brings the connection in line with what is wanted now. Returns false if nothing is left to do. */
+    private fun update(): Boolean {
+        val app = SiteBlocking.heldFor(this)
+        val filters = SiteBlocking.isEnabled(this)
+        if (app != null) {
+            if (app != SiteBlocking.onlineApp.value) hold(app)
+            // Nothing gets through to other apps, so no site does either.
+            SiteBlocking.mutableState.value =
+                if (filters && hold != null) SiteBlockingState.ON else SiteBlockingState.OFF
+        } else if (filters && tunnel == null) {
+            // Opened before the old one closes, so that nothing slips through in between.
             tunnel = open()
-            if (tunnel == null) {
-                stopSelf()
-                return START_NOT_STICKY
-            }
-            SiteBlocking.mutableState.value = SiteBlockingState.ON
+            closeHold()
+            if (tunnel != null) SiteBlocking.mutableState.value = SiteBlockingState.ON
         }
-        return START_STICKY
+        val works = if (app != null) hold != null else filters && tunnel != null
+        if (works) showNotification() else shutDown()
+        return works
+    }
+
+    private fun hold(app: String) {
+        val opened = openHold(app)
+        closeHold()
+        tunnel?.close()
+        tunnel = null
+        hold = opened
+        SiteBlocking.mutableOnlineApp.value = app.takeIf { opened != null }
+    }
+
+    private fun closeHold() {
+        hold?.close()
+        hold = null
+        SiteBlocking.mutableOnlineApp.value = null
     }
 
     /** Another VPN took over, or the user disconnected this one in Android's settings. */
@@ -65,20 +97,44 @@ class SiteBlockingService : VpnService() {
     private fun closeTunnel() {
         tunnel?.close()
         tunnel = null
+        closeHold()
         SiteBlocking.mutableState.value = SiteBlockingState.OFF
     }
 
+    private fun builder(): Builder = Builder()
+        .setSession(applicationContext.getString(R.string.sites_name))
+        .addAddress("10.111.222.1", 32)
+        .addAddress("fd66:6172:616a::1", 128)
+        .addDnsServer(DNS_ADDRESS)
+        .addRoute(DNS_ADDRESS, 32)
+        .setMtu(DnsTunnel.MTU)
+        .setBlocking(false)
+        // Our own lookups must not loop back into the tunnel.
+        .addDisallowedApplication(packageName)
+
+    /** Everything is routed here except for [app]. Nobody reads it, so Android drops it. */
+    private fun openHold(app: String): ParcelFileDescriptor? = try {
+        val builder = builder().addRoute("0.0.0.0", 0).addRoute("::", 0).addDisallowedApplication(app)
+        try {
+            // Bank apps ask Google's services whether the phone is safe.
+            builder.addDisallowedApplication(PLAY_SERVICES)
+        } catch (_: PackageManager.NameNotFoundException) {
+            // A phone without them.
+        }
+        builder.establish()
+    } catch (e: PackageManager.NameNotFoundException) {
+        Log.e(TAG, "The app is gone", e)
+        null
+    } catch (e: IllegalStateException) {
+        Log.e(TAG, "Could not start", e)
+        null
+    } catch (e: SecurityException) {
+        Log.e(TAG, "Could not start", e)
+        null
+    }
+
     private fun open(): DnsTunnel? = try {
-        val builder = Builder()
-            .setSession(applicationContext.getString(R.string.sites_name))
-            .addAddress("10.111.222.1", 32)
-            .addAddress("fd66:6172:616a::1", 128)
-            .addDnsServer(DNS_ADDRESS)
-            .addRoute(DNS_ADDRESS, 32)
-            .setMtu(DnsTunnel.MTU)
-            .setBlocking(false)
-            // Our own lookups must not loop back into the tunnel.
-            .addDisallowedApplication(packageName)
+        val builder = builder()
         // Apps that ignore the system's DNS server are filtered (IPv4) or cut off (the rest).
         PUBLIC_DNS_V4.forEach { builder.addRoute(it, 32) }
         PUBLIC_DNS_V6.forEach { builder.addRoute(it, 128) }
@@ -112,7 +168,9 @@ class SiteBlockingService : VpnService() {
         }
         val notification = NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_sites_shield)
-            .setContentTitle(applicationContext.getString(R.string.sites_notification))
+            .setContentTitle(applicationContext.getString(
+                if (hold != null) R.string.hold_notification else R.string.sites_notification
+            ))
             .setOngoing(true)
         packageManager.getLaunchIntentForPackage(packageName)?.let {
             notification.setContentIntent(
@@ -130,11 +188,15 @@ class SiteBlockingService : VpnService() {
         private const val CHANNEL = "sites"
         private const val DNS_ADDRESS = "10.111.222.2"
 
+        private const val PLAY_SERVICES = "com.google.android.gms"
+
         private var instance: SiteBlockingService? = null
 
-        /** Closes the tunnel and ends the service. Main thread only. */
-        internal fun stop() {
-            instance?.shutDown()
+        internal val isRunning get() = instance?.let { it.tunnel != null || it.hold != null } == true
+
+        /** Follows a change of what is wanted, and ends the service if nothing is. Main thread only. */
+        internal fun refresh() {
+            instance?.update()
         }
 
         private val PUBLIC_DNS_V4 = listOf(

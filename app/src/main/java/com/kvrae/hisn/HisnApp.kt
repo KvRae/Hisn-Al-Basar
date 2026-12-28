@@ -11,8 +11,10 @@ import com.kvrae.hisn.data.detection.ScanEngine
 import com.kvrae.hisn.data.settings.SettingsStore
 import com.kvrae.hisn.data.settings.inLanguage
 import com.kvrae.hisn.domain.detection.EngineState
+import com.kvrae.hisn.guard.HoldKeeper
 import com.kvrae.hisn.guard.ProtectionAlerts
 import com.kvrae.hisn.guard.WaitKeeper
+import com.kvrae.hisn.sites.SiteBlocking
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -39,6 +41,9 @@ class HisnApp : Application() {
         scope.launch {
             settings.collect {
                 localized = baseContext.inLanguage(it.language)
+                // Whoever stops protection altogether must not stay offline.
+                if (!it.active) SiteBlocking.release(this@HisnApp)
+                HoldKeeper.refresh(this@HisnApp)
                 ProtectionAlerts.refresh(this@HisnApp)
             }
         }

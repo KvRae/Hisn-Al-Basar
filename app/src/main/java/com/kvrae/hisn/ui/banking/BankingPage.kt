@@ -1,6 +1,9 @@
 package com.kvrae.hisn.ui.banking
 
+import android.app.Activity
 import android.text.format.DateFormat
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,7 +29,9 @@ import com.kvrae.hisn.data.apps.TrustedApps
 import com.kvrae.hisn.domain.protection.BreakPolicy
 import com.kvrae.hisn.domain.settings.Settings
 import com.kvrae.hisn.setup.SetupScreens
+import com.kvrae.hisn.sites.SiteBlocking
 import com.kvrae.hisn.ui.common.MainButton
+import com.kvrae.hisn.ui.common.Note
 import com.kvrae.hisn.ui.common.Page
 import com.kvrae.hisn.ui.common.Point
 import com.kvrae.hisn.ui.dashboard.DashboardState
@@ -37,15 +42,17 @@ import java.util.Date
 /** Two ways to use a bank app: a short break, or never scanning that app. */
 @Composable
 fun BankingPage(
-    state: DashboardState, onStartBreak: () -> Unit,
+    state: DashboardState, breakFailed: Boolean, onStartBreak: (String) -> Unit,
     update: ((Settings) -> Settings) -> Unit, onBack: () -> Unit,
 ) = Page(
     stringResource(R.string.banking_title), stringResource(R.string.banking_explanation), onBack = onBack
 ) {
     val chosen = state.settings.trustedApps.size
     var choosing by rememberSaveable { mutableStateOf(false) }
+    if (breakFailed) Note(stringResource(R.string.break_failed), problem = true)
     BreakCard(state, onStartBreak)
-    Point(stringResource(R.string.break_sites))
+    Point(stringResource(R.string.break_offline))
+    Point(stringResource(R.string.break_until))
     Point(stringResource(R.string.break_reminder))
     Point(stringResource(R.string.break_manual), good = false)
 
@@ -63,10 +70,24 @@ fun BankingPage(
 }
 
 @Composable
-private fun BreakCard(state: DashboardState, onStartBreak: () -> Unit) = Surface(
+private fun BreakCard(state: DashboardState, onStartBreak: (String) -> Unit) = Surface(
     shape = MaterialTheme.shapes.large, color = Deep, contentColor = Color.White
 ) {
     val context = LocalContext.current
+    var choosing by rememberSaveable { mutableStateOf(false) }
+    var app by rememberSaveable { mutableStateOf("") }
+    val permission = rememberLauncherForActivityResult(StartActivityForResult()) {
+        if (it.resultCode == Activity.RESULT_OK) onStartBreak(app)
+    }
+    if (choosing) BreakAppDialog(
+        onChosen = {
+            choosing = false
+            app = it
+            val question = SiteBlocking.permissionIntent(context)
+            if (question == null) onStartBreak(it) else permission.launch(question)
+        },
+        onClose = { choosing = false },
+    )
     val left = BreakPolicy.left(state.settings.breakStarts, state.now)
     Column(
         Modifier.fillMaxWidth().padding(20.dp),
@@ -82,7 +103,7 @@ private fun BreakCard(state: DashboardState, onStartBreak: () -> Unit) = Surface
             Text(stringResource(R.string.break_length), style = MaterialTheme.typography.titleLarge)
             Text(pluralStringResource(R.plurals.breaks_left, left, left), color = OnDeep)
             if (state.serviceOn && left > 0) {
-                MainButton(stringResource(R.string.break_confirm), bright = true, onClick = onStartBreak)
+                MainButton(stringResource(R.string.break_confirm), bright = true) { choosing = true }
             } else if (!state.serviceOn) {
                 Text(stringResource(R.string.break_not_needed), color = OnDeep)
             }

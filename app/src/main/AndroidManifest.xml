@@ -73,6 +73,10 @@
             android:name=".guard.WaitReceiver"
             android:exported="false" />
 
+        <receiver
+            android:name=".guard.HoldReceiver"
+            android:exported="false" />
+
         <!-- Only used on Android 7-10. -->
         <service
             android:name=".capture.ScreenCaptureService"
