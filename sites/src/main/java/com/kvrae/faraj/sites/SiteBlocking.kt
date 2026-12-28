@@ -33,7 +33,7 @@ object SiteBlocking {
 
     fun disable(context: Context) {
         prefs(context).edit { putBoolean("enabled", false) }
-        context.stopService(Intent(context, SiteBlockingService::class.java))
+        SiteBlockingService.stop()
     }
 
     /** A Private DNS server chosen in Android's settings bypasses the filter completely. */
