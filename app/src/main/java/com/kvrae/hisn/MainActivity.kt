@@ -25,7 +25,9 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen()
+        val opening = !intent.getBooleanExtra(REOPENED, false)
+        // Our own logo is already in the same place, so a fade would only make it flicker.
+        installSplashScreen().setOnExitAnimationListener { it.remove() }
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         lifecycleScope.launch {
@@ -33,13 +35,16 @@ class MainActivity : ComponentActivity() {
                 .distinctUntilChanged().drop(1).collect { reopen() }
         }
         setContent {
-            HisnTheme { HisnScreen() }
+            HisnTheme { HisnScreen(opening) }
         }
     }
 
     /** recreate() would keep the old window, which then no longer draws behind the system bars. */
     private fun reopen() {
-        startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION))
+        startActivity(
+            Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
+                .putExtra(REOPENED, true)
+        )
         finish()
     }
 
@@ -47,5 +52,10 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         // The user came back alone, so don't pull them here if they enable the service later.
         ProtectionService.returnToAppWhenEnabled = false
+    }
+
+    private companion object {
+        /** Only the language changed, so the opening isn't shown again. */
+        const val REOPENED = "reopened"
     }
 }

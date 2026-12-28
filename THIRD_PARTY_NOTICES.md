@@ -56,6 +56,13 @@ The upstream licence notes that the project also contains third-party material u
 - Licence: SIL Open Font License 1.1, Copyright 2018 The Readex Pro Project Authors
 - Full text: [`app/src/main/assets/licenses/readex_pro.txt`](app/src/main/assets/licenses/readex_pro.txt)
 
+### Amiri Quran font
+
+- File: `app/src/main/res/font/amiri_quran.ttf`, unchanged, for the verse shown at the start
+- Source: [Amiri](https://github.com/aliftype/amiri)
+- Licence: SIL Open Font License 1.1, Copyright 2010-2022 The Amiri Quran Project Authors
+- Full text: [`app/src/main/assets/licenses/amiri_quran.txt`](app/src/main/assets/licenses/amiri_quran.txt)
+
 ### Logo lettering
 
 - Files: `logo_word.xml`, `ic_hisn.xml` and `ic_launcher_*.xml` in `app/src/main/res/drawable/`,

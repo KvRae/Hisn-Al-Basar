@@ -3,6 +3,8 @@ package com.kvrae.hisn.ui
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -14,11 +16,24 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kvrae.hisn.ui.dashboard.DashboardViewModel
 import com.kvrae.hisn.ui.disclosure.Disclosure
+import com.kvrae.hisn.ui.opening.OpeningVerse
 import com.kvrae.hisn.ui.welcome.Welcome
+
+/** The [opening] verse first, then the app. */
+@Composable
+fun HisnScreen(opening: Boolean, viewModel: DashboardViewModel = viewModel()) {
+    var showVerse by rememberSaveable { mutableStateOf(opening) }
+    Crossfade(showVerse, animationSpec = tween(500)) { verse ->
+        if (verse) {
+            StatusBarIcons(onDark = true)
+            OpeningVerse { showVerse = false }
+        } else AppOrWelcome(viewModel)
+    }
+}
 
 /** The app, or the welcome and disclosure as long as the user hasn't agreed to it. */
 @Composable
-fun HisnScreen(viewModel: DashboardViewModel = viewModel()) {
+private fun AppOrWelcome(viewModel: DashboardViewModel) {
     val context = LocalContext.current
     val state by viewModel.state.collectAsStateWithLifecycle()
     var welcomed by rememberSaveable { mutableStateOf(false) }
