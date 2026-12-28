@@ -1,6 +1,9 @@
 package com.kvrae.faraj.domain.detection
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PersonTest {
@@ -11,20 +14,23 @@ class PersonTest {
     private val face = box(70, 20, 130, 100)
 
     @Test fun coversTheBodyThatBelongsToAFace() {
-        val person = peopleFrom(listOf(face), listOf(body)).single()
-        assertEquals(box(-10, -30, 210, 630), person)
+        val person = peopleFrom(listOf(face), listOf(body)) { 0.9f }.single()
+        assertEquals(0.9f, person.woman)
+        assertEquals(box(-10, -30, 210, 630), person.area)
     }
 
     @Test fun coversFacesWithoutBodyAndBodiesWithoutFace() {
-        val people = peopleFrom(listOf(box(500, 100, 600, 200)), listOf(body))
-        assertEquals(box(455, 50, 645, 260), people[0])
-        assertEquals(box(-10, -30, 210, 630), people[1])
+        val people = peopleFrom(listOf(box(500, 100, 600, 200)), listOf(body)) { 0.9f }
+        assertEquals(box(455, 50, 645, 260), people[0].area)
+        assertEquals(box(-10, -30, 210, 630), people[1].area)
+        assertNull(people[1].woman)
     }
 
     @Test fun choosesTheBodyWithTheFaceAtItsTop() {
         val neighbour = box(60, -300, 400, 500)
-        val people = peopleFrom(listOf(face), listOf(neighbour, body))
-        assertEquals(listOf(630f, 540f), people.map { it.bottom })
+        val people = peopleFrom(listOf(face), listOf(neighbour, body)) { 0.9f }
+        assertEquals(630f, people.single { it.woman != null }.area.bottom)
+        assertEquals(540f, people.single { it.woman == null }.area.bottom)
     }
 
     @Test fun joinsSomeoneCutInTwo() {
@@ -38,5 +44,15 @@ class PersonTest {
 
     @Test fun dropsPartsOfABody() {
         assertEquals(listOf(body), joinBodies(listOf(box(20, 300, 180, 590)), listOf(body), box(0, 900, 1, 901)))
+    }
+
+    @Test fun leavesOutOnlyThoseItIsCertainOf() {
+        fun someone(woman: Float?) = Person(body, woman)
+        assertFalse(BlurTarget.WOMEN.includes(someone(0.05f)))
+        assertTrue(BlurTarget.WOMEN.includes(someone(0.4f)))
+        assertFalse(BlurTarget.MEN.includes(someone(0.95f)))
+        assertTrue(BlurTarget.MEN.includes(someone(0.6f)))
+        for (target in BlurTarget.entries) assertTrue(target.includes(someone(null)))
+        assertTrue(BlurTarget.EVERYONE.includes(someone(0.5f)))
     }
 }

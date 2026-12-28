@@ -23,6 +23,9 @@ fun DetectionSettings(settings: Settings, update: ((Settings) -> Settings) -> Un
             ToggleRow(stringResource(R.string.blur_people), settings.blurPeople) { on ->
                 update { it.copy(blurPeople = on) }
             }
+            if (settings.blurPeople) {
+                BlurTargetChoice(settings.blurTarget) { target -> update { it.copy(blurTarget = target) } }
+            }
         } else Text(stringResource(R.string.blur_needs_android_14))
     }
 }

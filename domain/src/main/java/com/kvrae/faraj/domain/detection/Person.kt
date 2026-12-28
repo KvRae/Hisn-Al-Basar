@@ -4,17 +4,39 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
+/** Someone on the screen. [woman] is the probability of a woman, or null if no face tells. */
+data class Person(val area: Box, val woman: Float?)
+
+/** Whose pictures to blur. */
+enum class BlurTarget {
+    WOMEN, MEN, EVERYONE;
+
+    /** Someone is left out only if the model is certain, because a missed picture is worse. */
+    fun includes(person: Person): Boolean {
+        val woman = person.woman ?: return true
+        return when (this) {
+            WOMEN -> woman > 1 - CERTAIN
+            MEN -> woman < CERTAIN
+            EVERYONE -> true
+        }
+    }
+
+    private companion object {
+        const val CERTAIN = 0.8f
+    }
+}
+
 /**
- * Gives every face its body, and returns the areas that show a person. A face without a body gets the area around
+ * Gives every face its body. [womanAt] judges a face. A face without a body gets the area around
  * it, and a body without a face, such as someone seen from behind, is still a person.
  */
-fun peopleFrom(faces: List<Box>, bodies: List<Box>): List<Box> {
+fun peopleFrom(faces: List<Box>, bodies: List<Box>, womanAt: (Box) -> Float?): List<Person> {
     val bodyOf = faces.associateWith { face -> bodies.filter { face.isIn(it) }.minByOrNull(face::distanceToHead) }
     val withFace = faces.map { face ->
         val head = face.withHairAndShoulders()
-        bodyOf[face]?.let { head and it.withMargin() } ?: head
+        Person(bodyOf[face]?.let { head and it.withMargin() } ?: head, womanAt(face))
     }
-    return withFace + (bodies - bodyOf.values.filterNotNull().toSet()).map { it.withMargin() }
+    return withFace + (bodies - bodyOf.values.filterNotNull().toSet()).map { Person(it.withMargin(), null) }
 }
 
 /**
