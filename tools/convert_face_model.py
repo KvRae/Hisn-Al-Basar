@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepares YuNet for conversion to the two .tflite files Faraj uses.
+"""Prepares YuNet for conversion to the two .tflite files Hisn uses.
 
 Source: https://huggingface.co/opencv/face_detection_yunet (face_detection_yunet_2023mar.onnx, MIT)
 

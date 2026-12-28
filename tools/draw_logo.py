@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Draws Faraj's logo from the Rakkas font: the letter for the icon, the whole word for the splash.
+"""Draws Hisn's logo from the Lalezar font: the letter for the icon, the whole word for the splash.
 
 Usage:
   pip install fonttools uharfbuzz
-  draw_logo.py Rakkas-Regular.ttf app/src/main/res/drawable
+  draw_logo.py Lalezar-Regular.ttf app/src/main/res/drawable
 
-Rakkas: https://github.com/zeynepakay/Rakkas, SIL Open Font License 1.1
+Lalezar: https://github.com/BornaIz/Lalezar, SIL Open Font License 1.1
 """
 import sys
 from pathlib import Path
@@ -19,7 +19,7 @@ from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 
 FONT, OUT = sys.argv[1], Path(sys.argv[2])
-LETTER, WORD = "\u0641", "\u0641\u064e\u0631\u064e\u062c"  # always with vowels, see values/strings.xml
+LETTER, WORD = "\u062d", "\u062d\u0635\u0646"
 font = TTFont(FONT)
 glyphs = font.getGlyphSet()
 
@@ -78,7 +78,7 @@ def path(shapes, size, box):
 def write(name, size, dp, paths):
     body = "".join(f'    <path\n        android:fillColor="{c}"\n        android:pathData="{d}" />\n' for c, d in paths)
     (OUT / f"{name}.xml").write_text(
-        f'<!-- Made by tools/draw_logo.py from the Rakkas font. -->\n'
+        f'<!-- Made by tools/draw_logo.py from the Lalezar font. -->\n'
         f'<vector xmlns:android="http://schemas.android.com/apk/res/android"\n'
         f'    android:width="{dp}dp"\n    android:height="{dp}dp"\n'
         f'    android:viewportWidth="{size}"\n    android:viewportHeight="{size}">\n{body}</vector>\n')
@@ -86,15 +86,13 @@ def write(name, size, dp, paths):
 
 DAWN, SUN = "#FFB48F", "#FFF3DC"
 letter = contours(LETTER)
-dot = max(letter, key=lambda c: bounds([c])[1])  # the highest outline; it is the sun of the logo
-rest = [c for c in letter if c is not dot]
-of = path(letter, 108, 46)
-write("ic_launcher_foreground", 108, 108, [(DAWN, of(rest)), (SUN, of([dot]))])
+of = path(letter, 108, 44)
+write("ic_launcher_foreground", 108, 108, [(DAWN, of(letter))])
 write("ic_launcher_monochrome", 108, 108, [("#000000", of(letter))])
-write("ic_faraj", 24, 24, [("#FF000000", path(letter, 24, 20)(letter))])
+write("ic_hisn", 24, 24, [("#FF000000", path(letter, 24, 20)(letter))])
 
 word = contours(WORD)
-# Dots and vowels are small and filled; a small outline that turns the other way is a hole.
+# The dot is the sun of the logo. It is small and filled; a small outline that turns the other way is a hole.
 marks = [c for c in word if 0 < abs(area(c)) < 30_000 and area(c) * area(max(word, key=lambda o: abs(area(o)))) > 0]
-of = path(word, 288, 138)
+of = path(word, 288, 160)
 write("logo_word", 288, 288, [(DAWN, of([c for c in word if c not in marks])), (SUN, of(marks))])

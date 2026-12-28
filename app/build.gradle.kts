@@ -4,13 +4,13 @@ plugins {
 }
 
 android {
-    namespace = "com.kvrae.faraj"
+    namespace = "com.kvrae.hisn"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.kvrae.faraj"
+        applicationId = "com.kvrae.hisn"
         minSdk = 24
         targetSdk = 37
         versionCode = 1

@@ -1,11 +1,11 @@
-# Faraj
+# Hisn
 
 [![CI](https://github.com/KvRae/Faraj/actions/workflows/ci.yml/badge.svg)](https://github.com/KvRae/Faraj/actions/workflows/ci.yml)
 
 An Android app that blocks porn, nudity and other NSFW content on the phone. It is meant for
 adults who want help with self-control, and for parents.
 
-> **Early prototype.** Faraj is not on Google Play yet, and its detection accuracy on real
+> **Early prototype.** Hisn is not on Google Play yet, and its detection accuracy on real
 > content has not been measured. Don't rely on it as your only protection.
 
 ## What it does
@@ -24,11 +24,11 @@ adults who want help with self-control, and for parents.
 Three strictness levels and an optional, slower check for small images are available in the app.
 
 Home shows at a glance whether you are protected. Each choice has its own page, and the Permissions tab
-lists what Faraj may do, why, and what stops without it.
+lists what Hisn may do, why, and what stops without it.
 
-The app opens in Arabic on every phone, and the user can switch it to English. In Arabic the name is
-always written with vowels, فَرَج (relief). Android's own settings and the launcher follow the phone's
-language, so they may show "Faraj" instead.
+The app opens in Arabic on every phone, and the user can switch it to English. Its name is حصن (Hisn,
+a fort). Android's own settings and the launcher follow the phone's language, so they may show "Hisn"
+instead. It was called Faraj until December 2026, and the repository still is.
 
 ## How it works
 
@@ -59,8 +59,8 @@ Cloudflare for Families over encrypted DNS (DoH), which filters again.
 | Model output | Matches the desktop result on the same phone |
 | Cover, back-out and app lock | Work on the same phone with a **simulated** detection |
 | Detection accuracy on real content | Not measured. Strict sometimes blocks harmless pages |
-| Blurring only women or only men (Android 14+) | On 9,454 test faces, 2.6% of women and 2.1% of men were left clear by mistake. When unsure, Faraj blurs, so about 1 in 4 or 5 others are blurred too. Weaker for babies and people over 60. No weaker for turned heads, or for women with a headscarf (1 of 249 left clear); faces behind a veil were not measured |
-| Site blocking | Works on the test phone. After a phone cleaner ends Faraj, sites were unfiltered for 2 to 18 seconds |
+| Blurring only women or only men (Android 14+) | On 9,454 test faces, 2.6% of women and 2.1% of men were left clear by mistake. When unsure, Hisn blurs, so about 1 in 4 or 5 others are blurred too. Weaker for babies and people over 60. No weaker for turned heads, or for women with a headscarf (1 of 249 left clear); faces behind a veil were not measured |
+| Site blocking | Works on the test phone. After a phone cleaner ends Hisn, sites were unfiltered for 2 to 18 seconds |
 | Banking break and stopped-protection alerts | Built, not yet verified on a phone |
 | Behaviour after a restart | Built, not yet verified on a phone |
 | Screen capture on Android 7 to 10 | Built, not yet verified on a phone |
@@ -69,9 +69,9 @@ Cloudflare for Families over encrypted DNS (DoH), which filters again.
 ### Known limitations
 
 - Detection makes mistakes in both directions: it can miss explicit content and block harmless images.
-- Content can be visible briefly before it is scanned and covered. Between scans, Faraj rests for up to
+- Content can be visible briefly before it is scanned and covered. Between scans, Hisn rests for up to
   350 ms so that the open app stays smooth.
-- Faraj can be turned off in the app or in Android's settings, and it can be uninstalled. There is no PIN or
+- Hisn can be turned off in the app or in Android's settings, and it can be uninstalled. There is no PIN or
   parent lock.
 - Screens that an app protects from screenshots can't be scanned.
 - On Android 7 to 10, screen capture must be allowed again after every restart.
@@ -85,8 +85,8 @@ Cloudflare for Families over encrypted DNS (DoH), which filters again.
   never saved or sent.
 - Recent scan results (app name, time and result, no images) are kept in memory only.
 - When site blocking is on, the names of the sites and services that the phone contacts are sent, encrypted, to
-  Cloudflare, except those blocked on the phone. Faraj doesn't log them and can't see page contents.
-- Faraj has no account, ads or analytics code of its own. Google Play services supplies the model runtime.
+  Cloudflare, except those blocked on the phone. Hisn doesn't log them and can't see page contents.
+- Hisn has no account, ads or analytics code of its own. Google Play services supplies the model runtime.
 - Settings, including the list of never-scanned apps, are stored on the phone. Android's own backup is
   currently enabled and may include them.
 
@@ -102,7 +102,7 @@ Screen protection and site blocking each ask for consent before they start.
 
 ```sh
 git clone https://github.com/KvRae/Faraj.git
-cd Faraj
+cd Hisn
 
 ./gradlew :app:assembleDebug                               # build
 ./gradlew :app:installDebug                                # install on a connected phone
@@ -115,7 +115,7 @@ To try the cover without explicit content, turn protection on in a debug build, 
 run:
 
 ```sh
-adb shell am broadcast -n com.kvrae.faraj/.SimulateDetectionReceiver
+adb shell am broadcast -n com.kvrae.hisn/.SimulateDetectionReceiver
 ```
 
 ## Project layout
@@ -125,7 +125,7 @@ domain/              Rules and models. Plain Kotlin, so it can't depend on Andro
   detection/         Scores, strictness, scan areas
   protection/        App lock, banking break, alerts, choice of app to scan
   settings/, setup/  Settings and their repository interface, setup steps
-app/                 The app: package com.kvrae.faraj
+app/                 The app: package com.kvrae.hisn
   data/              Stored settings, detection models, installed apps, photos
   capture/           Accessibility service, screen watcher, screenshots
   blocking/          Screen cover and blur
@@ -155,7 +155,7 @@ The source list changes over time, so the result will differ from the committed 
 - Blocklist: derived from [StevenBlack/hosts](https://github.com/StevenBlack/hosts), MIT. That list
   merges other sources whose licences have not been reviewed yet.
 - Font: [Readex Pro](https://github.com/ThomasJockin/readexpro), SIL Open Font License 1.1
-- Logo lettering: [Rakkas](https://github.com/zeynepakay/Rakkas) by Zeynep Akay, SIL Open Font License 1.1
+- Logo lettering: [Lalezar](https://github.com/BornaIz/Lalezar) by Borna Izadpanah, SIL Open Font License 1.1
 - HTTP client: [OkHttp](https://github.com/square/okhttp), Apache 2.0
 
 See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for details, and
@@ -163,5 +163,5 @@ See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for details, and
 
 ## Licence
 
-No licence has been chosen for Faraj yet. Until one is added, no permission is given to use, copy or distribute
+No licence has been chosen for Hisn yet. Until one is added, no permission is given to use, copy or distribute
 the project's own code. Third-party parts keep their own licences.

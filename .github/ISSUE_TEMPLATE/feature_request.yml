@@ -11,7 +11,7 @@ body:
   - type: textarea
     id: idea
     attributes:
-      label: What would you like Faraj to do?
+      label: What would you like Hisn to do?
     validations:
       required: true
   - type: textarea

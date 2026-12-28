@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Faraj" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.Hisn" parent="android:Theme.Material.Light.NoActionBar" />
 
     <!-- The word on the same dark ground as Home, so that one turns into the other. -->
-    <style name="Theme.Faraj.Splash" parent="Theme.SplashScreen">
+    <style name="Theme.Hisn.Splash" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/deep</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/logo_word</item>
-        <item name="postSplashScreenTheme">@style/Theme.Faraj</item>
+        <item name="postSplashScreenTheme">@style/Theme.Hisn</item>
     </style>
 </resources>
