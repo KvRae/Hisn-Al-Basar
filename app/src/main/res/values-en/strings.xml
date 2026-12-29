@@ -30,7 +30,13 @@
     <string name="capture_notification">Hisn protection is on</string>
     <string name="setup_progress">Step %1$d of %2$d</string>
     <string name="setup_accessibility_title">Let Hisn check the screen</string>
-    <string name="setup_accessibility_body">1. Find Hisn. It may be under “Downloaded apps”.\n2. Turn it on, then allow it.\n3. Hisn reopens by itself.</string>
+    <string name="setup_accessibility_body">Then allow it. Hisn reopens by itself.</string>
+    <string name="way_look_for">The settings open. Look for “%1$s”, then tap:</string>
+    <string name="way_downloaded">Downloaded apps</string>
+    <string name="way_installed">Installed apps</string>
+    <string name="way_toast">Under “%1$s”, tap “%2$s” and turn it on</string>
+    <string name="way_toast_more">Tap “%1$s”, then “%2$s”, and turn it on</string>
+    <string name="restricted_help">Did Android say “Restricted setting”? It does this for apps that were installed from a file. Open App info, tap the three dots at the top, then “Allow restricted settings”. After that, come back and try again.</string>
     <string name="setup_capture_title">Allow screen capture</string>
     <string name="setup_autostart_title">Start with your phone</string>
     <string name="setup_battery_title">Keep protection running</string>
@@ -205,7 +211,6 @@
     <string name="setup_capture_warning">Android will warn that the app can see everything on the screen. That is true, and the check needs it. The pictures are never saved or sent.</string>
     <string name="setup_autostart_why">So protection comes back by itself after a restart.</string>
     <string name="setup_battery_why">So your phone doesn’t stop Hisn to save battery.</string>
-    <string name="setup_picture_title">Android settings: Accessibility</string>
     <string name="setup_autostart_body">Find Hisn in the list and turn it on. Then come back here.</string>
     <string name="setup_battery_body">Choose Hisn and allow it to run without restrictions. Then come back here.</string>
     <string name="wait">Waiting time</string>

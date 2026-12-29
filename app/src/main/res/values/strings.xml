@@ -31,7 +31,13 @@
     <string name="capture_notification">حماية «حصن» مفعّلة</string>
     <string name="setup_progress">الخطوة %1$d من %2$d</string>
     <string name="setup_accessibility_title">اسمح لتطبيق «حصن» بفحص الشاشة</string>
-    <string name="setup_accessibility_body">1. ابحث عن «حصن» (Hisn)، وقد تجده ضمن «التطبيقات التي تم تنزيلها».\n2. فعّله ثم اسمح له.\n3. سيُفتح «حصن» من جديد تلقائيًا.</string>
+    <string name="setup_accessibility_body">ثم اسمح له، وسيُفتح «حصن» من جديد تلقائيًا.</string>
+    <string name="way_look_for">ستُفتح الإعدادات. ابحث عن «%1$s»، ثم اضغط بالترتيب:</string>
+    <string name="way_downloaded">التطبيقات التي تم تنزيلها</string>
+    <string name="way_installed">التطبيقات المثبتة</string>
+    <string name="way_toast">تحت «%1$s»، اضغط «%2$s» ثم فعّله</string>
+    <string name="way_toast_more">اضغط «%1$s»، ثم «%2$s»، ثم فعّله</string>
+    <string name="restricted_help">هل أخبرك أندرويد أن «الإعداد محظور»؟ يفعل ذلك مع التطبيقات المثبتة من ملف. افتح معلومات التطبيق، واضغط النقاط الثلاث في الأعلى، ثم «السماح بالإعدادات المحظورة». بعدها ارجع وحاول مرة أخرى.</string>
     <string name="setup_capture_title">السماح بالتقاط الشاشة</string>
     <string name="setup_autostart_title">التشغيل مع الهاتف</string>
     <string name="setup_battery_title">إبقاء الحماية قيد العمل</string>
@@ -210,7 +216,6 @@
     <string name="setup_capture_warning">سيحذّرك أندرويد من أن كل ما على الشاشة سيكون مرئيًا للتطبيق. هذا صحيح، وهو ما يحتاجه الفحص. لا تُحفظ الصور ولا تُرسل.</string>
     <string name="setup_autostart_why">لتعود الحماية وحدها بعد إعادة تشغيل الهاتف.</string>
     <string name="setup_battery_why">حتى لا يوقف هاتفك «حصن» لتوفير البطارية.</string>
-    <string name="setup_picture_title">إعدادات أندرويد: إمكانية الوصول</string>
     <string name="setup_autostart_body">ابحث عن «حصن» (Hisn) في القائمة وفعّله، ثم ارجع إلى هنا.</string>
     <string name="setup_battery_body">اختر «حصن» (Hisn) واسمح له بالعمل دون قيود، ثم ارجع إلى هنا.</string>
     <string name="wait">وقت الانتظار</string>
