@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -27,16 +26,17 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.kvrae.hisn.R
 import com.kvrae.hisn.ui.theme.Dawn
+import com.kvrae.hisn.ui.theme.DeepLight
 import com.kvrae.hisn.ui.theme.Ink
 
 /** An icon in a small arch, the shape Hisn uses everywhere. */
 @Composable
 fun ArchIcon(@DrawableRes icon: Int, modifier: Modifier = Modifier) = Box(
     modifier.size(48.dp).background(
-        MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(24.dp, 24.dp, 10.dp, 10.dp)
+        DeepLight, LobedArch
     ),
     contentAlignment = Alignment.Center
-) { Icon(painterResource(icon), null, tint = MaterialTheme.colorScheme.primary) }
+) { Icon(painterResource(icon), null, Modifier.padding(top = 6.dp).size(22.dp), tint = Dawn) }
 
 /** The one thing to do on a page. [bright] is for dark grounds. */
 @Composable
