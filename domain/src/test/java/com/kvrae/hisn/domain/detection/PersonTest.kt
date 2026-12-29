@@ -98,6 +98,7 @@ class PersonTest {
         assertTrue(BlurTarget.MEN.includes(someone(0.4f)))
         assertFalse(BlurTarget.MEN.includes(someone(0.6f)))
         assertTrue(BlurTarget.EVERYONE.includes(someone(0.5f)))
-        for (target in BlurTarget.entries) assertTrue(target.includes(someone(null)))
+        assertTrue(BlurTarget.EVERYONE.includes(someone(null)))
+        for (target in listOf(BlurTarget.WOMEN, BlurTarget.MEN)) assertFalse(target.includes(someone(null)))
     }
 }
