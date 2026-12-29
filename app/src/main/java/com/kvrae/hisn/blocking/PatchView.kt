@@ -7,14 +7,17 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
+import android.os.Build
 import android.os.SystemClock
 import android.view.View
+import androidx.annotation.RequiresApi
 import com.kvrae.hisn.domain.detection.Region
 import com.kvrae.hisn.domain.detection.isAbout
 import com.kvrae.hisn.domain.detection.settlingFrom
 import com.kvrae.hisn.domain.protection.Shift
 
 /** Draws the patches where the page is now. Each new look at the page changes them a little, which it hides. */
+@RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
 @SuppressLint("ViewConstructor")
 class PatchView(context: Context) : View(context) {
     /** [before] is where the patch was, in the same place of the page. */
