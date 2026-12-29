@@ -2,6 +2,8 @@ package com.kvrae.hisn.lock
 
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK
+import android.content.res.Resources
+import android.os.LocaleList
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import kotlinx.coroutines.CoroutineScope
@@ -19,7 +21,7 @@ class PageGuard(
     private val service: AccessibilityService, scope: CoroutineScope, private val isOn: () -> Boolean,
 ) {
     private val looks = Channel<Unit>(Channel.CONFLATED)
-    private val words by lazy { wordsOn(service) }
+    private var words: Pair<LocaleList, Map<Sign, Set<String>>>? = null
 
     /** The last screen that Android named. Its window tells whether it is still the one that is open. */
     @Volatile private var screen: Screen? = null
@@ -68,8 +70,15 @@ class PageGuard(
         val root = service.rootInActiveWindow ?: return null
         val open = root.packageName?.toString()?.takeIf { it in HisnPages.APPS } ?: return null
         val activity = screen?.takeIf { it.window == root.windowId }?.activity
-        val page = HisnPages.find(open, activity, root.texts().take(MOST_TEXTS), words)
+        val page = HisnPages.find(open, activity, root.texts().take(MOST_TEXTS), currentWords())
         return if (page == null || isNameShared(service)) null else open
+    }
+
+    /** Kept until the phone's language changes, because fetching them takes a while. */
+    private fun currentWords(): Map<Sign, Set<String>> {
+        val language = Resources.getSystem().configuration.locales
+        words?.let { (of, known) -> if (of == language) return known }
+        return wordsOn(service).also { words = language to it }
     }
 
     private fun AccessibilityNodeInfo.texts(): Sequence<CharSequence> = sequence {
