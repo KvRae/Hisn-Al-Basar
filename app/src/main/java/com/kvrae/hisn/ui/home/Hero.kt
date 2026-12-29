@@ -50,8 +50,8 @@ fun Hero(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Box(Modifier.fillMaxWidth().height(172.dp).padding(bottom = 4.dp)) {
-                Lanterns(lit = status == Status.PROTECTED, Modifier.matchParentSize())
                 Arch(status.open, Modifier.matchParentSize())
+                Lanterns()
             }
             Column(
                 Modifier.semantics { liveRegion = LiveRegionMode.Polite },

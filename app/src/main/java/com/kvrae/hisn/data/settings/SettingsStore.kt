@@ -6,6 +6,7 @@ import com.kvrae.hisn.BuildConfig
 import com.kvrae.hisn.domain.detection.BlurStrength
 import com.kvrae.hisn.domain.detection.BlurTarget
 import com.kvrae.hisn.domain.detection.Strictness
+import com.kvrae.hisn.domain.settings.Daylight
 import com.kvrae.hisn.domain.settings.Language
 import com.kvrae.hisn.domain.settings.Settings
 import com.kvrae.hisn.domain.settings.SettingsRepository
@@ -20,6 +21,8 @@ class SettingsStore private constructor(context: Context) : SettingsRepository {
         Settings(
             language = Language.entries.find { it.name == prefs.getString("language", null) }
                 ?: Language.ARABIC,
+            daylight = Daylight.entries.find { it.name == prefs.getString("daylight", null) }
+                ?: Daylight.PHONE,
             consented = prefs.getBoolean("consented", false),
             enabled = prefs.getBoolean("enabled", false),
             readText = if (prefs.contains("readText")) prefs.getBoolean("readText", false) else null,
@@ -53,6 +56,7 @@ class SettingsStore private constructor(context: Context) : SettingsRepository {
         _settings.value = new
         prefs.edit {
             putString("language", new.language.name)
+            putString("daylight", new.daylight.name)
             putBoolean("consented", new.consented)
             putBoolean("enabled", new.enabled)
             new.readText.let { if (it == null) remove("readText") else putBoolean("readText", it) }

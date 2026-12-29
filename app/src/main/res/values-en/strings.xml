@@ -87,6 +87,7 @@
     <string name="blur_small_text">Such as tiny profile pictures. They are too small to tell women from men, so both get covered.</string>
     <string name="blur_needs_android_14">Blurring pictures of people needs Android 14 or newer.</string>
     <string name="back">Back</string>
+    <string name="night_mode">Night mode</string>
     <string name="tab_home">Home</string>
     <string name="tab_activity">Activity</string>
     <string name="tab_permissions">Permissions</string>

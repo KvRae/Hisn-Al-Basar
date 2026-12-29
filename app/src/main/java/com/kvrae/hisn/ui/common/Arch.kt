@@ -9,6 +9,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -19,8 +20,10 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.layout.onPlaced
 import com.kvrae.hisn.ui.theme.Dawn
 import com.kvrae.hisn.ui.theme.DeepLight
+import com.kvrae.hisn.ui.theme.LocalNight
 
 private const val WIDTH = 200f
 private const val HEIGHT = 232f
@@ -28,7 +31,7 @@ private const val HEIGHT = 232f
 private fun path(data: String) = PathParser().parsePathString(data).toPath()
 private val frame = path("M20 232V104C20 50 56 14 100 6C144 14 180 50 180 104V232Z")
 private val frameLight = path("M20 232V104C20 50 56 14 100 6V24C66 32 36 62 36 108V232Z")
-private val doorway = path("M36 232V108C36 62 66 32 100 24C134 32 164 62 164 108V232Z")
+val doorway = path("M36 232V108C36 62 66 32 100 24C134 32 164 62 164 108V232Z")
 private val farHills = path("M20 166c26-22 48-22 74-4s60 12 92-10v80H20z")
 private val nearHills = path("M20 190c34-20 66-10 92-2s44-4 68-14v60H20z")
 private val castle = path(
@@ -43,6 +46,8 @@ private val road =
     path("M62 240c4-22 52-22 48-36-3-9-20-8-14-18 1 8 34 6 36 22 2 14-22 16-24 32z")
 private val panels = path("M50 116c0-26 16-46 36-54v72H50zM50 150h36v66H50z")
 private val sky = Brush.verticalGradient(listOf(Color(0xFFF7A58A), Color(0xFFFFD7A6)), 24f, 150f)
+private val nightSky = Brush.verticalGradient(NightLand.sky, 24f, 178f)
+private val stars = listOf(Offset(66f, 74f), Offset(84f, 52f), Offset(118f, 48f), Offset(136f, 78f), Offset(58f, 104f), Offset(146f, 108f))
 
 /**
  * The view from inside the fort: the doors stand open to a calm morning while the user is protected
@@ -51,30 +56,56 @@ private val sky = Brush.verticalGradient(listOf(Color(0xFFF7A58A), Color(0xFFFFD
  */
 @Composable
 fun Arch(open: Float, modifier: Modifier = Modifier, from: Float = 0f) {
-    val opened = remember { Animatable(from) }
-    LaunchedEffect(open) { opened.animateTo(open, tween(1_100)) }
+    val gates = LocalGates.current
+    val night = LocalNight.current
+    val opened = remember { Animatable(if (gates != null) 1f else from) }
+    LaunchedEffect(open) {
+        gates?.arrived()
+        opened.animateTo(open, tween(1_100))
+    }
     // Kept as a picture: cutting out the shapes again for every frame made scrolling stutter.
-    Canvas(modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
-        val scale = minOf(size.width / WIDTH, size.height / HEIGHT)
+    val reported = if (gates == null) modifier else modifier.onPlaced(gates::report)
+    Canvas(reported.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
+        val place = pictureIn(Rect(Offset.Zero, size))
         withTransform({
-            translate((size.width - WIDTH * scale) / 2, size.height - HEIGHT * scale)
-            scale(scale, scale, Offset.Zero)
-        }) { arch(opened.value) }
+            translate(place.left, place.top)
+            scale(place.width / WIDTH, place.width / WIDTH, Offset.Zero)
+        }) { arch(opened.value, night) }
     }
 }
 
-private fun DrawScope.arch(open: Float) {
+/** The picture keeps its shape and stands on the ground of its [space]. */
+private fun pictureIn(space: Rect): Rect {
+    val scale = minOf(space.width / WIDTH, space.height / HEIGHT)
+    return Rect(
+        Offset(space.center.x - WIDTH * scale / 2, space.bottom - HEIGHT * scale), Size(WIDTH * scale, HEIGHT * scale)
+    )
+}
+
+/** Where the [doorway] of an arch is that fills this [space]. */
+fun doorwayIn(space: Rect): Rect {
+    val picture = pictureIn(space)
+    val scale = picture.width / WIDTH
+    val opening = doorway.getBounds()
+    return Rect(picture.topLeft + opening.topLeft * scale, opening.size * scale)
+}
+
+private fun DrawScope.arch(open: Float, night: Boolean) {
     drawPath(frame, DeepLight)
     drawPath(frameLight, Color.White, alpha = .12f)
     clipPath(doorway) {
-        drawRect(sky, size = Size(WIDTH, HEIGHT))
-        drawCircle(Color(0xFFFFF3DC), 27f, Offset(100f, 126f + 60f * (1 - open)))
-        drawPath(castle, Color(0xFF6D3540))
+        drawRect(if (night) nightSky else sky, size = Size(WIDTH, HEIGHT))
+        val light = Offset(100f, 126f + 60f * (1 - open))
+        if (night) {
+            for (star in stars) drawCircle(NightLand.moon, 1.1f, star, alpha = .85f)
+            crescent(light - Offset(0f, 34f), 17f)
+        } else drawCircle(Color(0xFFFFF3DC), 27f, light)
+        drawPath(castle, if (night) NightLand.castle else Color(0xFF6D3540))
         drawPath(castleLights, Color(0xFFFFD48F))
-        drawPath(farHills, Color(0xFFE98D74))
-        drawPath(nearHills, Color(0xFFB8655F))
-        drawPath(road, Color(0xFFFFD9B0))
-        drawPath(palm, DeepLight)
+        drawPath(farHills, if (night) NightLand.far else Color(0xFFE98D74))
+        drawPath(nearHills, if (night) NightLand.near else Color(0xFFB8655F))
+        drawPath(road, if (night) NightLand.road else Color(0xFFFFD9B0))
+        drawPath(palm, if (night) NightLand.palm else DeepLight)
         drawRect(Color(0xFF0B2226), size = Size(WIDTH, HEIGHT), alpha = .6f * (1 - open))
     }
     if (open < 1f) {

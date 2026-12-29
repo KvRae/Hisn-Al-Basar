@@ -13,7 +13,7 @@ import com.kvrae.hisn.data.settings.SettingsStore
 import com.kvrae.hisn.data.settings.inLanguage
 import com.kvrae.hisn.setup.Leaving
 import com.kvrae.hisn.ui.HisnScreen
-import com.kvrae.hisn.ui.theme.HisnTheme
+import com.kvrae.hisn.ui.theme.DayAndNight
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
@@ -38,7 +38,7 @@ class MainActivity : ComponentActivity() {
                 .distinctUntilChanged().drop(1).collect { reopen() }
         }
         setContent {
-            HisnTheme { HisnScreen(opening, leaving) }
+            DayAndNight { HisnScreen(opening, leaving) }
         }
     }
 

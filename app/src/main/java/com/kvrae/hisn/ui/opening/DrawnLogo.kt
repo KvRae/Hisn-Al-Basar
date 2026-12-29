@@ -10,6 +10,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathMeasure
@@ -101,6 +102,12 @@ private fun DrawScope.light(dot: Path, colour: Color, shown: Float) {
         drawCircle(Brush.radialGradient(listOf(glow, Color.Transparent), middle, radius), radius, middle)
     }
     scale(shown, middle) { drawPath(dot, colour) }
+}
+
+/** The gate of the logo, measured in widths of the logo. */
+fun gateOf(image: ImageVector): Path {
+    val gate = Path().apply { addPath(LogoShapes(image).dots.last()) }
+    return gate.apply { transform(Matrix().apply { scale(1 / image.viewportWidth, 1 / image.viewportWidth) }) }
 }
 
 /** The parts of the logo, taken from the drawing that tools/draw_logo.py makes. */
