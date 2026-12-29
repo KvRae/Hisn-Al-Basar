@@ -1,12 +1,15 @@
 <resources>
     <!-- These three replace the texts of the build for the stores, which has no lock. -->
     <string name="accessibility_description">Lets Hisn check what is on your screen for inappropriate images, and read its words to spot labels such as “18+” and the names of inappropriate sites. When it finds something, it hides the screen or returns to the home screen. If you turn on the strong lock, it also goes back from Android’s own pages about Hisn while protection is on. Everything is checked on this phone and is never saved or sent.</string>
-    <string name="disclosure_off">You can turn protection off at any time in Android’s settings, unless you choose the strong lock later. In Hisn, five prayers come first, or a waiting time if you choose one.</string>
+    <string name="disclosure_off">You can turn protection off at any time in Android’s settings, unless you choose the strong lock. In Hisn, five prayers come first, or a waiting time if you choose one.</string>
     <string name="wait_limit">On its own, the waiting time can’t stop you from turning Hisn off or uninstalling it in Android’s settings. The strong lock on the Permissions page can, if you choose it</string>
 
     <string name="lock_title">Strong lock</string>
     <string name="lock_entry">Optional. Android doesn’t uninstall Hisn as long as it is on</string>
     <string name="lock_explanation">For adults who want this on their own phone, and for parents on their child’s phone. It is off unless you turn it on here.</string>
+    <string name="lock_first">Optional, and off unless you choose it. For adults who want this on their own phone, and for parents on their child’s phone. While protection is on, it can’t be chosen, so Hisn asks now.</string>
+    <string name="lock_skip">Continue without the strong lock</string>
+    <string name="lock_first_on">Turn the strong lock on, then protection</string>
     <string name="lock_uninstall">From the moment you turn the lock on, Android refuses to uninstall Hisn, even while protection is off</string>
     <string name="lock_pages">While protection is on, Hisn goes back from Android’s own pages about Hisn: App info, the question before uninstalling, its accessibility switch and its device admin page. Then it shows you the way out</string>
     <string name="lock_rest">Everything else stays open: the rest of Android’s settings, other apps and emergency calls</string>

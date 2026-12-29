@@ -14,6 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.kvrae.hisn.blocking.PeopleBlur
+import com.kvrae.hisn.channel.strongLock
 import com.kvrae.hisn.domain.settings.Settings
 import com.kvrae.hisn.ui.dashboard.DashboardViewModel
 import com.kvrae.hisn.ui.disclosure.Disclosure
@@ -22,9 +23,15 @@ import com.kvrae.hisn.ui.strictness.StrictnessPage
 import com.kvrae.hisn.ui.waiting.WaitPage
 import com.kvrae.hisn.ui.welcome.Welcome
 
-private enum class Step { WELCOME, DISCLOSURE, LEVEL, PEOPLE, WAIT }
+private enum class Step { WELCOME, DISCLOSURE, LEVEL, PEOPLE, WAIT, LOCK }
 
-private val steps = Step.entries.filter { it != Step.PEOPLE || PeopleBlur.isSupported }
+private val steps = Step.entries.filter {
+    when (it) {
+        Step.PEOPLE -> PeopleBlur.isSupported
+        Step.LOCK -> strongLock.firstChoice != null
+        else -> true
+    }
+}
 
 /**
  * Everything before protection starts, with the choices that are locked from then on. Only the end of it counts as agreed: whoever leaves
@@ -35,7 +42,10 @@ fun FirstStart(settings: Settings, viewModel: DashboardViewModel) {
     val context = LocalContext.current
     var step by rememberSaveable { mutableStateOf(Step.WELCOME) }
     val back = { step = steps[(steps.indexOf(step) - 1).coerceAtLeast(0)] }
-    val next = { step = steps[steps.indexOf(step) + 1] }
+    val next = {
+        val following = steps.getOrNull(steps.indexOf(step) + 1)
+        if (following == null) viewModel.acceptDisclosure() else step = following
+    }
     val update = { change: (Settings) -> Settings -> viewModel.update(change); Unit }
     StatusBarIcons(onDark = step == Step.WELCOME)
     BackHandler(step != Step.WELCOME, back)
@@ -51,12 +61,8 @@ fun FirstStart(settings: Settings, viewModel: DashboardViewModel) {
             }
             Step.LEVEL -> Choices { StrictnessPage(settings, update, back, next) }
             Step.PEOPLE -> Choices { PeoplePage(settings, update, back, onNext = next) }
-            Step.WAIT -> Choices {
-                WaitPage(
-                    settings, update, back,
-                    onSaved = viewModel::acceptDisclosure, onSkip = viewModel::acceptDisclosure,
-                )
-            }
+            Step.WAIT -> Choices { WaitPage(settings, update, back, onSaved = next, onSkip = next) }
+            Step.LOCK -> Choices { strongLock.firstChoice?.invoke(back, next) }
         }
     }
 }

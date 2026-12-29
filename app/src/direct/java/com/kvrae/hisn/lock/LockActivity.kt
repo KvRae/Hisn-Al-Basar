@@ -54,7 +54,10 @@ class LockActivity : ComponentActivity() {
     }
 
     private fun change(on: Boolean) {
-        if (!on) return DeviceAdminLock.choose(this, on = false)
+        if (!on) {
+            DeviceAdminLock.choose(this, on = false)
+            return
+        }
         try {
             question.launch(DeviceAdminLock.question(this))
         } catch (_: ActivityNotFoundException) {

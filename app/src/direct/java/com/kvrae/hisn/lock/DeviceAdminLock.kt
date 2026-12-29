@@ -46,6 +46,9 @@ object DeviceAdminLock : StrongLock {
         return PageGuard(service, scope) { LockRule.guards(settings.value, isAdmin(service)) }::onEvent
     }
 
+    override val firstChoice: @Composable (() -> Unit, () -> Unit) -> Unit =
+        { onBack, onNext -> FirstLockChoice(onBack, onNext) }
+
     @Composable override fun Entry(settings: Settings) = LockEntry(settings.strongLock)
 
     @Composable override fun leaveNote() = stringResource(R.string.lock_leave)
@@ -55,9 +58,11 @@ object DeviceAdminLock : StrongLock {
         .putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, component(context))
         .putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, context.getString(R.string.lock_admin_explanation))
 
-    /** The user's own choice, so it can't be changed while protection is on. */
-    fun choose(context: Context, on: Boolean) = SettingsStore.get(context).update {
-        WaitingTime.guard(it, it.copy(strongLock = on && isAdmin(context)), System.currentTimeMillis())
+    /** The user's own choice, so it can't be changed while protection is on. Returns whether the lock is on now. */
+    fun choose(context: Context, on: Boolean): Boolean {
+        val store = SettingsStore.get(context)
+        store.update { WaitingTime.guard(it, it.copy(strongLock = on && isAdmin(context)), System.currentTimeMillis()) }
+        return store.settings.value.strongLock
     }
 
     /** The lock is gone on Android's side, whatever was chosen. */

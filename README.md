@@ -24,7 +24,8 @@ adults who want help with self-control, and for parents.
   offers help with the reason. Uninstalling is one tap away, unless the strong lock is on, and the answer isn't kept.
 - **Turning protection off** in the app shows five prayers first, read at the user's own pace, which gives a weak moment time to pass.
 - **Locked settings**: while protection is on, no setting can be changed. Turning protection off unlocks them all.
-  Site blocking can still be turned on at any time. The setup asks for the important choices before protection starts.
+  Site blocking can still be turned on at any time. The setup asks for the important choices before protection starts,
+  in the release on GitHub also whether to turn the strong lock on.
 - **Waiting time** is optional. Turning protection off then happens only after 1 hour, 12 hours, 1 day or 3 days,
   and can be cancelled until then. Five prayers end a wait early. Whoever switched that off can still end it with
   100 istighfar, one tap each.
@@ -161,8 +162,8 @@ There are two builds of the app, and one replaces the other on a phone:
 
 | Name | For | Difference |
 | --- | --- | --- |
-| `store` | Huawei AppGallery, later Google Play | Never gets in the way of uninstalling |
-| `direct` | The release on GitHub | Offers the optional strong lock. All of it is in `app/src/direct` |
+| `store` | Huawei AppGallery, later Google Play | Never gets in the way of uninstalling. Only the unused name of the setting, `strongLock`, is in its code |
+| `direct` | The [release on GitHub](https://github.com/KvRae/hisn-website/releases/latest), in the public repository of the website. There is none yet | Offers the optional strong lock. All of it is in `app/src/direct` |
 
 ```sh
 ./gradlew :app:bundleStoreRelease                          # app/build/outputs/bundle/storeRelease/

@@ -24,6 +24,12 @@ interface StrongLock {
     /** Holds back Android's pages about Hisn as long as [scope] lives. The result wants every event. */
     fun watch(service: AccessibilityService, scope: CoroutineScope): (AccessibilityEvent) -> Unit
 
+    /**
+     * Offers the lock before protection starts, because it can't be chosen while protection is on. Null if there is
+     * nothing to offer. The page gets the ways back and on; nothing is chosen unless the user does it there.
+     */
+    val firstChoice: (@Composable (onBack: () -> Unit, onNext: () -> Unit) -> Unit)?
+
     /** A row that says whether the lock is on, and leads to its page. */
     @Composable fun Entry(settings: Settings)
 
