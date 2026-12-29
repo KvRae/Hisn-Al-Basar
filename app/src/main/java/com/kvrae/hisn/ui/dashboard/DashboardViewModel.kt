@@ -56,7 +56,7 @@ class DashboardViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { ScanEngine.load(app) }
     }
 
-    /** Returns false if part of the [change] weakens protection and therefore has to wait. */
+    /** Returns false if part of the [change] has to wait or is locked. */
     fun update(change: (Settings) -> Settings): Boolean {
         val old = repository.settings.value
         val wanted = change(old)

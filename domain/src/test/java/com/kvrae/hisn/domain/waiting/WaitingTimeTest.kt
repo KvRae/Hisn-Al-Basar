@@ -2,6 +2,7 @@ package com.kvrae.hisn.domain.waiting
 
 import com.kvrae.hisn.domain.detection.BlurTarget
 import com.kvrae.hisn.domain.detection.Strictness
+import com.kvrae.hisn.domain.settings.Language
 import com.kvrae.hisn.domain.settings.Settings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -38,82 +39,55 @@ class WaitingTimeTest {
         assertTrue(asked.later(24).waiting.isEmpty())
     }
 
-    @Test fun strongerChoicesHappenAtOnce() {
-        val stronger = day.copy(blurTarget = BlurTarget.MEN).change {
-            it.copy(
-                strictness = Strictness.STRICT, blurTarget = BlurTarget.EVERYONE,
-                trustedApps = emptySet()
-            )
+    @Test fun everySettingIsLockedWhileProtectionIsOn() {
+        val changes = listOf<(Settings) -> Settings>(
+            { it.copy(strictness = Strictness.STRICT) }, { it.copy(strictness = Strictness.RELAXED) },
+            { it.copy(thorough = false) }, { it.copy(readText = false) }, { it.copy(blurPeople = false) },
+            { it.copy(blurTarget = BlurTarget.WOMEN) }, { it.copy(trustedApps = emptySet()) },
+            { it.copy(trustedApps = setOf("bank", "other")) }, { it.copy(waitHours = 0) },
+            { it.copy(waitHours = 72) }, { it.copy(prayersEndWait = true) },
+        )
+        for (settings in listOf(day, day.copy(waitHours = 0))) for (change in changes) {
+            if (change(settings) != settings) assertEquals(settings, settings.change(change = change))
+            val off = settings.copy(enabled = false)
+            assertEquals("at once while it is off", change(off), off.change(change = change))
         }
-        assertEquals(Strictness.STRICT, stronger.strictness)
-        assertEquals(BlurTarget.EVERYONE, stronger.blurTarget)
-        assertTrue(stronger.trustedApps.isEmpty())
-        assertTrue(stronger.waiting.isEmpty())
     }
 
-    @Test fun everyWeakerChoiceWaits() {
-        val asked = day.change {
-            it.copy(
-                enabled = false, strictness = Strictness.RELAXED, thorough = false, blurPeople = false,
-                trustedApps = setOf("bank", "other"), readText = false
-            )
-        }
+    @Test fun whatIsNoSettingStaysFree() {
+        val changed = day.change { it.copy(language = Language.ENGLISH, breakUntil = 5, confirmedSteps = setOf("A")) }
+        assertEquals(day.copy(language = Language.ENGLISH, breakUntil = 5, confirmedSteps = setOf("A")), changed)
+    }
+
+    @Test fun nothingElseChangesWhileTurningOff() {
+        val asked = day.change { it.copy(enabled = false, strictness = Strictness.RELAXED) }
+        assertEquals(listOf(Choice.PROTECTION), asked.waiting.map { it.choice })
         assertEquals(day, asked.copy(waiting = emptyList()))
-        assertEquals(Choice.entries - setOf(Choice.SITES, Choice.WAIT, Choice.PRAYERS), asked.waiting.map { it.choice }.sorted())
-        val done = asked.later(24)
-        assertFalse(done.enabled || done.thorough || done.blurPeople)
+        assertEquals(day.copy(enabled = false), asked.later(24))
+    }
+
+    @Test fun wishesOfAnOlderVersionStillHappen() {
+        val wishes = listOf(
+            WaitingChange(Choice.STRICTNESS, "RELAXED", now), WaitingChange(Choice.BLUR, "OFF", now),
+            WaitingChange(Choice.THOROUGH, "", now), WaitingChange(Choice.TRUSTED_APP, "other", now),
+            WaitingChange(Choice.TEXT, "", now), WaitingChange(Choice.SITES, "", now),
+        )
+        val done = day.copy(waiting = wishes).later(0)
+        assertFalse(done.thorough || done.blurPeople)
         assertEquals(Strictness.RELAXED, done.strictness)
         assertEquals(setOf("bank", "other"), done.trustedApps)
         assertEquals(false, done.readText)
+        assertTrue(done.waiting.isEmpty())
     }
 
-    @Test fun theWaitIsLockedWhileProtectionIsOn() {
-        for (hours in listOf(0, 1, 72)) {
-            val tried = day.change { it.copy(waitHours = hours, prayersEndWait = true) }
-            assertEquals(day, tried)
-        }
-        val none = day.copy(waitHours = 0)
-        assertEquals(none, none.change { it.copy(waitHours = 24) })
-        assertEquals("not while turning off either", 24, day.change { it.copy(enabled = false, waitHours = 0) }.waitHours)
-    }
-
-    @Test fun theWaitCanBeChangedAtOnceWhileProtectionIsOff() {
-        val off = day.copy(enabled = false)
-        for (hours in listOf(0, 1, 72)) {
-            val changed = off.change { it.copy(waitHours = hours, prayersEndWait = true) }
-            assertEquals(hours, changed.waitHours)
-            assertTrue(changed.prayersEndWait)
-            assertTrue(changed.waiting.isEmpty())
-        }
-    }
-
-    @Test fun blurringOthersInsteadIsWeakerToo() {
-        val asked = day.copy(blurTarget = BlurTarget.WOMEN).change { it.copy(blurTarget = BlurTarget.MEN) }
-        assertEquals(BlurTarget.WOMEN, asked.blurTarget)
-        assertEquals(BlurTarget.MEN, asked.later(24).blurTarget)
-        // While nobody is blurred, whom to blur is only a preparation.
-        val free = day.copy(blurPeople = false).change { it.copy(blurTarget = BlurTarget.MEN) }
-        assertEquals(BlurTarget.MEN, free.blurTarget)
+    @Test fun choosingWhileOffForgetsOlderWishes() {
+        val old = day.copy(enabled = false, waiting = listOf(WaitingChange(Choice.STRICTNESS, "RELAXED", now + hour)))
+        assertTrue(old.change { it.copy(strictness = Strictness.STRICT) }.waiting.isEmpty())
     }
 
     @Test fun askingAgainKeepsTheFirstTime() {
         val twice = day.change { it.copy(enabled = false) }.change(now + hour) { it.copy(enabled = false) }
         assertEquals(now + 24 * hour, twice.waiting.single().readyAt)
-    }
-
-    @Test fun anotherChoiceStartsANewWait() {
-        val strict = day.copy(strictness = Strictness.STRICT)
-        val changed = strict.change { it.copy(strictness = Strictness.BALANCED) }
-            .change(now + hour) { it.copy(strictness = Strictness.RELAXED) }
-        assertEquals(now + 25 * hour, changed.waiting.single().readyAt)
-        assertEquals("RELAXED", changed.waiting.single().value)
-    }
-
-    @Test fun gettingStrongerForgetsTheWeakerWish() {
-        val changed = day.change { it.copy(strictness = Strictness.RELAXED) }
-            .change { it.copy(strictness = Strictness.STRICT) }
-        assertTrue(changed.waiting.isEmpty())
-        assertEquals(Strictness.STRICT, changed.strictness)
     }
 
     @Test fun endingTheWaitEndsItForEverything() {
@@ -126,14 +100,8 @@ class WaitingTimeTest {
     }
 
     @Test fun neverTrustsMoreAppsThanAllowed() {
-        val asked = day.change { it.copy(trustedApps = it.trustedApps + ('a'..'f').map(Char::toString)) }
-        assertEquals(WaitingTime.MAX_TRUSTED_APPS, asked.later(24).trustedApps.size)
-    }
-
-    @Test fun sitesWaitLikeTheRest() {
-        val asked = WaitingTime.askForSitesOff(day, now)
-        assertTrue(WaitingTime.due(asked, now + 23 * hour).isEmpty())
-        assertEquals(Choice.SITES, WaitingTime.due(asked, now + 24 * hour).single().choice)
+        val wishes = ('a'..'f').map { WaitingChange(Choice.TRUSTED_APP, it.toString(), now) }
+        assertEquals(WaitingTime.MAX_TRUSTED_APPS, day.copy(waiting = wishes).later(0).trustedApps.size)
     }
 
     @Test fun aWrongClockDoesNotKeepAnyoneWaitingForYears() {
@@ -148,10 +116,9 @@ class WaitingTimeTest {
         assertNull(WaitingChange.decode("broken"))
     }
 
-    @Test fun readingWordsStopsAfterTheWaitToo() {
-        val asked = day.change { it.copy(readText = false) }
-        assertEquals(true, asked.readText)
-        assertEquals(false, asked.later(24).readText)
-        assertEquals(true, day.copy(readText = null).change { it.copy(readText = true) }.readText)
+    @Test fun theQuestionAboutReadingWordsCanBeAnswered() {
+        for (answer in listOf(true, false)) {
+            assertEquals(answer, day.copy(readText = null).change { it.copy(readText = answer) }.readText)
+        }
     }
 }

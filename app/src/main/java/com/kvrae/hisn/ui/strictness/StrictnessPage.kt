@@ -4,22 +4,29 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.kvrae.hisn.R
 import com.kvrae.hisn.domain.settings.Settings
+import com.kvrae.hisn.domain.waiting.WaitingTime
+import com.kvrae.hisn.ui.common.LockNote
+import com.kvrae.hisn.ui.common.MainButton
 import com.kvrae.hisn.ui.common.Page
 import com.kvrae.hisn.ui.common.ToggleRow
 
-/** How sure Hisn must be before it closes an app. */
+/** How sure Hisn must be before it closes an app. The setup shows it too, and goes on with [onNext]. */
 @Composable
-fun StrictnessPage(settings: Settings, update: ((Settings) -> Settings) -> Unit, onBack: () -> Unit) =
-    Page(
-        stringResource(R.string.strictness), stringResource(R.string.strictness_explanation),
-        onBack = onBack
-    ) {
-        StrictnessChoice(settings.strictness) { level -> update { it.copy(strictness = level) } }
-        ToggleRow(
-            stringResource(R.string.thorough), settings.thorough, stringResource(R.string.thorough_text)
-        ) { on -> update { it.copy(thorough = on) } }
-        // Null brings the disclosure back, because only that may switch reading on.
-        ToggleRow(
-            stringResource(R.string.read_text), settings.readText == true, stringResource(R.string.read_text_text)
-        ) { on -> update { it.copy(readText = if (on) null else false) } }
-    }
+fun StrictnessPage(
+    settings: Settings, update: ((Settings) -> Settings) -> Unit, onBack: () -> Unit, onNext: (() -> Unit)? = null,
+) = Page(
+    stringResource(R.string.strictness), stringResource(R.string.strictness_explanation), onBack = onBack
+) {
+    val locked = WaitingTime.isLocked(settings)
+    LockNote(locked)
+    StrictnessChoice(settings.strictness, !locked) { level -> update { it.copy(strictness = level) } }
+    ToggleRow(
+        stringResource(R.string.thorough), settings.thorough, stringResource(R.string.thorough_text), !locked
+    ) { on -> update { it.copy(thorough = on) } }
+    if (onNext != null) MainButton(stringResource(R.string.next), onClick = onNext)
+    // In the setup, the user has just agreed to it. Null brings the disclosure back, because only that may
+    // switch reading on.
+    else ToggleRow(
+        stringResource(R.string.read_text), settings.readText == true, stringResource(R.string.read_text_text), !locked
+    ) { on -> update { it.copy(readText = if (on) null else false) } }
+}

@@ -23,11 +23,11 @@ adults who want help with self-control, and for parents.
 - **Before uninstalling**, a page in the menu of the app's icon and under Permissions gives hope (Quran 39:53) and
   offers help with the reason. Uninstalling is always one tap away, and the answer isn't kept.
 - **Turning protection off** in the app shows five prayers first, read at the user's own pace, which gives a weak moment time to pass.
-- **Waiting time** is optional. Whatever weakens protection, such as turning it off, then happens only
-  after 1 hour, 12 hours, 1 day or 3 days, and can be cancelled until then. Making protection stronger
-  works at once. Five prayers end a wait early. Whoever switched that
-  off can still end it with 100 istighfar, one tap each. The waiting time itself can only be
-  changed while protection is off. The setup offers it before protection starts.
+- **Locked settings**: while protection is on, no setting can be changed. Turning protection off unlocks them all.
+  Site blocking can still be turned on at any time. The setup asks for the important choices before protection starts.
+- **Waiting time** is optional. Turning protection off then happens only after 1 hour, 12 hours, 1 day or 3 days,
+  and can be cancelled until then. Five prayers end a wait early. Whoever switched that off can still end it with
+  100 istighfar, one tap each.
 
 Three strictness levels and an optional, slower check for small images are available in the app.
 

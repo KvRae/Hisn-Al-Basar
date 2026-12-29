@@ -28,8 +28,10 @@ import com.kvrae.hisn.R
 import com.kvrae.hisn.data.apps.TrustedApps
 import com.kvrae.hisn.domain.protection.BreakPolicy
 import com.kvrae.hisn.domain.settings.Settings
+import com.kvrae.hisn.domain.waiting.WaitingTime
 import com.kvrae.hisn.setup.SetupScreens
 import com.kvrae.hisn.sites.SiteBlocking
+import com.kvrae.hisn.ui.common.LockNote
 import com.kvrae.hisn.ui.common.MainButton
 import com.kvrae.hisn.ui.common.Note
 import com.kvrae.hisn.ui.common.Page
@@ -63,7 +65,9 @@ fun BankingPage(
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
-    OutlinedButton({ choosing = true }, Modifier.fillMaxWidth()) {
+    val locked = WaitingTime.isLocked(state.settings)
+    LockNote(locked)
+    OutlinedButton({ choosing = true }, Modifier.fillMaxWidth(), enabled = !locked) {
         Text(stringResource(R.string.trusted_apps, chosen, TrustedApps.MAX))
     }
     if (choosing) TrustedAppsDialog(state.settings, update) { choosing = false }

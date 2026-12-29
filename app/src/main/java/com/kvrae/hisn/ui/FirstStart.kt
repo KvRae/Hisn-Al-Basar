@@ -13,40 +13,53 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import com.kvrae.hisn.blocking.PeopleBlur
 import com.kvrae.hisn.domain.settings.Settings
 import com.kvrae.hisn.ui.dashboard.DashboardViewModel
 import com.kvrae.hisn.ui.disclosure.Disclosure
+import com.kvrae.hisn.ui.people.PeoplePage
+import com.kvrae.hisn.ui.strictness.StrictnessPage
 import com.kvrae.hisn.ui.waiting.WaitPage
 import com.kvrae.hisn.ui.welcome.Welcome
 
-private enum class Step { WELCOME, DISCLOSURE, WAIT }
+private enum class Step { WELCOME, DISCLOSURE, LEVEL, PEOPLE, WAIT }
 
-/** Everything before protection starts. Only the end of it counts as agreed: whoever leaves early starts again. */
+private val steps = Step.entries.filter { it != Step.PEOPLE || PeopleBlur.isSupported }
+
+/**
+ * Everything before protection starts, with the choices that are locked from then on. Only the end of it counts as agreed: whoever leaves
+ * early starts again.
+ */
 @Composable
 fun FirstStart(settings: Settings, viewModel: DashboardViewModel) {
     val context = LocalContext.current
     var step by rememberSaveable { mutableStateOf(Step.WELCOME) }
-    val back = { step = Step.entries[(step.ordinal - 1).coerceAtLeast(0)] }
+    val back = { step = steps[(steps.indexOf(step) - 1).coerceAtLeast(0)] }
+    val next = { step = steps[steps.indexOf(step) + 1] }
+    val update = { change: (Settings) -> Settings -> viewModel.update(change); Unit }
     StatusBarIcons(onDark = step == Step.WELCOME)
     BackHandler(step != Step.WELCOME, back)
     AnimatedContent(step) { shown ->
         when (shown) {
-            Step.WELCOME -> Welcome(settings.language, viewModel::setLanguage) { step = Step.DISCLOSURE }
+            Step.WELCOME -> Welcome(settings.language, viewModel::setLanguage, next)
             Step.DISCLOSURE -> Surface {
                 Disclosure(
-                    onAccept = { step = Step.WAIT },
+                    onAccept = next,
                     onDecline = { (context as? Activity)?.finish() },
                     onBack = back,
                 )
             }
-            Step.WAIT -> Surface {
-                Box(Modifier.navigationBarsPadding()) {
-                    WaitPage(
-                        settings, { viewModel.update(it) }, back,
-                        onSaved = viewModel::acceptDisclosure, onSkip = viewModel::acceptDisclosure,
-                    )
-                }
+            Step.LEVEL -> Choices { StrictnessPage(settings, update, back, next) }
+            Step.PEOPLE -> Choices { PeoplePage(settings, update, back, next) }
+            Step.WAIT -> Choices {
+                WaitPage(
+                    settings, update, back,
+                    onSaved = viewModel::acceptDisclosure, onSkip = viewModel::acceptDisclosure,
+                )
             }
         }
     }
 }
+
+@Composable
+private fun Choices(page: @Composable () -> Unit) = Surface { Box(Modifier.navigationBarsPadding()) { page() } }
