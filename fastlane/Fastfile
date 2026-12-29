@@ -1,0 +1,58 @@
+# How to release: docs/RELEASING.md
+opt_out_usage
+skip_docs
+
+ROOT = File.expand_path("..", FastlaneCore::FastlaneFolder.path)
+%w[version_file changelog app_gallery].each { |file| require File.join(ROOT, "fastlane", "lib", file) }
+
+default_platform(:android)
+
+platform :android do
+  desc "Raise the version and commit it: bump type:patch|minor|major ar:\"...; ...\" en:\"...; ...\""
+  lane :bump do |options|
+    ensure_git_status_clean
+    changelog = Changelog.new(File.join(ROOT, "fastlane", "CHANGELOG.md"))
+    version = VersionFile.new(File.join(ROOT, "version.properties")).bump(options[:type] || "patch")
+    changelog.add(version, arabic: options[:ar], english: options[:en])
+    git_commit(path: ["version.properties", "fastlane/CHANGELOG.md"], message: "Raise the version to #{version.name}")
+    UI.success("#{version.name} (#{version.code}) is committed, not pushed")
+    UI.important("Fill in the notes in fastlane/CHANGELOG.md and commit them") unless options[:ar] && options[:en]
+  end
+
+  desc "Build and check the signed APK for GitHub, with the strong lock"
+  lane :build_direct do
+    build(":app:assembleDirectRelease")
+    check("direct", "apk/direct/release/app-direct-release.apk")
+  end
+
+  desc "Build and check the signed APK and AAB for the stores, without the strong lock"
+  lane :build_store do
+    build(":app:assembleStoreRelease :app:bundleStoreRelease")
+    check("store", "apk/store/release/app-store-release.apk")
+    check("store", "bundle/storeRelease/app-store-release.aab")
+  end
+
+  desc "Upload the built store APK to AppGallery Connect as a draft; submit:true also sends it to review"
+  lane :huawei do |options|
+    apk = check("store", "apk/store/release/app-store-release.apk")
+    AppGallery
+      .new(client_id: ENV["HUAWEI_CLIENT_ID"], client_secret: ENV["HUAWEI_CLIENT_SECRET"], log: UI.method(:message))
+      .upload(apk, package: "com.kvrae.hisn", app_id: ENV["HUAWEI_APP_ID"], submit: options[:submit] == true)
+  rescue AppGallery::Error => e
+    UI.user_error!(e.message)
+  end
+end
+
+# Without the configuration cache, which would keep the passwords of the key on the disk.
+def build(tasks)
+  missing = %w[FILE PASSWORD].map { "HISN_KEYSTORE_#{_1}" } + %w[HISN_KEY_ALIAS HISN_KEY_PASSWORD]
+  missing.select! { ENV[_1].to_s.empty? }
+  UI.user_error!("Not set: #{missing.join(', ')}. See docs/RELEASING.md") if missing.any?
+  Dir.chdir(ROOT) { sh("./gradlew", "--no-configuration-cache", *tasks.split) }
+end
+
+def check(channel, output)
+  file = File.join(ROOT, "app", "build", "outputs", output)
+  sh(File.join(ROOT, "fastlane", "check_build.sh"), channel, file)
+  file
+end
