@@ -2,6 +2,7 @@ package com.kvrae.hisn.data.settings
 
 import android.content.Context
 import androidx.core.content.edit
+import com.kvrae.hisn.BuildConfig
 import com.kvrae.hisn.domain.detection.BlurStrength
 import com.kvrae.hisn.domain.detection.BlurTarget
 import com.kvrae.hisn.domain.detection.Strictness
@@ -42,6 +43,7 @@ class SettingsStore private constructor(context: Context) : SettingsRepository {
             prayersEndWait = prefs.getBoolean("tapsEndWait", true),
             waiting = prefs.getStringSet("waiting", null).orEmpty()
                 .mapNotNull(WaitingChange::decode).sortedBy { it.readyAt },
+            strongLock = BuildConfig.STRONG_LOCK && prefs.getBoolean("strongLock", false),
         )
     )
     override val settings: StateFlow<Settings> = _settings.asStateFlow()
@@ -69,6 +71,7 @@ class SettingsStore private constructor(context: Context) : SettingsRepository {
             putInt("waitHours", new.waitHours)
             putBoolean("tapsEndWait", new.prayersEndWait)
             putStringSet("waiting", new.waiting.map { it.encode() }.toSet())
+            if (BuildConfig.STRONG_LOCK) putBoolean("strongLock", new.strongLock)
         }
     }
 

@@ -7,7 +7,8 @@ import com.kvrae.hisn.domain.settings.Settings
 /**
  * Helps the user through a weak moment: while protection is on, every setting is locked, and turning it
  * off happens after the time the user chose beforehand. It never touches Android's own switches: Google
- * Play forbids keeping anyone from disabling or uninstalling an app.
+ * Play forbids keeping anyone from disabling or uninstalling an app. The build for GitHub offers a strong
+ * lock for that, which always ends together with protection.
  */
 object WaitingTime {
     val HOURS = listOf(1, 12, 24, 72)
@@ -24,7 +25,8 @@ object WaitingTime {
         // What an older version left waiting would undo what the user chooses now.
         if (!isLocked(old)) return wanted.copy(waiting = emptyList())
         val new = wanted.withChoicesOf(old)
-        if (new.enabled || old.waitHours == 0) return new
+        if (new.enabled) return new
+        if (old.waitHours == 0) return new.withProtectionOff()
         return new.copy(enabled = true).ask(Choice.PROTECTION, old.waitHours, now)
     }
 
@@ -60,7 +62,11 @@ object WaitingTime {
         trustedApps = old.trustedApps,
         waitHours = old.waitHours,
         prayersEndWait = old.prayersEndWait,
+        strongLock = old.strongLock,
     )
+
+    /** Nothing may hold anybody back once protection is off. */
+    private fun Settings.withProtectionOff() = copy(enabled = false, strongLock = false)
 
     private fun Settings.ask(choice: Choice, hours: Int, now: Long): Settings {
         val change = WaitingChange(choice, "", now + hours * HOUR_MS)
@@ -70,7 +76,7 @@ object WaitingTime {
 
     /** Only turning protection off waits now; the rest comes from older versions. */
     private fun Settings.with(change: WaitingChange): Settings = when (change.choice) {
-        Choice.PROTECTION -> copy(enabled = false)
+        Choice.PROTECTION -> withProtectionOff()
         Choice.STRICTNESS ->
             copy(strictness = Strictness.entries.find { it.name == change.value } ?: strictness)
         Choice.THOROUGH -> copy(thorough = false)
