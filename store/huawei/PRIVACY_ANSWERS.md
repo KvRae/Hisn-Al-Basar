@@ -21,8 +21,9 @@ remove an app for false answers.
 
 Hisn **looks at** very private things: the screen and its words. It checks them in memory and forgets them.
 On Android 7 to 10, screen capture delivers pictures only while Hisn may check the app in front, and the newest one stays in
-memory until the next check takes or replaces it. For apps the user excluded, the home screen, settings and Hisn itself, during a
-bank break and while the accessibility service is off, capture is detached and a picture still held is dropped.
+memory until the next check takes it or a newer one replaces it. As soon as Hisn notices an app the user excluded, the home
+screen, the settings or Hisn itself in front, during a bank break and while the accessibility service is off, capture is
+detached and a picture still held is dropped. This has not been tried on a phone with these versions yet.
 Nothing is sent to the developer or to anybody the developer works with. In Huawei's form, "collect" is about
 personal data that the app or its components gather, so the answer is **No**.
 

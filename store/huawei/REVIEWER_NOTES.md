@@ -23,7 +23,7 @@ PLEASE DO NOT LOOK FOR ADULT CONTENT TO TEST IT. These steps are safe.
 1. START
 - The app opens in Arabic with a short verse. Tap the screen to go on.
 - Tap "English" at the top of the welcome page, then "See how it works".
-- The next page explains what the Accessibility Service is used for. Nothing is checked before you agree. The privacy policy is linked on this page, and later at the bottom of the "Permissions" tab. Tap "I agree".
+- The next page explains what the Accessibility Service is used for. Nothing is checked before you agree. "Privacy policy" is linked on this page, next to the question, and later at the bottom of the "Permissions" tab. Tap "I agree".
 - Choose a level and tap "Next". On Android 14 or later there is one more page, about blurring people.
 - On the waiting time page, tap "Continue without a waiting time", so that turning protection off is quick later.
 
@@ -50,7 +50,7 @@ PLEASE DO NOT LOOK FOR ADULT CONTENT TO TEST IT. These steps are safe.
 5. TURN OFF AND UNINSTALL
 - At any time: system settings > Accessibility > Hisn > off. The app can also be uninstalled there as usual. The app never prevents this.
 - If only the system switch is turned off, a notification reminds the user every 5 minutes that protection has stopped. It ends when protection is also turned off in the app, or when its notifications are switched off.
-- In the app: Home > "Turn protection off". Five short prayers come first, as a pause for users who asked for help with self-control. Tap "Next" through them and confirm.
+- In the app: tap "Turn protection off" on Home. A calm page opens ("Take a deep breath"). Tap "Turn protection off" there again, below the large button. Five short prayers follow, as a pause for users who asked for help with self-control. Tap "Next" through them, then "Turn protection off" on the last page. Protection ends at once.
 - While protection is on, the app's own settings are locked. This affects only this app. Turn protection off to change them.
 
 KNOWN LIMITS
