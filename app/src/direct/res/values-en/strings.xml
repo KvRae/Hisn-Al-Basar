@@ -24,6 +24,7 @@
     <string name="lock_admin_explanation">Only keeps Hisn from being uninstalled, from now until the strong lock ends. Hisn gets no rights over your phone. To end it, turn protection off in Hisn. If protection is already off, turn off the lock itself.</string>
     <string name="lock_held_title">The strong lock is on</string>
     <string name="lock_held">You chose this in a calm moment, so Hisn went back from this page. The way out stays open:</string>
+    <string name="lock_held_out">Tap “Turn protection off” here or on Home. After five prayers, or the waiting time if you chose one, protection ends and the lock ends with it. Then you can uninstall Hisn as usual.</string>
     <string name="lock_open_hisn">Open Hisn</string>
     <string name="lock_leave">The strong lock is on, so uninstalling starts with turning protection off.</string>
 </resources>
