@@ -20,6 +20,16 @@ fun scanRegions(width: Int, height: Int, thorough: Boolean): List<Region> {
     }
 }
 
+/**
+ * [changed], if it may be a picture or video of its own on a [width] x [height] screen. Scanned
+ * without the page around it, a video is easier to judge.
+ */
+fun movingPicture(changed: Region, width: Int, height: Int): Region? {
+    val short = minOf(width, height)
+    val isLarge = changed.right - changed.left >= short / 2 && changed.bottom - changed.top >= short / 4
+    return changed.takeIf { isLarge && it != Region(0, 0, width, height) }
+}
+
 private fun tiles(width: Int, height: Int, size: Int): List<Region> =
     offsets(height, size).flatMap { y ->
         offsets(width, size).map { x -> Region(x, y, x + size, y + size) }

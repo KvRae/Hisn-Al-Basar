@@ -11,6 +11,7 @@ import com.kvrae.hisn.domain.detection.EngineState
 import com.kvrae.hisn.domain.detection.Region
 import com.kvrae.hisn.domain.detection.ScanResult
 import com.kvrae.hisn.domain.detection.Strictness
+import com.kvrae.hisn.domain.detection.movingPicture
 import com.kvrae.hisn.domain.detection.scanRegions
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.asCoroutineDispatcher
@@ -101,8 +102,9 @@ object ScanEngine {
         val quick = classifier ?: return@withContext null
         val second = secondOpinion ?: return@withContext null
         val start = SystemClock.elapsedRealtime()
-        val scores = scanRegions(bitmap.width, bitmap.height, thorough)
-            .filter { it.overlaps(changed) }
+        val areas = scanRegions(bitmap.width, bitmap.height, thorough).filter { it.overlaps(changed) } +
+            listOfNotNull(movingPicture(changed, bitmap.width, bitmap.height))
+        val scores = areas
             .map { it to quick.classify(bitmap, it) }
             .sortedByDescending { (_, scores) -> scores.suspicion }
         var opinion = 0f
