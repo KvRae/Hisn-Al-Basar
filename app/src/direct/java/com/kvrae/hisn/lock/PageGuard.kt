@@ -57,21 +57,26 @@ class PageGuard(
         val open = withContext(Dispatchers.IO) { find() }
         if (open == null) excused = false
         if (open == null || excused) return
-        // Finding out took a moment. The user may be somewhere else by now, or have turned protection off.
-        val still = withContext(Dispatchers.IO) { service.rootInActiveWindow?.packageName?.toString() }
-        if (still != open || !isOn()) return
+        // Finding out took a moment. The user may be on another page by now, also of the same app and in the same
+        // window, or have turned protection off. Back may only close Hisn's page.
+        val still = withContext(Dispatchers.IO) { find() }
+        if (still != open) {
+            looks.trySend(Unit)
+            return
+        }
+        if (!isOn()) return
         service.performGlobalAction(GLOBAL_ACTION_BACK)
         delay(BACK_MS)
         HeldBackActivity.open(service)
     }
 
-    /** The app whose page about Hisn is open. */
-    private fun find(): String? {
+    /** The page about Hisn that is open. */
+    private fun find(): OpenPage? {
         val root = service.rootInActiveWindow ?: return null
         val open = root.packageName?.toString()?.takeIf { it in HisnPages.APPS } ?: return null
         val activity = screen?.takeIf { it.window == root.windowId }?.activity
         val page = HisnPages.find(open, activity, root.texts().take(MOST_TEXTS), currentWords())
-        return if (page == null || isNameShared(service)) null else open
+        return if (page == null || isNameShared(service)) null else OpenPage(open, root.windowId)
     }
 
     /** Kept until the phone's language changes, because fetching them takes a while. */
@@ -91,6 +96,9 @@ class PageGuard(
             for (i in 0 until node.childCount) node.getChild(i)?.let(open::add)
         }
     }
+
+    /** Not which page it is: the first look may have seen only half of its words. */
+    private data class OpenPage(val app: String, val window: Int)
 
     private data class Screen(val window: Int, val activity: String)
 
