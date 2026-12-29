@@ -2,14 +2,12 @@ package com.kvrae.hisn.ui.home
 
 
 import android.text.format.DateFormat
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -31,7 +29,7 @@ import com.kvrae.hisn.domain.settings.Language
 import com.kvrae.hisn.ui.common.Arch
 import com.kvrae.hisn.ui.common.LanguageChoice
 import com.kvrae.hisn.ui.common.MainButton
-import com.kvrae.hisn.ui.theme.Deep
+import com.kvrae.hisn.ui.common.wall
 import com.kvrae.hisn.ui.theme.OnDeep
 import java.util.Date
 
@@ -42,7 +40,7 @@ fun Hero(
     language: Language, onLanguage: (Language) -> Unit, onFix: () -> Unit,
 ) = CompositionLocalProvider(LocalContentColor provides Color.White) {
     // Not a Surface: that also cuts its content to the shape, for every frame while scrolling.
-    Box(Modifier.fillMaxWidth().background(Deep, RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))) {
+    Box(Modifier.fillMaxWidth().wall()) {
         LanguageChoice(
             language, onLanguage, Modifier.align(Alignment.TopEnd).padding(8.dp), color = OnDeep
         )
@@ -51,7 +49,10 @@ fun Hero(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Arch(status.open, Modifier.fillMaxWidth().height(172.dp).padding(bottom = 4.dp))
+            Box(Modifier.fillMaxWidth().height(172.dp).padding(bottom = 4.dp)) {
+                Lanterns(lit = status == Status.PROTECTED, Modifier.matchParentSize())
+                Arch(status.open, Modifier.matchParentSize())
+            }
             Column(
                 Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 horizontalAlignment = Alignment.CenterHorizontally,
