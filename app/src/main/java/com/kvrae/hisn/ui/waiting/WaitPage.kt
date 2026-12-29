@@ -80,7 +80,8 @@ fun WaitPage(
 /** Why a waiting time helps: we were created weak, so it is better to decide in a calm moment. */
 @Composable
 private fun WeaknessVerse() = Surface(shape = MaterialTheme.shapes.large, color = Deep) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 16.dp)) {
+    // Room above, or the signs over the first line would be cut off.
+    Column(Modifier.fillMaxWidth().padding(16.dp)) {
         WrittenText(stringResource(R.string.weakness_verse), { 1f }, Modifier.fillMaxWidth())
         Text(
             stringResource(R.string.weakness_verse_source), Modifier.fillMaxWidth(),
