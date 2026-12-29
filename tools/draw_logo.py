@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Draws Hisn's logo from the Noto Nastaliq Urdu font: the letter for the icon, the whole name for the splash.
+"""Draws the logo of Hisn Al-Basar: the name in Amiri Bold, inside the eight-pointed star of Andalusian tiles.
 
 Usage:
   pip install fonttools uharfbuzz skia-pathops
-  draw_logo.py NotoNastaliqUrdu-Bold.ttf app/src/main/res/drawable
+  draw_logo.py Amiri-Bold.ttf app/src/main/res/drawable
 
-Noto Nastaliq Urdu: https://github.com/notofonts/nastaliq, SIL Open Font License 1.1
+Amiri: https://github.com/aliftype/amiri, SIL Open Font License 1.1
 """
+import math
 import sys
 from pathlib import Path
 
@@ -20,9 +21,8 @@ from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 
 FONT, OUT = sys.argv[1], Path(sys.argv[2])
-SECOND, SIDE, RISE = 0.66, 0.68, 0.3  # the second line against the first: size, middle from the left, and overlap
-# The icon is sad, the letter that both words share. Its loop has the shape of an eye.
-LETTER, WORDS = "\u0635", ("\u062d\u0635\u0646", "\u0627\u0644\u0628\u0635\u0631")
+WORDS = ("\u062d\u0635\u0646", "\u0627\u0644\u0628\u0635\u0631")
+LINE = 0.8  # from one line of the name to the next, in ems
 font = TTFont(FONT)
 glyphs = font.getGlyphSet()
 
@@ -89,37 +89,58 @@ def joined(shapes):
     return [((1, 0, 0, 1, 0, 0), pen.value)]
 
 
+def star(middle, radius):
+    """The khatam: two squares, one turned by an eighth. Its tips lie on the circle."""
+    dent = radius * math.cos(math.pi / 4) / math.cos(math.pi / 8)
+    tips = [(radius if i % 2 == 0 else dent, i * math.pi / 8) for i in range(16)]
+    return "M" + "L".join(f"{middle + r * math.cos(a):.2f},{middle + r * math.sin(a):.2f}" for r, a in tips) + "Z"
+
+
+def gate(middle, width, height):
+    """The gate of the fort, small enough for the status bar."""
+    l, r, low = middle - width / 2, middle + width / 2, middle + height / 2
+    top, side = low - height, low - height * .55
+    return (f"M{l:.2f},{low:.2f}V{side:.2f}Q{l:.2f},{top + height * .14:.2f} {middle:.2f},{top:.2f}"
+            f"Q{r:.2f},{top + height * .14:.2f} {r:.2f},{side:.2f}V{low:.2f}Z")
+
+
+def filled(colour, d, rule=""):
+    return f'android:fillColor="{colour}"' + rule + f'\n        android:pathData="{d}"'
+
+
+def lined(colour, d, width):
+    return (f'android:strokeColor="{colour}"\n        android:strokeWidth="{width}"\n'
+            f'        android:strokeLineJoin="round"\n        android:pathData="{d}"')
+
+
 def write(name, size, dp, paths):
-    body = "".join(f'    <path\n        android:fillColor="{c}"\n        android:pathData="{d}" />\n' for c, d in paths)
+    body = "".join(f"    <path\n        {p} />\n" for p in paths)
     (OUT / f"{name}.xml").write_text(
-        f'<!-- Made by tools/draw_logo.py from the Noto Nastaliq Urdu font. -->\n'
+        f'<!-- Made by tools/draw_logo.py from the font Amiri Bold. -->\n'
         f'<vector xmlns:android="http://schemas.android.com/apk/res/android"\n'
         f'    android:width="{dp}dp"\n    android:height="{dp}dp"\n'
         f'    android:viewportWidth="{size}"\n    android:viewportHeight="{size}">\n{body}</vector>\n')
 
 
-DAWN, SUN = "#FFB48F", "#FFF3DC"
-letter = contours(LETTER)
-of = path(letter, 108, 46)
-write("ic_launcher_foreground", 108, 108, [(DAWN, of(letter))])
-write("ic_launcher_monochrome", 108, 108, [("#000000", of(letter))])
-write("ic_hisn", 24, 24, [("#FF000000", path(letter, 24, 20)(letter))])
+DAWN, SUN, TILE, INK = "#FFB48F", "#FFF3DC", "#1C4A50", "#FF000000"
 
-
-def moved(shapes, k, x, y):
-    """The same shapes, scaled by k, with the middle at x and the top at y."""
-    left, _, right, high = bounds(shapes)
-    dx, dy = x - k * (left + right) / 2, y - k * high
-    return [((k * a, k * b, k * c, k * d, k * e + dx, k * f + dy), steps) for (a, b, c, d, e, f), steps in shapes]
-
-
-# Two lines: the fort is large, and what it guards stands in its shelter, in the free space at the lower right.
+# Two lines under each other, both in the middle.
 first, second = map(contours, WORDS)
-left, low, right, high = bounds(first)
-second = moved(second, SECOND, left + SIDE * (right - left), low + RISE * (high - low))
-name = first + second
+(a, _, b, _), (c, _, d, _) = bounds(first), bounds(second)
+down = LINE * font["head"].unitsPerEm
+name = first + [((1, 0, 0, 1, e + (a + b - c - d) / 2, f - down), steps) for (_, _, _, _, e, f), steps in second]
 # The dots are the sun of the logo. They are small and filled; a small outline that turns the other way is a hole.
 largest = area(max(name, key=lambda o: abs(area(o))))
 marks = [c for c in name if 0 < abs(area(c)) < 0.03 * font["head"].unitsPerEm ** 2 and area(c) * largest > 0]
-of = path(name, 288, 160)
-write("logo_word", 288, 288, [(DAWN, of(joined([c for c in name if c not in marks]))), (SUN, of(marks))])
+letters = joined([c for c in name if c not in marks])
+
+of = path(name, 108, 39)
+write("ic_launcher_foreground", 108, 108,
+      [filled(TILE, star(54, 34.5)), filled("#0F2E33", star(54, 31)), lined(DAWN, star(54, 31), 1),
+       filled(DAWN, of(letters)), filled(SUN, of(marks))])
+write("ic_launcher_monochrome", 108, 108, [lined(INK, star(54, 32), 1.6), filled(INK, of(letters) + of(marks))])
+# Too small for words: the star with the gate in it.
+write("ic_hisn", 24, 24, [filled(INK, star(12, 11.5) + gate(12, 7.6, 11), '\n        android:fillType="evenOdd"')])
+# The opening screen takes these apart: letters, star, dots. See DrawnLogo.kt.
+of = path(name, 288, 120)
+write("logo_word", 288, 288, [filled(DAWN, of(letters)), lined(DAWN, star(144, 96), 1.6), filled(SUN, of(marks))])

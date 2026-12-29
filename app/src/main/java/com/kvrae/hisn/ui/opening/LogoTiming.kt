@@ -1,15 +1,16 @@
 package com.kvrae.hisn.ui.opening
 
 /**
- * What of the logo is to be seen at one moment of its drawing, from 0 to 1 each. The pen starts with the
- * large word and a little later with the small one. The ink follows before the pen is done, and the dots
+ * What of the logo is to be seen at one moment of its drawing, from 0 to 1 each. The star turns
+ * into place while the pen draws the first word and, a little later, the second one. The ink follows before the pen is done, and the dots
  * come last, because they are the sun of the logo.
  */
-data class LogoTiming(val pen: List<Float>, val ink: Float, val dots: List<Float>) {
+data class LogoTiming(val star: Float, val pen: List<Float>, val ink: Float, val dots: List<Float>) {
     companion object {
         const val DURATION_MS = 2_100
 
         fun at(done: Float) = LogoTiming(
+            star = soft(part(done, 0f, .7f)),
             pen = listOf(soft(part(done, 0f, .56f)), soft(part(done, .12f, .64f))),
             ink = soft(part(done, .46f, .86f)),
             dots = listOf(soft(part(done, .76f, .94f)), soft(part(done, .82f, 1f))),

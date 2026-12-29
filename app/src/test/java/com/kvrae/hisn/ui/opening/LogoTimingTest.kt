@@ -7,12 +7,12 @@ import org.junit.Test
 class LogoTimingTest {
     private val moments = (0..100).map { LogoTiming.at(it / 100f) }
 
-    @Test fun beginsWithNothing() = assertEquals(LogoTiming(listOf(0f, 0f), 0f, listOf(0f, 0f)), moments.first())
+    @Test fun beginsWithNothing() = assertEquals(LogoTiming(0f, listOf(0f, 0f), 0f, listOf(0f, 0f)), moments.first())
 
-    @Test fun endsWithTheWholeLogo() = assertEquals(LogoTiming(listOf(1f, 1f), 1f, listOf(1f, 1f)), moments.last())
+    @Test fun endsWithTheWholeLogo() = assertEquals(LogoTiming(1f, listOf(1f, 1f), 1f, listOf(1f, 1f)), moments.last())
 
     @Test fun nothingEverGoesBack() = assertTrue(
-        moments.map { it.pen + it.ink + it.dots }.zipWithNext { before, after -> before.zip(after).all { (x, y) -> y >= x } }.all { it }
+        moments.map { it.pen + it.star + it.ink + it.dots }.zipWithNext { before, after -> before.zip(after).all { (x, y) -> y >= x } }.all { it }
     )
 
     @Test fun aLoopWaitsItsTurnAndIsDoneWithTheRest() {

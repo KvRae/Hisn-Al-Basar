@@ -84,9 +84,9 @@ enum class Credit(
         Kind.FONT, "Amiri Quran", "Copyright 2010-2022 The Amiri Quran Project Authors",
         "github.com/aliftype/amiri", R.string.credit_amiri, ofl("amiri_quran")
     ),
-    NASTALIQ(
-        Kind.FONT, "Noto Nastaliq Urdu", "Copyright 2022 The Noto Project Authors",
-        "github.com/notofonts/nastaliq", R.string.credit_nastaliq, ofl("noto_nastaliq")
+    AMIRI_BOLD(
+        Kind.FONT, "Amiri", "Copyright 2010-2022 The Amiri Project Authors",
+        "github.com/aliftype/amiri", R.string.credit_logo, ofl("amiri")
     ),
     LITERT(
         Kind.SOFTWARE, "LiteRT", "Google", "github.com/google-ai-edge/LiteRT", R.string.credit_litert,
