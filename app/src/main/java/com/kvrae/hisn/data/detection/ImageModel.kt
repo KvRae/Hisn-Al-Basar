@@ -6,7 +6,6 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Matrix
 import android.graphics.Paint
-import com.google.ai.edge.litert.Accelerator
 import com.google.ai.edge.litert.CompiledModel
 import com.google.ai.edge.litert.Environment
 import com.google.ai.edge.litert.TensorBuffer
@@ -17,14 +16,13 @@ class ImageModel(
     context: Context,
     environment: Environment,
     asset: String,
-    accelerator: Accelerator,
     private val width: Int,
     private val height: Int,
     private val blueFirst: Boolean,
     private val background: Int = Color.BLACK,
 ) : AutoCloseable {
     private val model = CompiledModel.create(
-        context.assets, asset, CompiledModel.Options(accelerator), environment
+        context.assets, asset, ModelRuntime.options(), environment
     )
     private val inputs = mutableListOf<TensorBuffer>()
     private val outputs = mutableListOf<TensorBuffer>()

@@ -2,7 +2,6 @@ package com.kvrae.hisn.data.detection
 
 import android.content.Context
 import android.graphics.Bitmap
-import com.google.ai.edge.litert.Accelerator
 import com.google.ai.edge.litert.Environment
 import com.kvrae.hisn.domain.detection.Box
 
@@ -21,7 +20,7 @@ class FaceFinder(private val context: Context, private val environment: Environm
 
     private inner class Net(private val width: Int, private val height: Int) : AutoCloseable {
         private val model = ImageModel(
-            context, environment, "faces_${height}x$width.tflite", Accelerator.CPU,
+            context, environment, "faces_${height}x$width.tflite",
             width, height, blueFirst = true
         )
 

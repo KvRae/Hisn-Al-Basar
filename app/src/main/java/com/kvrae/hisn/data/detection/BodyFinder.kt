@@ -3,25 +3,14 @@ package com.kvrae.hisn.data.detection
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
-import android.util.Log
-import com.google.ai.edge.litert.Accelerator
 import com.google.ai.edge.litert.Environment
-import com.google.ai.edge.litert.LiteRtException
 import com.kvrae.hisn.domain.detection.Box
 import com.kvrae.hisn.domain.detection.joinBodies
 
 /** Finds whole people, also from behind. Not thread safe: use it on the same thread as [FaceFinder]. */
 class BodyFinder(context: Context, environment: Environment) : AutoCloseable {
-    private val model = try {
-        load(context, environment, Accelerator.GPU)
-    } catch (e: LiteRtException) {
-        Log.i("HisnEngine", "Finding bodies on the CPU", e)
-        load(context, environment, Accelerator.CPU)
-    }
-
-    private fun load(context: Context, environment: Environment, accelerator: Accelerator) = ImageModel(
-        context, environment, "bodies.tflite", accelerator, SIDE, SIDE,
-        blueFirst = true, background = Color.rgb(114, 114, 114)
+    private val model = ImageModel(
+        context, environment, "bodies.tflite", SIDE, SIDE, blueFirst = true, background = Color.rgb(114, 114, 114)
     )
 
     /**

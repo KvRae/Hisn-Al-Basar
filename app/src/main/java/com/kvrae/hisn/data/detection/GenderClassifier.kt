@@ -2,14 +2,13 @@ package com.kvrae.hisn.data.detection
 
 import android.content.Context
 import android.graphics.Bitmap
-import com.google.ai.edge.litert.Accelerator
 import com.google.ai.edge.litert.Environment
 import com.kvrae.hisn.domain.detection.Box
 
 /** Tells women from men by the face. Not thread safe: use it on the same thread as [FaceFinder]. */
 class GenderClassifier(context: Context, environment: Environment) : AutoCloseable {
     private val model = ImageModel(
-        context, environment, "gender.tflite", Accelerator.CPU, SIDE, SIDE, blueFirst = false
+        context, environment, "gender.tflite", SIDE, SIDE, blueFirst = false
     )
 
     /** The probability that [face] is a woman's, or null if it is too small to tell. */
