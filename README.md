@@ -21,13 +21,19 @@ adults who want help with self-control, and for parents.
 - **Banking support** covers apps that refuse to run beside an accessibility service: 5-minute
   breaks, twice in 24 hours, for one chosen app, while every other app is offline; and a list of up to five apps that are never scanned.
 - **Before uninstalling**, a page in the menu of the app's icon and under Permissions gives hope (Quran 39:53) and
-  offers help with the reason. Uninstalling is always one tap away, and the answer isn't kept.
+  offers help with the reason. Uninstalling is one tap away, unless the strong lock is on, and the answer isn't kept.
 - **Turning protection off** in the app shows five prayers first, read at the user's own pace, which gives a weak moment time to pass.
 - **Locked settings**: while protection is on, no setting can be changed. Turning protection off unlocks them all.
-  Site blocking can still be turned on at any time. The setup asks for the important choices before protection starts.
+  Site blocking can still be turned on at any time. The setup asks for the important choices before protection starts,
+  in the release on GitHub also whether to turn the strong lock on.
 - **Waiting time** is optional. Turning protection off then happens only after 1 hour, 12 hours, 1 day or 3 days,
   and can be cancelled until then. Five prayers end a wait early. Whoever switched that off can still end it with
   100 istighfar, one tap each.
+
+- **Strong lock**, only in the release on GitHub and off unless chosen. Android refuses to uninstall Hisn as soon as
+  the lock is on. While protection is also on, Hisn goes back from Android's own pages about Hisn (App info,
+  uninstalling, accessibility, device admin). It is a device admin without any rights. The lock ends
+  together with protection, and while protection is off, its own switch ends it.
 
 Three strictness levels and an optional, slower check for small images are available in the app.
 
@@ -79,9 +85,10 @@ search engine's own safe version.
 | Finding explicit content | Not measured. On 160 pages with swimwear, which is a borderline case, Strict closes 40% |
 | Blurring only women or only men (Android 14+) | Hisn goes by the face, the body and the clothes together, and by what is more likely. On made-up feed pages with pictures the models never saw, "women" still blurs something on 43% of 287 pages with a man, and nothing on 5.6% of 304 with a woman. Weaker for babies, people over 60 and sports clothes; long black robes of women can be taken for a man's. Faces behind a veil were not measured |
 | Site blocking | Works on the test phone. After a phone cleaner ends Hisn, sites were unfiltered for 2 to 18 seconds |
+| Strong lock (`direct` only) | Its rules are unit tested. Not yet tried on a phone |
 | Banking break and stopped-protection alerts | Built, not yet verified on a phone |
 | Behaviour after a restart | Built, not yet verified on a phone |
-| Screen capture on Android 7 to 10 | Built, not yet verified on a phone |
+| Screen capture on Android 7 to 10 | Built, not yet verified on a phone. That nothing is taken or kept while capture is paused is unit tested. When it pauses and resumes is not, and neither is what Android itself does |
 | Blurring pictures of people (Android 14+) | Works on test pictures, for whole bodies and also from behind. Of 600 made-up feed pages that show clothes, 22% still get a blur with "everyone", and 9% of 321 with "women"; of pages without anybody, 13% and 3%. Tiny people in the background can be missed. While a page moves, the blur follows the people on it; where that fails, the whole page is softly blurred. It trails a little, most in Chrome, so part of someone can show when a scroll starts. People who scroll into view show until Hisn has looked again, and pictures cut off by the screen edge can be missed |
 
 ### Known limitations
@@ -90,10 +97,12 @@ search engine's own safe version.
 - Content can be visible briefly before it is scanned and covered. Between scans, Hisn rests for up to
   350 ms so that the open app stays smooth. When nothing has changed for a while, it looks every 2 seconds
   instead of every second, so something that starts without any notice from the app can show a second longer.
-- Hisn can always be turned off or uninstalled in Android's settings, also during a waiting time. Google Play
-  [forbids](https://support.google.com/googleplay/android-developer/answer/9888170) preventing that, except
+- Without the strong lock, Hisn can always be turned off or uninstalled in Android's settings, also during a
+  waiting time. Google Play [forbids](https://support.google.com/googleplay/android-developer/answer/9888170) preventing that, except
   in parental control or company apps. Changing the phone's clock ends a wait early, and banking breaks
   don't have to wait.
+- The strong lock recognises Android's pages by their names and words, which differ between phones, so it can miss
+  some. It holds nothing back while Hisn isn't running, and does nothing if another app has the same name as Hisn.
 - During a banking break, pictures and videos that are already on the phone aren't checked. The other apps stay
   offline until screen checking is back on, unless the VPN is switched off in Android's settings.
 - Screens that an app protects from screenshots can't be scanned.
@@ -106,10 +115,18 @@ search engine's own safe version.
 
 ## Privacy
 
-- Screen images are checked on the phone and kept in memory only while being checked. They are
-  never saved or sent.
-- Words on the screen are only read with a separate consent. They are compared with a short list on the phone and
+- Screen images are checked on the phone and are only ever in memory, never saved or sent. On Android 11 and later,
+  each one is dropped after its check.
+- On Android 7 to 10, Android delivers the images through screen capture, and only while Hisn may check the app in
+  front. While an app is being checked, the newest image stays in memory until the next check takes it or a newer one
+  replaces it. As soon as Hisn notices the home screen, the settings, Hisn itself or a never-scanned app in front, it
+  detaches the capture and drops that image. The same happens during a break and when the accessibility service is off.
+- Reading the words on the screen is part of the first consent. Only people who agreed before Hisn could do this, or
+  who switch it back on, are asked about it separately. The words are compared with a short list on the phone and
   forgotten: never saved, logged or sent. Password fields and the field being typed in are not read.
+- While the strong lock and protection are on, Hisn compares the words on the pages of Android's settings, its package
+  installer and Xiaomi's security app with its own name and a few labels, also without that consent. The page of the
+  lock says so. Nothing of it is kept.
 - Recent scan results (app name, time and result, no images) are kept in memory only.
 - When site blocking is on, site names are checked on the phone. Those that aren't blocked are looked up by the
   phone's own network, as without Hisn. Hisn sends them to nobody else, doesn't log them and can't see page contents.
@@ -133,13 +150,29 @@ Screen protection and site blocking each ask for consent before they start.
 git clone https://github.com/KvRae/Hisn.git
 cd Hisn
 
-./gradlew :app:assembleDebug                               # build
-./gradlew :app:assembleFast                                # optimised like the release, to judge speed
-./gradlew :app:installDebug                                # install on a connected phone
-./gradlew :domain:test :app:testDebugUnitTest :sites:testDebugUnitTest  # unit tests
-./gradlew :app:lintDebug :sites:lintDebug                  # lint
-./gradlew :app:connectedDebugAndroidTest                   # tests that need a phone
+./gradlew :app:assembleStoreDebug                          # build
+./gradlew :app:assembleStoreFast                           # optimised like the release, to judge speed
+./gradlew :app:installDirectDebug                          # install on a connected phone
+./gradlew :domain:test :app:testStoreDebugUnitTest :app:testDirectDebugUnitTest :sites:testDebugUnitTest  # unit tests
+./gradlew :app:lintStoreDebug :app:lintDirectDebug :sites:lintDebug  # lint
+./gradlew :app:connectedStoreDebugAndroidTest              # tests that need a phone
 ```
+
+There are two builds of the app, and one replaces the other on a phone:
+
+| Name | For | Difference |
+| --- | --- | --- |
+| `store` | Huawei AppGallery, later Google Play | Never gets in the way of uninstalling. Only the unused name of the setting, `strongLock`, is in its code |
+| `direct` | The [release on GitHub](https://github.com/KvRae/hisn-website/releases/latest), in the public repository of the website. There is none yet | Offers the optional strong lock. All of it is in `app/src/direct` |
+
+```sh
+./gradlew :app:bundleStoreRelease                          # app/build/outputs/bundle/storeRelease/
+./gradlew :app:assembleStoreRelease                        # app/build/outputs/apk/store/release/
+./gradlew :app:assembleDirectRelease                       # app/build/outputs/apk/direct/release/
+```
+
+The version is in `version.properties`. A release is signed if `HISN_KEYSTORE_FILE`, `HISN_KEYSTORE_PASSWORD`,
+`HISN_KEY_ALIAS` and `HISN_KEY_PASSWORD` are set in the environment, and stays unsigned otherwise.
 
 To try the cover without explicit content, turn protection on in a debug build, open an app that is scanned and
 run:
@@ -160,7 +193,9 @@ app/                 The app: package com.kvrae.hisn
   capture/           Accessibility service, screen watcher, screenshots
   blocking/          Screen cover and blur
   guard/, setup/     Alerts, and shortcuts to Android's settings screens
+  channel/           What differs between the store build and the one for GitHub
   ui/                Compose screens and the ViewModel, one folder per section
+app/src/direct/      The strong lock, only in the build for GitHub
 sites/               Site blocking: DNS-only VPN, rules and blocklist
 tools/               Blocklist generator, model training and conversion
 ```

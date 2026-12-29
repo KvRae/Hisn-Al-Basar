@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.kvrae.hisn.R
+import com.kvrae.hisn.channel.strongLock
 import com.kvrae.hisn.domain.setup.PhoneSettings
 import com.kvrae.hisn.domain.setup.SetupStep
 import com.kvrae.hisn.setup.SetupScreens
@@ -33,7 +34,7 @@ import kotlinx.coroutines.delay
 @Composable
 fun PermissionsPage(
     state: DashboardState, steps: List<SetupStep>, phone: PhoneSettings, sites: SiteBlockingControl,
-    onLeave: () -> Unit, onSites: () -> Unit,
+    onLeave: () -> Unit, onLicences: () -> Unit, onSites: () -> Unit,
 ) = Page(
     stringResource(R.string.permissions_title), stringResource(R.string.permissions_explanation)
 ) {
@@ -72,6 +73,7 @@ fun PermissionsPage(
             if (sites.problem != null) R.string.not_working else onOff(sites.works),
             onClick = onSites
         )
+        strongLock.Entry(state.settings)
     }
     Surface(shape = MaterialTheme.shapes.large, color = Deep, contentColor = Color.White) {
         Column(
@@ -87,6 +89,7 @@ fun PermissionsPage(
     TextButton(onLeave, Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.leave_shortcut), color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
+    AboutLinks(onLicences)
 }
 
 private fun onOff(on: Boolean) = if (on) R.string.on else R.string.off

@@ -18,11 +18,13 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.kvrae.hisn.R
 import com.kvrae.hisn.capture.ProtectionService
+import com.kvrae.hisn.channel.strongLock
 import com.kvrae.hisn.data.detection.ScanEngine
 import com.kvrae.hisn.data.settings.SettingsStore
 import com.kvrae.hisn.domain.detection.EngineState
 import com.kvrae.hisn.domain.protection.Alert
 import com.kvrae.hisn.domain.protection.alertFor
+import com.kvrae.hisn.setup.Leaving
 import com.kvrae.hisn.setup.SetupScreens
 import com.kvrae.hisn.sites.SiteBlocking
 import java.util.Date
@@ -87,7 +89,8 @@ object ProtectionAlerts {
                 alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, now + REMIND_EVERY_MS, check)
                 notify(
                     context, STOPPED_CHANNEL, context.getString(R.string.stopped_title),
-                    context.getString(R.string.model_missing_body), appInfoAction(context), remind
+                    context.getString(R.string.model_missing_body),
+                    if (strongLock.holds(settings)) leaveAction(context) else appInfoAction(context), remind
                 )
             }
         }
@@ -98,6 +101,9 @@ object ProtectionAlerts {
 
     private fun appInfoAction(context: Context) =
         action(context, 2, R.string.app_info, SetupScreens.appInfoIntent(context))
+
+    /** The strong lock leads out of the app info. Installing Hisn again starts with turning protection off. */
+    private fun leaveAction(context: Context) = action(context, 3, R.string.leave_shortcut, Leaving.page(context))
 
     private fun action(context: Context, id: Int, label: Int, intent: Intent) =
         NotificationCompat.Action(

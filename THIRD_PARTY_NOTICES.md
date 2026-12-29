@@ -1,10 +1,13 @@
 # Third-party notices
 
+The app shows the same on its page "Licences", from `app/src/main/java/com/kvrae/hisn/ui/licences/Credit.kt`. Change
+both together.
+
 ## Files included in this repository
 
 ### NSFW detection model
 
-- File: `app/src/main/assets/nsfw_v1_2_0.tflite`
+- File: `app/src/main/assets/nsfw_v1_2_0.tflite`, unchanged (`saved_model.tflite` of the release)
 - Source: [GantMan/nsfw_model, release 1.2.0](https://github.com/GantMan/nsfw_model/releases/tag/1.2.0)
 - Licence: MIT, Copyright (c) 2020 The nsfw_model Developers
 - Full text: [`app/src/main/assets/licenses/nsfw_model.txt`](app/src/main/assets/licenses/nsfw_model.txt)
@@ -31,7 +34,7 @@ TensorFlow. Hisn contains only the trained model, not that code.
 
 ### Body detection model
 
-- File: `app/src/main/assets/bodies.tflite`
+- File: `app/src/main/assets/bodies.tflite`, unchanged
 - Source: [YOLOX-Nano for LiteRT](https://huggingface.co/litert-community/yolox-nano-litert), from
   [Megvii YOLOX](https://github.com/Megvii-BaseDetection/YOLOX)
 - Licence: Apache License 2.0, Copyright (c) 2021-2022 Megvii Inc.
@@ -43,6 +46,7 @@ TensorFlow. Hisn contains only the trained model, not that code.
 - Training pictures: [FairFace](https://github.com/joojs/fairface) by Kimmo Kärkkäinen and Jungseock
   Joo, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). They were cropped,
   resized and altered at random for training, and are not included.
+- Full text: [`app/src/main/assets/licenses/cc_by_4_0.txt`](app/src/main/assets/licenses/cc_by_4_0.txt)
 - Starting weights: [mobilenetv3_small_100.lamb_in1k](https://huggingface.co/timm/mobilenetv3_small_100.lamb_in1k)
   from timm, Apache License 2.0, changed by further training
 - Full text: [`app/src/main/assets/licenses/timm.txt`](app/src/main/assets/licenses/timm.txt)
@@ -54,6 +58,8 @@ TensorFlow. Hisn contains only the trained model, not that code.
   Its boxes and labels by Google LLC are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
   and its pictures are listed as [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). They were
   cropped, resized and altered at random for training, and are not included.
+- Full texts: [`cc_by_4_0.txt`](app/src/main/assets/licenses/cc_by_4_0.txt) and
+  [`cc_by_2_0.txt`](app/src/main/assets/licenses/cc_by_2_0.txt)
 - Starting weights: [mobilenetv3_large_100.ra_in1k](https://huggingface.co/timm/mobilenetv3_large_100.ra_in1k)
   from timm, Apache License 2.0, changed by further training
 - Full text: [`app/src/main/assets/licenses/timm.txt`](app/src/main/assets/licenses/timm.txt)
@@ -79,6 +85,7 @@ TensorFlow. Hisn contains only the trained model, not that code.
   drawn with `tools/draw_logo.py`. The font itself is not included.
 - Source: [Noto Nastaliq Urdu](https://github.com/notofonts/nastaliq), Copyright 2022 The Noto Project Authors
 - Licence: SIL Open Font License 1.1
+- Full text: [`app/src/main/assets/licenses/noto_nastaliq.txt`](app/src/main/assets/licenses/noto_nastaliq.txt)
 
 ### Adult-site blocklist
 
@@ -88,7 +95,8 @@ TensorFlow. Hisn contains only the trained model, not that code.
 - Full text: [`sites/src/main/assets/licenses/stevenblack_hosts.txt`](sites/src/main/assets/licenses/stevenblack_hosts.txt)
 
 That list is merged from these, checked on 2026-12-29. Only hashes of the names are included, names inside
-another listed name were dropped, and a few large shared services were taken out.
+another listed name were dropped, and a few large shared services were taken out. The licence texts are in
+`sites/src/main/assets/licenses/`, and CC BY 4.0 is in `app/src/main/assets/licenses/cc_by_4_0.txt`.
 
 | Source | Licence |
 | --- | --- |
@@ -109,7 +117,17 @@ another listed name were dropped, and a few large shared services were taken out
 - Source: [Gradle](https://github.com/gradle/gradle)
 - Licence: Apache License 2.0
 
+### Notices of LiteRT
+
+- File: `app/src/main/assets/licenses/litert_notices.txt`, the unchanged `THIRD_PARTY_NOTICE.txt` of LiteRT 2.3.2, taken
+  from `litert-2.3.2.aar`. `litert-api` ships the same file. The app shows it from the card of LiteRT.
+- What it is: the licences of the parts inside LiteRT's own libraries, such as Abseil, Eigen, FlatBuffers and XNNPACK,
+  as LiteRT lists them. Among them is the Mozilla Public License 2.0.
+- When the version of LiteRT changes, take the file from the new `.aar` again.
+
 ## Libraries downloaded by the build
+
+The text of the Apache License 2.0 is in `app/src/main/assets/licenses/apache_2_0.txt`.
 
 Main direct dependencies, with the licence each one declares. Versions are in
 `gradle/libs.versions.toml`. This is not a complete list of transitive dependencies. LiteRT also asks for Google
@@ -117,7 +135,8 @@ Play libraries, which have their own terms; the build leaves them out.
 
 | Library | Licence |
 | --- | --- |
-| Kotlin and kotlinx.coroutines | Apache License 2.0 |
+| Kotlin, kotlinx.coroutines and kotlinx.serialization | Apache License 2.0 |
 | AndroidX and Jetpack Compose | Apache License 2.0 |
 | [LiteRT](https://github.com/google-ai-edge/LiteRT) | Apache License 2.0 |
+| Guava, Error Prone, J2ObjC and JSpecify annotations (brought along by others) | Apache License 2.0 |
 | JUnit 4 (tests only) | Eclipse Public License 1.0 |

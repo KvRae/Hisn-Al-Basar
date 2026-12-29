@@ -17,23 +17,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.kvrae.hisn.R
+import com.kvrae.hisn.channel.strongLock
 import com.kvrae.hisn.domain.protection.BreakPolicy
 import com.kvrae.hisn.domain.settings.Language
 import com.kvrae.hisn.domain.setup.SetupStep
@@ -44,7 +39,6 @@ import com.kvrae.hisn.ui.dashboard.DashboardState
 import com.kvrae.hisn.ui.people.label
 import com.kvrae.hisn.ui.strictness.label
 import com.kvrae.hisn.ui.theme.Deep
-import com.kvrae.hisn.ui.waiting.hours
 
 /** Whether the user is protected, and the four things they can change, each on its own page. */
 @Composable
@@ -60,7 +54,7 @@ fun Home(
     val settings = state.settings
     val status = state.status(next)
     val left = BreakPolicy.left(settings.breakStarts, state.now)
-    Hero(status, settings.breakUntil, settings.language, onLanguage) { onFix(status) }
+    Hero(status, status.fix(strongLock.holds(settings)), settings.breakUntil, settings.language, onLanguage) { onFix(status) }
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         WaitingCard(settings.waiting, state.now) { onOpen(Place.WAITING) }
         if (status == Status.PROTECTED && next != null) OpenStep(onSetup)
@@ -132,23 +126,4 @@ private fun OpenStep(onSetup: () -> Unit) = Surface(
             Text(stringResource(R.string.setup_finish))
         }
     }
-}
-
-@Composable
-private fun TurnOff(
-    waitHours: Int, onTurnOff: () -> Unit, onStopPage: () -> Unit, modifier: Modifier,
-) {
-    var asking by rememberSaveable { mutableStateOf(false) }
-    TextButton({ if (waitHours == 0) onStopPage() else asking = true }, modifier) {
-        Text(stringResource(R.string.turn_off), color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-    if (asking) AlertDialog(
-        onDismissRequest = { asking = false },
-        title = { Text(stringResource(R.string.turn_off_question)) },
-        text = { Text(stringResource(R.string.turn_off_wait, hours(waitHours))) },
-        confirmButton = { Button({ asking = false }) { Text(stringResource(R.string.stay_protected)) } },
-        dismissButton = {
-            TextButton({ asking = false; onTurnOff() }) { Text(stringResource(R.string.turn_off)) }
-        }
-    )
 }

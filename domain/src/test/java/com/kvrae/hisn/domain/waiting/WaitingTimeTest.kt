@@ -49,6 +49,7 @@ class WaitingTimeTest {
             { it.copy(blurTarget = BlurTarget.WOMEN) }, { it.copy(trustedApps = emptySet()) },
             { it.copy(trustedApps = setOf("bank", "other")) }, { it.copy(waitHours = 0) },
             { it.copy(waitHours = 72) }, { it.copy(prayersEndWait = true) },
+            { it.copy(strongLock = true) },
         )
         for (settings in listOf(day, day.copy(waitHours = 0))) for (change in changes) {
             if (change(settings) != settings) assertEquals(settings, settings.change(change = change))
@@ -67,6 +68,20 @@ class WaitingTimeTest {
         assertEquals(listOf(Choice.PROTECTION), asked.waiting.map { it.choice })
         assertEquals(day, asked.copy(waiting = emptyList()))
         assertEquals(day.copy(enabled = false), asked.later(24))
+    }
+
+    @Test fun theStrongLockEndsWithProtection() {
+        val locked = day.copy(strongLock = true)
+        assertTrue("not by itself", locked.change { it.copy(strongLock = false) }.strongLock)
+        assertFalse(locked.copy(waitHours = 0).change { it.copy(enabled = false) }.strongLock)
+        val asked = locked.change { it.copy(enabled = false) }
+        assertTrue("still on while waiting", asked.strongLock)
+        assertFalse(asked.later(24).strongLock)
+    }
+
+    @Test fun turningProtectionOnKeepsTheStrongLock() {
+        val chosen = day.copy(enabled = false).change { it.copy(strongLock = true) }
+        assertTrue(chosen.change { it.copy(enabled = true) }.strongLock)
     }
 
     @Test fun wishesOfAnOlderVersionStillHappen() {

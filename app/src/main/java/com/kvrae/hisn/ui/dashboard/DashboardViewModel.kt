@@ -17,6 +17,7 @@ import com.kvrae.hisn.domain.settings.Language
 import com.kvrae.hisn.domain.settings.Settings
 import com.kvrae.hisn.domain.settings.SettingsRepository
 import com.kvrae.hisn.domain.waiting.WaitingTime
+import com.kvrae.hisn.guard.WaitKeeper
 import com.kvrae.hisn.sites.SiteBlocking
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -76,11 +77,9 @@ class DashboardViewModel(app: Application) : AndroidViewModel(app) {
         update { it.copy(readText = agreed) }
     }
 
-    fun setProtection(on: Boolean): Boolean {
-        val done = update { it.copy(enabled = on) }
-        if (done && !on) ScreenCaptureService.stop(getApplication())
-        return done
-    }
+    /** Returns false if turning it off has to wait. */
+    fun setProtection(on: Boolean): Boolean =
+        if (on) update { it.copy(enabled = true) } else WaitKeeper.turnOff(getApplication())
 
     /**
      * Screen checking only stops once every app except [app] is offline, and they stay offline until

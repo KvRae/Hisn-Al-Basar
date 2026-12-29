@@ -40,6 +40,7 @@ class ScreenWatcher(
     private val apps = VisibleApps(service)
     private val closer = AppCloser(service, apps)
     private val blur = PeopleBlur(service)
+    private val captureSwitch = CaptureSwitch(service, apps, repository)
     private val strikes = StrikeTracker()
     private val changes = Channel<Unit>(Channel.CONFLATED)
     private val scrolls = Channel<Unit>(Channel.CONFLATED)
@@ -75,7 +76,13 @@ class ScreenWatcher(
     }
 
     /** Call when a window opens, moves or closes. */
-    fun onWindowsChanged() = blur.onWindowsChanged()
+    fun onWindowsChanged() {
+        blur.onWindowsChanged()
+        captureSwitch.onWindowsChanged()
+    }
+
+    /** Call when an app shows another page, or another app comes to the front. */
+    fun onPageOpened() = captureSwitch.onWindowsChanged()
 
     /** Watches until cancelled. Use on the main thread. */
     suspend fun watch() = coroutineScope {
@@ -87,6 +94,7 @@ class ScreenWatcher(
             }
         }
         launch { watchWords() }
+        launch { captureSwitch.run() }
         watchChanges()
     }
 
@@ -135,6 +143,7 @@ class ScreenWatcher(
     private suspend fun check() {
         val settings = repository.settings.value
         val app = apps.toScan(settings.trustedApps)
+        captureSwitch.follow(app)
         blur.clearUnlessFor(app)
         suspicion.forgetUnlessFor(app)
         if (app == null) return

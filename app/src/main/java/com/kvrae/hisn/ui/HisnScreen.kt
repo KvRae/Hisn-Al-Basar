@@ -8,14 +8,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kvrae.hisn.R
-import com.kvrae.hisn.setup.Leaving
 import com.kvrae.hisn.ui.dashboard.DashboardViewModel
 import com.kvrae.hisn.ui.disclosure.TextDisclosure
-import com.kvrae.hisn.ui.leaving.LeavePage
+import com.kvrae.hisn.ui.leaving.LeaveFlow
 import com.kvrae.hisn.ui.opening.WrittenPage
 
 /**
@@ -36,18 +34,12 @@ fun HisnScreen(opening: Boolean, leaving: Boolean, viewModel: DashboardViewModel
 /** The app, or the first start as long as the user hasn't agreed to it. */
 @Composable
 private fun AppOrWelcome(leavingAtFirst: Boolean, viewModel: DashboardViewModel) {
-    val context = LocalContext.current
     val state by viewModel.state.collectAsStateWithLifecycle()
     var leaving by rememberSaveable { mutableStateOf(leavingAtFirst) }
     var start by rememberSaveable { mutableStateOf(Place.HOME) }
     if (leaving) {
         StatusBarIcons(onDark = true)
-        LeavePage(
-            canChange = state.settings.consented,
-            onOpen = { start = it; leaving = false },
-            onUninstall = { Leaving.uninstall(context) },
-            onKeep = { start = Place.HOME; leaving = false },
-        )
+        LeaveFlow(state.settings, onTurnOff = { viewModel.setProtection(false) }) { start = it; leaving = false }
     } else if (state.settings.consented && state.settings.readText == null) {
         StatusBarIcons(onDark = false)
         Surface {

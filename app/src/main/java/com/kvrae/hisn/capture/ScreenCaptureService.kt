@@ -32,15 +32,18 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/** Screen capture for Android 7-10, where accessibility services can't take screenshots. */
+/**
+ * Screen capture for Android 7-10, where accessibility services can't take screenshots. Android only delivers
+ * pictures between [resume] and [pause], so nothing is captured of apps that aren't checked.
+ */
 class ScreenCaptureService : Service() {
     private var projection: MediaProjection? = null
     private var display: VirtualDisplay? = null
-    private var reader: ImageReader? = null
     private var thread: HandlerThread? = null
 
-    private val lock = Any()
-    private var latest: Image? = null // guarded by lock
+    private val gate = FrameGate<Image>(::connect, ::disconnect)
+    private var newReader: (() -> ImageReader)? = null
+    private var reader: ImageReader? = null // guarded by the gate
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -77,50 +80,54 @@ class ScreenCaptureService : Service() {
         val width = (metrics.widthPixels * scale).toInt()
         val height = (metrics.heightPixels * scale).toInt()
 
-        val imageReader = ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 3)
-        reader = imageReader
-        // Drain continuously: a full queue would leave us scanning outdated frames.
-        imageReader.setOnImageAvailableListener({ source ->
-            synchronized(lock) {
-                if (reader == null) return@synchronized
-                source.acquireLatestImage()?.let { image ->
-                    latest?.close()
-                    latest = image
-                }
+        newReader = {
+            ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 3).apply {
+                // Drain continuously: a full queue would leave us scanning outdated frames.
+                setOnImageAvailableListener({ source ->
+                    gate.offer { if (source === reader) source.acquireLatestImage() else null }
+                }, handler)
             }
-        }, handler)
+        }
+        // Without a surface, nothing is drawn yet.
         display = mediaProjection.createVirtualDisplay(
             "hisn", width, height, metrics.densityDpi,
-            DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, imageReader.surface, null, handler
+            DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, null, null, handler
         )
         _running.value = this
     }
 
+    /** Call while an app may be checked. Android then draws the whole screen anew, also if nothing on it moves. */
+    fun resume() = gate.open()
+
+    /** Call while nothing may be checked. The last frame is dropped, with the memory it was in. */
+    fun pause() = gate.close()
+
+    private fun connect() {
+        val new = newReader?.invoke() ?: return
+        reader = new
+        display?.surface = new.surface
+    }
+
+    private fun disconnect() {
+        display?.surface = null
+        reader?.close()
+        reader = null
+    }
+
     /** The newest frame, or null if the screen hasn't changed since the last call. */
-    fun takeFrame(): Bitmap? = synchronized(lock) {
-        val image = latest ?: return null
-        latest = null
-        image.use {
-            val plane = it.planes[0]
-            // Rows may be padded; the extra columns are cropped away.
-            val padded = Bitmap.createBitmap(
-                plane.rowStride / plane.pixelStride, it.height, Bitmap.Config.ARGB_8888
-            )
-            padded.copyPixelsFromBuffer(plane.buffer)
-            if (padded.width == it.width) padded
-            else Bitmap.createBitmap(padded, 0, 0, it.width, it.height)
-        }
+    suspend fun takeFrame(): Bitmap? = gate.take(FIRST_FRAME_MS) {
+        val plane = it.planes[0]
+        // Rows may be padded; the extra columns are cropped away.
+        val padded = Bitmap.createBitmap(plane.rowStride / plane.pixelStride, it.height, Bitmap.Config.ARGB_8888)
+        padded.copyPixelsFromBuffer(plane.buffer)
+        if (padded.width == it.width) padded
+        else Bitmap.createBitmap(padded, 0, 0, it.width, it.height).also { padded.recycle() }
     }
 
     override fun onDestroy() {
         _running.value = null
+        gate.end()
         display?.release()
-        synchronized(lock) {
-            latest?.close()
-            latest = null
-            reader?.close()
-            reader = null
-        }
         projection?.stop()
         thread?.quitSafely()
         super.onDestroy()
@@ -153,6 +160,9 @@ class ScreenCaptureService : Service() {
         private const val EXTRA_DATA = "data"
         private const val CHANNEL = "protection"
         private const val TARGET_SHORT_SIDE = 540f
+
+        /** Far longer than Android needs to draw the screen once. */
+        private const val FIRST_FRAME_MS = 500L
 
         private val _running = MutableStateFlow<ScreenCaptureService?>(null)
         val running: StateFlow<ScreenCaptureService?> = _running.asStateFlow()

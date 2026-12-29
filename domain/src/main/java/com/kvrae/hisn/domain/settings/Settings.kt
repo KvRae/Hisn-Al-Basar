@@ -36,6 +36,8 @@ data class Settings(
     /** A few prayers end a wait early. Otherwise it takes a hundred istighfar. */
     val prayersEndWait: Boolean = true,
     val waiting: List<WaitingChange> = emptyList(),
+    /** Only in the build for GitHub: hold back uninstalling and Android's own switches. Ends with protection. */
+    val strongLock: Boolean = false,
 ) {
     val active get() = consented && enabled
     val blurRule get() = BlurRule(blurTarget, small = blurSmall, wide = blurWide)

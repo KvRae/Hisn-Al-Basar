@@ -11,12 +11,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -26,12 +22,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kvrae.hisn.capture.ScreenCaptureService
+import com.kvrae.hisn.channel.strongLock
 import com.kvrae.hisn.domain.detection.EngineState
 import com.kvrae.hisn.domain.settings.Settings
 import com.kvrae.hisn.domain.setup.SetupStep
@@ -48,6 +43,7 @@ import com.kvrae.hisn.ui.dashboard.DashboardState
 import com.kvrae.hisn.ui.dashboard.DashboardViewModel
 import com.kvrae.hisn.ui.home.Home
 import com.kvrae.hisn.ui.home.Status
+import com.kvrae.hisn.ui.licences.LicencesPage
 import com.kvrae.hisn.ui.opening.Dua
 import com.kvrae.hisn.ui.opening.WrittenPage
 import com.kvrae.hisn.ui.people.BlurLookPage
@@ -78,7 +74,7 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel, start: Pla
         onTurnedOn = { place = Place.DUA },
     )
     val home = { place = Place.HOME }
-    BackHandler(place != Place.HOME) { place = if (place == Place.BLUR_LOOK) Place.PEOPLE else Place.HOME }
+    BackHandler(place != Place.HOME) { place = place.parent }
 
     var phone by remember { mutableStateOf(readPhoneSettings(context)) }
     // Whenever the user comes back from Android's settings, and now and then while both are visible.
@@ -123,7 +119,8 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel, start: Pla
                         onFix = { status ->
                             when (status) {
                                 Status.ON_BREAK -> SetupScreens.openAccessibility(context)
-                                Status.MODEL_MISSING -> SetupScreens.openAppInfo(context)
+                                Status.MODEL_MISSING ->
+                                    if (strongLock.holds(state.settings)) onLeave() else SetupScreens.openAppInfo(context)
                                 else -> {
                                     viewModel.setProtection(true)
                                     showSetup = true
@@ -142,7 +139,8 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel, start: Pla
                         }
                     }
                     Place.PERMISSIONS ->
-                        PermissionsPage(state, steps, phone, sites, onLeave) { place = Place.SITES }
+                        PermissionsPage(state, steps, phone, sites, onLeave, { place = Place.LICENCES }) { place = Place.SITES }
+                    Place.LICENCES -> LicencesPage { place = Place.PERMISSIONS }
                     Place.STRICTNESS -> StrictnessPage(state.settings, update, home)
                     Place.PEOPLE -> PeoplePage(state.settings, update, home, onLook = { place = Place.BLUR_LOOK })
                     Place.BLUR_LOOK -> BlurLookPage(state.settings, update) { place = Place.PEOPLE }
@@ -182,17 +180,5 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel, start: Pla
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun Tabs(current: Place, onOpen: (Place) -> Unit) = NavigationBar {
-    Place.entries.filter { it.isTab }.forEach { tab ->
-        NavigationBarItem(
-            selected = tab == current,
-            onClick = { onOpen(tab) },
-            icon = { Icon(painterResource(tab.icon), null) },
-            label = { Text(stringResource(tab.label)) }
-        )
     }
 }

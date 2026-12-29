@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <queries>
+        <!-- To know how this phone writes the question before uninstalling. -->
+        <package android:name="com.android.packageinstaller" />
+        <package android:name="com.google.android.packageinstaller" />
+    </queries>
+
+    <application>
+        <!-- Only Android itself holds this permission. -->
+        <receiver
+            android:name=".lock.LockAdmin"
+            android:description="@string/lock_admin_explanation"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <meta-data
+                android:name="android.app.device_admin"
+                android:resource="@xml/lock_admin" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+            </intent-filter>
+        </receiver>
+
+        <activity
+            android:name=".lock.LockActivity"
+            android:exported="false"
+            android:label="@string/app_name"
+            android:theme="@style/Theme.Hisn" />
+
+        <!-- In a task of its own, so that closing it leads back to where the user was. -->
+        <activity
+            android:name=".lock.HeldBackActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:label="@string/app_name"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Hisn" />
+    </application>
+</manifest>

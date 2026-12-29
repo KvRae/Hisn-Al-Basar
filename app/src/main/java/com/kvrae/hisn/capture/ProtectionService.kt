@@ -6,6 +6,7 @@ import android.os.Build
 import android.view.accessibility.AccessibilityEvent
 import com.kvrae.hisn.MainActivity
 import com.kvrae.hisn.blocking.StripScroll
+import com.kvrae.hisn.channel.strongLock
 import com.kvrae.hisn.data.settings.SettingsStore
 import com.kvrae.hisn.domain.detection.WarningLabels
 import com.kvrae.hisn.sites.SiteBlocking
@@ -31,6 +32,7 @@ import kotlinx.coroutines.launch
 class ProtectionService : AccessibilityService() {
     private var scope: CoroutineScope? = null
     private var watcher: ScreenWatcher? = null
+    private var lock: ((AccessibilityEvent) -> Unit)? = null
 
     override fun onServiceConnected() {
         stop()
@@ -49,6 +51,7 @@ class ProtectionService : AccessibilityService() {
         )
         watcher = newWatcher
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).also {
+            lock = strongLock.watch(this, it)
             it.launch {
                 settings.settings.map { s -> s.active }.distinctUntilChanged()
                     .collectLatest { active -> if (active) newWatcher.watch() }
@@ -57,6 +60,7 @@ class ProtectionService : AccessibilityService() {
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        if (event != null) lock?.invoke(event)
         // Our own blur also causes these, so they must not start a scan.
         if (event?.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED) {
             watcher?.onWindowsChanged()
@@ -65,6 +69,7 @@ class ProtectionService : AccessibilityService() {
         val app = event?.packageName?.toString()
         // Hisn never checks itself, and this runs on the thread that draws its pages.
         if (app == packageName && event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
+        if (event?.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) watcher?.onPageOpened()
         // Text fields also report scrolling, while the user types.
         val scrolled = event?.eventType == AccessibilityEvent.TYPE_VIEW_SCROLLED &&
             event.className?.contains("EditText") != true
@@ -102,6 +107,7 @@ class ProtectionService : AccessibilityService() {
         scope?.cancel()
         scope = null
         watcher = null
+        lock = null
         _connected.value = false
         if (instance === this) instance = null
     }

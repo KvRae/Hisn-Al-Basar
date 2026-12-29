@@ -9,3 +9,6 @@ gradlew text eol=lf
 *.jar binary
 *.webp binary
 *.png binary
+
+# As LiteRT ships it, down to the last byte.
+app/src/main/assets/licenses/litert_notices.txt -text

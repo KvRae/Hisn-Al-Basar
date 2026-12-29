@@ -48,6 +48,15 @@ object WaitKeeper {
         return next
     }
 
+    /** What the user wants. With a waiting time, this only starts the wait. Returns whether protection is off now. */
+    fun turnOff(context: Context): Boolean {
+        val store = SettingsStore.get(context)
+        store.update { WaitingTime.guard(it, it.copy(enabled = false), System.currentTimeMillis()) }
+        if (store.settings.value.enabled) return false
+        ScreenCaptureService.stop(context)
+        return true
+    }
+
     /** The user ended the wait early. */
     fun applyAll(context: Context) = apply(context, SettingsStore.get(context).settings.value.waiting)
 

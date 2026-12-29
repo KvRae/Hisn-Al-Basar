@@ -1,5 +1,6 @@
 package com.kvrae.hisn.ui.home
 
+import com.kvrae.hisn.R
 import com.kvrae.hisn.domain.detection.EngineState
 import com.kvrae.hisn.domain.settings.Settings
 import com.kvrae.hisn.domain.setup.SetupStep
@@ -28,6 +29,16 @@ class StatusTest {
 
     @Test fun withoutAModelNothingIsProtected() =
         assertEquals(Status.MODEL_MISSING, status(engine = EngineState.Failed("no model")))
+
+    /** The strong lock goes back from the app info, so nobody may be sent there. */
+    @Test fun aMissingModelLeadsToAPageThatStaysOpen() {
+        assertEquals(R.string.app_info, Status.MODEL_MISSING.fix(holds = false))
+        assertEquals(R.string.leave_shortcut, Status.MODEL_MISSING.fix(holds = true))
+    }
+
+    @Test fun theLockChangesNoOtherAdvice() {
+        for (status in Status.entries - Status.MODEL_MISSING) assertEquals(status.fix(false), status.fix(true))
+    }
 
     @Test fun aServiceThatIsStillConnectingDoesNotProtectYet() =
         assertEquals(Status.STARTING, status(serviceOn = false, engine = EngineState.Ready))

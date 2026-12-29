@@ -1,0 +1,28 @@
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ar">
+    <string name="licences">التراخيص</string>
+    <string name="privacy">سياسة الخصوصية</string>
+    <string name="privacy_address">https://kvrae.tech/hisn-website/privacy/</string>
+    <string name="licences_title">ما صنعه الآخرون</string>
+    <string name="licences_explanation">بُني «حصن» بهذه الأجزاء. شكرًا لكل من صنعها وشاركها. نصوص التراخيص بالإنجليزية كما كتبها أصحابها.</string>
+    <string name="licence_read">قراءة الترخيص: %1$s</string>
+    <string name="credits_models">التعرّف على الصور</string>
+    <string name="credits_sites">قائمة المواقع المحجوبة</string>
+    <string name="credits_fonts">الخطوط</string>
+    <string name="credits_software">البرمجيات</string>
+    <string name="credit_nsfw">يلقي النظرة الأولى على الصور. دون تغيير.</string>
+    <string name="credit_second_opinion">يحكم على ما وجدته النظرة الأولى. حُوّل ليعمل على الهواتف، وصُغّر بتخزين أرقامه في 8 بتات.</string>
+    <string name="credit_faces">يجد الوجوه. حُوّل ليعمل على الهواتف، لشكلين من الشاشات.</string>
+    <string name="credit_bodies">يجد الأشخاص. نسخة litert-community للهواتف، دون تغيير.</string>
+    <string name="credit_fairface">صور تعلّم منها نموذج «حصن» التمييز بين النساء والرجال. قُصّت وغُيّر حجمها وعُدّلت عشوائيًا لهذا الغرض، وليست داخل التطبيق.</string>
+    <string name="credit_open_images">صور أشخاص وملابس وأشياء تعلّم منها نموذج «حصن» الخاص بالأشخاص. الإطارات والتسميات برخصة CC BY 4.0، والصور مدرجة برخصة CC BY 2.0. قُصّت وغُيّر حجمها وعُدّلت عشوائيًا لهذا الغرض، وليست داخل التطبيق.</string>
+    <string name="credit_timm">نقطة البداية لنموذجَي «حصن»، وتغيّرت بتدريب إضافي.</string>
+    <string name="credit_stevenblack">القائمة التي صُنعت منها قائمة «حصن»، وهي تجمع القوائم التالية. ما تغيّر: لا يوجد في التطبيق إلا بصمات الأسماء، وحُذفت الأسماء الداخلة في اسم آخر مدرج، وأُزيلت بعض الخدمات الكبيرة المشتركة.</string>
+    <string name="credit_list">جزء من القائمة السابقة، بالتغييرات نفسها.</string>
+    <string name="credit_clefspeare">جزء من القائمة السابقة، بالتغييرات نفسها. برخصة MIT كما تذكر القائمة نفسها.</string>
+    <string name="credit_brijraj">جزء من القائمة السابقة، بالتغييرات نفسها. برخصة CC BY 4.0 بحسب StevenBlack/hosts، والمشروع نفسه لا يذكر رخصة.</string>
+    <string name="credit_readex">كل النصوص العادية. وزنان ثابتان مأخوذان من الخط المتغيّر.</string>
+    <string name="credit_amiri">الآيات والأدعية. دون تغيير.</string>
+    <string name="credit_nastaliq">رُسمت كلمة الشعار من حروفه. الخط نفسه ليس داخل التطبيق.</string>
+    <string name="credit_litert">يشغّل النماذج على هذا الهاتف. دون تغيير، ومن غير مكتبات Google Play التي يطلبها.</string>
+    <string name="credit_library">أجزاء بُني بها التطبيق. دون تغيير.</string>
+</resources>

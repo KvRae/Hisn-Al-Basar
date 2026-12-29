@@ -1,0 +1,28 @@
+<resources>
+    <string name="licences">Licences</string>
+    <string name="privacy">Privacy policy</string>
+    <string name="privacy_address">https://kvrae.tech/hisn-website/en/privacy/</string>
+    <string name="licences_title">What others made</string>
+    <string name="licences_explanation">Hisn is built with these parts. Thank you to everybody who made them and shares them. The licences are in English, as their authors wrote them.</string>
+    <string name="licence_read">Read the licence: %1$s</string>
+    <string name="credits_models">Recognising pictures</string>
+    <string name="credits_sites">List of blocked sites</string>
+    <string name="credits_fonts">Fonts</string>
+    <string name="credits_software">Software</string>
+    <string name="credit_nsfw">Takes the first look at pictures. Unchanged.</string>
+    <string name="credit_second_opinion">Judges what the first look found. Converted to run on phones, and made smaller by storing its numbers in 8 bits.</string>
+    <string name="credit_faces">Finds faces. Converted to run on phones, for two shapes of screen.</string>
+    <string name="credit_bodies">Finds people. The version by litert-community for phones, unchanged.</string>
+    <string name="credit_fairface">Pictures that taught Hisn’s own model to tell women from men. They were cropped, resized and altered at random for that, and are not in the app.</string>
+    <string name="credit_open_images">Pictures of people, clothes and things that taught Hisn’s own model for people. The boxes and labels are under CC BY 4.0, and the pictures are listed as CC BY 2.0. They were cut out, resized and altered at random for that, and are not in the app.</string>
+    <string name="credit_timm">The starting point of Hisn’s two own models, changed by further training.</string>
+    <string name="credit_stevenblack">The list that Hisn’s own is made from. It brings together the lists below. Changed: only hashes of the names are in the app, names inside another listed name were dropped, and a few large shared services were taken out.</string>
+    <string name="credit_list">Part of the list above, with the same changes.</string>
+    <string name="credit_clefspeare">Part of the list above, with the same changes. MIT licence, as the list itself says.</string>
+    <string name="credit_brijraj">Part of the list above, with the same changes. CC BY 4.0 according to StevenBlack/hosts; the project itself names no licence.</string>
+    <string name="credit_readex">All ordinary text. Two fixed weights, taken from the variable font.</string>
+    <string name="credit_amiri">Verses and prayers. Unchanged.</string>
+    <string name="credit_nastaliq">The word in the logo was drawn from its letters. The font itself is not in the app.</string>
+    <string name="credit_litert">Runs the models on this phone. Unchanged, without the Google Play libraries it asks for.</string>
+    <string name="credit_library">Building blocks of the app. Unchanged.</string>
+</resources>

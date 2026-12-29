@@ -7,6 +7,7 @@ import android.database.ContentObserver
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import com.kvrae.hisn.channel.strongLock
 import com.kvrae.hisn.data.detection.ScanEngine
 import com.kvrae.hisn.data.settings.SettingsStore
 import com.kvrae.hisn.data.settings.inLanguage
@@ -43,6 +44,7 @@ class HisnApp : Application() {
                 localized = baseContext.inLanguage(it.language)
                 // Whoever stops protection altogether must not stay offline.
                 if (!it.active) SiteBlocking.release(this@HisnApp)
+                strongLock.refresh(this@HisnApp)
                 HoldKeeper.refresh(this@HisnApp)
                 ProtectionAlerts.refresh(this@HisnApp)
             }
