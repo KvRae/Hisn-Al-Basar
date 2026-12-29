@@ -10,17 +10,30 @@ import com.kvrae.hisn.data.detection.ScanEngine
 import com.kvrae.hisn.domain.detection.BlurTarget
 import com.kvrae.hisn.domain.detection.Region
 import com.kvrae.hisn.domain.protection.ScrollTracker
+import com.kvrae.hisn.domain.protection.Whereabouts
+import com.kvrae.hisn.domain.protection.holds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
  * Keeps the blurred patches in step with the app they were made for. While a page moves, they follow
- * it. Where that doesn't work, the whole app is softly blurred until it stops. Use on the main thread.
+ * it. Where that doesn't work, the whole app is softly blurred until it stops, or only the strip that
+ * scrolls sideways. Use on the main thread.
  */
 class PeopleBlur(service: AccessibilityService) {
     private val overlay = if (isSupported) BlurOverlay(service) else null
     private val scrolling = ScrollTracker()
+
+    /** Without strips that scroll sideways. */
+    private val pageScrolling = ScrollTracker()
     private val page = PageFollower(service, ::moveAlong)
+    private val strip = RowFollower(service, ::moveAlong, ::coverStrip)
+
+    /** What is on the screen now. */
+    private var shown: Shown? = null
+
+    private class Shown(val patches: List<BlurPatch>, val picture: BlurPatch, val at: Whereabouts)
+
     private var blurredApp: String? = null
     private var hasPeople = false
 
@@ -39,16 +52,41 @@ class PeopleBlur(service: AccessibilityService) {
     var isHidden = false
         private set
 
-    /** Returns true if [app] needs a new look once it stops. */
-    fun onScroll(app: String): Boolean {
+    /** Returns true if [app] needs a new look once it stops. [strip] is set if only that scrolls, sideways. */
+    fun onScroll(app: String, strip: StripScroll?): Boolean {
         if (app != blurredApp) return false
-        scrolling.onScroll(SystemClock.elapsedRealtime())
-        if (isSupported && !page.follow(app) && hasPeople) veil()
+        val now = SystemClock.elapsedRealtime()
+        scrolling.onScroll(now)
+        if (strip == null) pageScrolling.onScroll(now)
+        if (!isSupported) return true
+        if (strip != null) this.strip.follow(page.motion.now, strip)
+        else if (!page.follow(app) && hasPeople) veil()
         return true
     }
 
     private fun moveAlong() {
-        if (isSupported) overlay?.moveTo(page.motion.now, page.motion.ahead(LATE_MS))
+        if (!isSupported) return
+        val now = Whereabouts(page.motion.now, strip.row, strip.along())
+        overlay?.moveTo(now, now.copy(page = now.page + page.motion.ahead(LATE_MS), along = now.along + strip.ahead(LATE_MS)))
+    }
+
+    /** Nobody knows how far the strip has gone, so it is covered until the next look. */
+    private fun coverStrip() {
+        val now = shown ?: return
+        if (!isSupported || !hasPeople || isVeiled || isHidden) return
+        if (strip.row == null) return veil()
+        Log.d(TAG, "Covered the strip")
+        overlay?.show(now.patches + listOfNotNull(coverOfStrip(now)), now.picture, now.at)
+    }
+
+    /** Null if nobody was in the strip. */
+    private fun coverOfStrip(now: Shown): BlurPatch? {
+        val row = strip.row?.takeIf { strip.isLost } ?: return null
+        if (now.patches.none { row.holds(it.region, now.at.page) }) return null
+        val moved = page.motion.now - row.page
+        return now.picture.part(
+            Region(row.area.left + moved.x, row.area.top + moved.y, row.area.right + moved.x, row.area.bottom + moved.y)
+        )
     }
 
     private fun veil() {
@@ -77,7 +115,7 @@ class PeopleBlur(service: AccessibilityService) {
     suspend fun update(
         frame: Bitmap, capturedAt: Long, app: String, target: BlurTarget, isStillShowing: suspend () -> Boolean
     ) {
-        if (isVeiled && isMoving(app, capturedAt) && !page.knowsTheWaySince(capturedAt)) return
+        if (isVeiled && isPageMoving(app, capturedAt) && !page.knowsTheWaySince(capturedAt)) return
         lastLook = capturedAt
         isHidden = false
         val start = SystemClock.elapsedRealtime()
@@ -89,13 +127,15 @@ class PeopleBlur(service: AccessibilityService) {
         if (!isStillShowing()) return clear()
         val isMoving = isMoving(app, capturedAt)
         // The people have moved on since the capture, and nobody knows how far.
-        if (isMoving && !page.knowsTheWaySince(capturedAt)) {
+        if (isPageMoving(app, capturedAt) && !page.knowsTheWaySince(capturedAt)) {
             if (people.isNotEmpty()) veil()
             return
         }
         if (isSupported) {
-            overlay?.moveTo(page.motion.now, page.motion.ahead(LATE_MS))
-            overlay?.show(patches, picture, page.motion.at(capturedAt))
+            moveAlong()
+            val seen = Shown(patches, picture, Whereabouts(page.motion.at(capturedAt), strip.row, strip.alongAt(capturedAt)))
+            shown = seen
+            overlay?.show(patches + listOfNotNull(if (isMoving) coverOfStrip(seen) else null), picture, seen.at)
         }
         if (!isMoving) people.firstOrNull().let {
             // Something next to a person moves the way that person does.
@@ -110,6 +150,9 @@ class PeopleBlur(service: AccessibilityService) {
     private fun isMoving(app: String, capturedAt: Long) =
         app == blurredApp && !scrolling.isStill(capturedAt)
 
+    private fun isPageMoving(app: String, capturedAt: Long) =
+        app == blurredApp && !pageScrolling.isStill(capturedAt)
+
     /** For when the app can't be captured without our blur, so [update] can't uncover it. */
     fun clearOnceStill(capturedAt: Long) {
         if ((isVeiled || isHidden) && scrolling.isStill(capturedAt)) clear()
@@ -123,6 +166,8 @@ class PeopleBlur(service: AccessibilityService) {
     fun clear() {
         if (isSupported) overlay?.hide()
         page.stop()
+        strip.stop()
+        shown = null
         blurredApp = null
         hasPeople = false
         isVeiled = false

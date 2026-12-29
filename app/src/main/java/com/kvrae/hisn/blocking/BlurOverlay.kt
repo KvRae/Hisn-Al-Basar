@@ -12,7 +12,7 @@ import android.view.View
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityWindowInfo
 import androidx.annotation.RequiresApi
-import com.kvrae.hisn.domain.protection.Shift
+import com.kvrae.hisn.domain.protection.Whereabouts
 
 /**
  * Draws blurred patches over the screen while touches pass through to the app below.
@@ -30,8 +30,8 @@ class BlurOverlay(private val service: AccessibilityService) {
     /** How strong the live blur is right now. It fades in and out instead of jumping. */
     private var veilRadius = 0
 
-    /** Where the page is. */
-    private var moved = Shift.NONE
+    /** Where the page is, and a strip in it. */
+    private var moved = Whereabouts.START
 
     /** Where the keyboard is, if it is open. It must stay readable. */
     private var keyboard: Rect? = null
@@ -39,8 +39,8 @@ class BlurOverlay(private val service: AccessibilityService) {
     /** A blurred copy of the whole screen, for when Android can't blur live. */
     private var page: BlurPatch? = null
 
-    /** Shows [patches] made when the page was [at] there. */
-    fun show(patches: List<BlurPatch>, page: BlurPatch, at: Shift) {
+    /** Shows [patches] made when everything was [at] there. */
+    fun show(patches: List<BlurPatch>, page: BlurPatch, at: Whereabouts) {
         this.page = page
         // Also without patches: a new window would take too long to appear for the first person.
         draw(patches, at, gently = !isVeiled)
@@ -77,8 +77,8 @@ class BlurOverlay(private val service: AccessibilityService) {
         draw(listOf(cover), moved)
     }
 
-    /** Moves the patches along with the page, which is [now] there and about to go [ahead]. */
-    fun moveTo(now: Shift, ahead: Shift) {
+    /** Moves the patches along with everything, which is [now] there and soon [ahead]. */
+    fun moveTo(now: Whereabouts, ahead: Whereabouts) {
         moved = now
         view?.moveTo(now, ahead)
     }
@@ -99,10 +99,10 @@ class BlurOverlay(private val service: AccessibilityService) {
         removeVeil()
     }
 
-    private fun draw(patches: List<BlurPatch>, at: Shift, gently: Boolean = false) {
+    private fun draw(patches: List<BlurPatch>, at: Whereabouts, gently: Boolean = false) {
         view = view ?: PatchView(service).takeIf { add(it, layoutParams()) }?.also {
             it.keyboard = keyboard
-            it.moveTo(moved, Shift.NONE)
+            it.moveTo(moved, moved)
         }
         view?.draw(patches, at, gently)
     }
