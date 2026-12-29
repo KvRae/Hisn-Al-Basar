@@ -77,19 +77,19 @@ class PeopleBlur(service: AccessibilityService) {
     suspend fun update(
         frame: Bitmap, capturedAt: Long, app: String, target: BlurTarget, isStillShowing: () -> Boolean
     ) {
-        if (isVeiled && isMoving(app, capturedAt)) return
+        if (isVeiled && isMoving(app, capturedAt) && !page.knowsTheWaySince(capturedAt)) return
         lastLook = capturedAt
         isHidden = false
         val start = SystemClock.elapsedRealtime()
         val people = ScanEngine.findPeople(frame, target) ?: return clear()
         val whole = Region(0, 0, frame.width, frame.height)
         val (patches, picture) = withContext(Dispatchers.Default) {
-            people.map { BlurPatch.of(frame, it) } to BlurPatch.of(frame, whole)
+            people.map { BlurPatch.of(frame, it) } to BlurPatch.of(frame, whole, stays = true)
         }
         if (!isStillShowing()) return clear()
         val isMoving = isMoving(app, capturedAt)
         // The people have moved on since the capture, and nobody knows how far.
-        if (isMoving && !page.knowsTheWay) {
+        if (isMoving && !page.knowsTheWaySince(capturedAt)) {
             if (people.isNotEmpty()) veil()
             return
         }

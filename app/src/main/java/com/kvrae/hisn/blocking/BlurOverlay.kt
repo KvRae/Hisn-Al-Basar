@@ -1,13 +1,9 @@
 package com.kvrae.hisn.blocking
 
 import android.accessibilityservice.AccessibilityService
-import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.Paint
-import android.graphics.Path
 import android.graphics.PixelFormat
 import android.graphics.Rect
-import android.graphics.RectF
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -16,7 +12,6 @@ import android.view.View
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityWindowInfo
 import androidx.annotation.RequiresApi
-import com.kvrae.hisn.domain.detection.Region
 import com.kvrae.hisn.domain.protection.Shift
 
 /**
@@ -37,7 +32,6 @@ class BlurOverlay(private val service: AccessibilityService) {
 
     /** Where the page is. */
     private var moved = Shift.NONE
-    private var ahead = Shift.NONE
 
     /** Where the keyboard is, if it is open. It must stay readable. */
     private var keyboard: Rect? = null
@@ -48,8 +42,8 @@ class BlurOverlay(private val service: AccessibilityService) {
     /** Shows [patches] made when the page was [at] there. */
     fun show(patches: List<BlurPatch>, page: BlurPatch, at: Shift) {
         this.page = page
-        if (patches.isEmpty()) removePatches()
-        else draw(patches, at)
+        // Also without patches: a new window would take too long to appear for the first person.
+        draw(patches, at, gently = !isVeiled)
         // Prepared ahead: a new window takes too long to appear once the page moves.
         if (veil == null) veil = View(service).takeIf { add(it, veilParams(radius = 0, size = 1)) }
         if (!isVeiled) return
@@ -86,8 +80,7 @@ class BlurOverlay(private val service: AccessibilityService) {
     /** Moves the patches along with the page, which is [now] there and about to go [ahead]. */
     fun moveTo(now: Shift, ahead: Shift) {
         moved = now
-        this.ahead = ahead
-        view?.invalidate()
+        view?.moveTo(now, ahead)
     }
 
     /** Call when a window opens, moves or closes. */
@@ -96,7 +89,7 @@ class BlurOverlay(private val service: AccessibilityService) {
             ?.let { window -> Rect().also(window::getBoundsInScreen) }
         if (now == keyboard) return
         keyboard = now
-        view?.invalidate()
+        view?.keyboard = now
         if (isVeiled && now != null) veil()
     }
 
@@ -106,9 +99,12 @@ class BlurOverlay(private val service: AccessibilityService) {
         removeVeil()
     }
 
-    private fun draw(patches: List<BlurPatch>, at: Shift) {
-        view = view ?: PatchView().takeIf { add(it, layoutParams()) }
-        view?.draw(patches, at)
+    private fun draw(patches: List<BlurPatch>, at: Shift, gently: Boolean = false) {
+        view = view ?: PatchView(service).takeIf { add(it, layoutParams()) }?.also {
+            it.keyboard = keyboard
+            it.moveTo(moved, Shift.NONE)
+        }
+        view?.draw(patches, at, gently)
     }
 
     private fun removePatches() {
@@ -184,65 +180,13 @@ class BlurOverlay(private val service: AccessibilityService) {
         false
     }
 
-    private inner class PatchView : View(service) {
-        private var patches = emptyList<BlurPatch>()
-        private var madeAt = Shift.NONE
-        private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
-        private val origin = IntArray(2)
-        private val shape = Path()
-
-        fun draw(patches: List<BlurPatch>, at: Shift) {
-            this.patches = patches
-            madeAt = at
-            invalidate()
-        }
-
-        override fun onDraw(canvas: Canvas) {
-            getLocationOnScreen(origin)
-            canvas.translate(-origin[0].toFloat(), -origin[1].toFloat())
-            keyboard?.let(canvas::clipOutRect)
-            val way = moved - madeAt
-            for (patch in patches) {
-                val area = if (patch.stays) patch.region.toRectF() else patch.region.after(way)
-                val corner = minOf(area.width(), area.height()) / CORNER
-                shape.rewind()
-                shape.addRoundRect(area, corner, corner, Path.Direction.CW)
-                canvas.save()
-                canvas.clipPath(shape)
-                canvas.drawBitmap(patch.tiny, null, area, paint)
-                canvas.restore()
-            }
-        }
-    }
-
-    private fun Region.toRectF() = RectF(left.toFloat(), top.toFloat(), right.toFloat(), bottom.toFloat())
-
-    /** Where a patch belongs after the page went [way]. It reaches ahead, to where the page is by then. */
-    private fun Region.after(way: Shift): RectF {
-        val height = service.resources.displayMetrics.heightPixels
-        val area = RectF(
-            (left + way.x + minOf(ahead.x, 0)).toFloat(), (top + way.y + minOf(ahead.y, 0)).toFloat(),
-            (right + way.x + maxOf(ahead.x, 0)).toFloat(), (bottom + way.y + maxOf(ahead.y, 0)).toFloat()
-        )
-        // Whoever was cut off by the edge of the screen goes on beyond it.
-        if (way.y < 0 && bottom > height * (1 - EDGE)) area.bottom = maxOf(area.bottom, height.toFloat())
-        if (way.y > 0 && top < height * EDGE) area.top = minOf(area.top, 0f)
-        return area
-    }
-
     private companion object {
-        /** People this near to the edge of the screen are taken as cut off. Bars can be there too. */
-        const val EDGE = .12f
-
         /**
          * Soft, so that scrolling stays pleasant: shapes and headlines can be followed, details of a
          * person can't. Once the page stops, the people on it get their much stronger patches.
          */
         const val VEIL_RADIUS_DP = 12
         const val VEIL_STEP_DP = 4
-
-        /** Part of a patch that is rounded. More would show feet and the tops of heads. */
-        const val CORNER = 10
 
         const val NUDGES = 3
         const val NUDGE_MS = 32L
