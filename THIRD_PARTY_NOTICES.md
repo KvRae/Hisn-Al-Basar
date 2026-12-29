@@ -109,7 +109,7 @@ Main direct dependencies, with the licence each one declares. Versions are in
 | [OkHttp](https://github.com/square/okhttp) | Apache License 2.0 |
 | Kotlin and kotlinx.coroutines | Apache License 2.0 |
 | AndroidX and Jetpack Compose | Apache License 2.0 |
-| LiteRT in Google Play services (`play-services-litert`) | Android Software Development Kit License |
+| [LiteRT](https://github.com/google-ai-edge/LiteRT) | Apache License 2.0 |
 | JUnit 4 (tests only) | Eclipse Public License 1.0 |
 
 ## Online service

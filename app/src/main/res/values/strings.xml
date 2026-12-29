@@ -5,8 +5,8 @@
     <string name="accept">أوافق</string>
     <string name="decline">لا، شكرًا</string>
     <string name="model_loading">يجري تحميل نموذج الكشف…</string>
-    <string name="model_missing_body">لا يستطيع «حصن» فحص شاشتك لأن نموذج الكشف لم يُحمَّل. تحقّق من اتصالك بالإنترنت وحدّث خدمات Google Play.</string>
-    <string name="update_play_services">تحديث خدمات Google Play</string>
+    <string name="model_missing_body">لا يستطيع «حصن» فحص شاشتك لأن نموذج الكشف لم يُحمَّل. أعد تشغيل الهاتف، وإن استمر ذلك فأعد تثبيت «حصن».</string>
+    <string name="app_info">معلومات التطبيق</string>
     <string name="open_settings">فتح الإعدادات</string>
     <string name="capture_needed">اسمح لتطبيق «حصن» برؤية الشاشة. يطلب أندرويد ذلك من جديد بعد كل إعادة تشغيل.</string>
     <string name="allow_capture">السماح</string>

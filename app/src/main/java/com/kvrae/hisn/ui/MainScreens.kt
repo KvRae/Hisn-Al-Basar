@@ -120,7 +120,7 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel, start: Pla
                         onFix = { status ->
                             when (status) {
                                 Status.ON_BREAK -> SetupScreens.openAccessibility(context)
-                                Status.MODEL_MISSING -> SetupScreens.openPlayServices(context)
+                                Status.MODEL_MISSING -> SetupScreens.openAppInfo(context)
                                 else -> {
                                     viewModel.setProtection(true)
                                     showSetup = true

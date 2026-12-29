@@ -40,13 +40,9 @@ object SetupScreens {
             .putExtra(":settings:show_fragment_args", android.os.Bundle().apply { putString(key, service) })
     }
 
-    /** Opens the Play Store, or a browser where there is none. */
-    fun playServicesIntent() = Intent(
-        Intent.ACTION_VIEW,
-        Uri.parse("https://play.google.com/store/apps/details?id=com.google.android.gms")
-    )
+    fun appInfoIntent(context: Context) = context.appDetails()
 
-    fun openPlayServices(context: Context) = context.openFirst(playServicesIntent())
+    fun openAppInfo(context: Context) = context.openFirst(appInfoIntent(context))
 
     fun openAutostart(context: Context) = context.openFirst(
         Intent().setClassName(

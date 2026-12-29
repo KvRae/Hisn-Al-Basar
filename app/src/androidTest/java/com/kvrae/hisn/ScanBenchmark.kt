@@ -8,7 +8,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.google.ai.edge.litert.Accelerator
 import com.google.ai.edge.litert.LiteRtException
 import com.kvrae.hisn.data.detection.NsfwClassifier
-import com.kvrae.hisn.data.detection.PlayServicesEnvironment
+import com.kvrae.hisn.data.detection.ModelRuntime
 import com.kvrae.hisn.domain.detection.scanRegions
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
@@ -25,7 +25,7 @@ class ScanBenchmark {
         val screen = context.resources.displayMetrics
         val bitmap = Bitmap.createBitmap(screen.widthPixels, screen.heightPixels, Bitmap.Config.ARGB_8888)
         val start = SystemClock.elapsedRealtime()
-        val environment = PlayServicesEnvironment.get(context)
+        val environment = ModelRuntime.environment
         val ready = SystemClock.elapsedRealtime()
         val classifier = try {
             NsfwClassifier(context, accelerator, environment)

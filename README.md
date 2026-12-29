@@ -48,7 +48,7 @@ instead. It was called Faraj until December 2026.
    (Android 7 to 10). Only the areas that changed since the last safe frame are scanned.
 3. The frame is split into overlapping areas, since shrinking a whole screen to the model's
    224 × 224 input would hide small pictures. A video that plays in a page is also scanned by itself.
-4. [LiteRT](https://ai.google.dev/edge/litert), supplied by Google Play services, scores each area on the GPU, or on the CPU if the
+4. [LiteRT](https://ai.google.dev/edge/litert), built into the app, scores each area on the GPU, or on the CPU if the
    GPU isn't available. This quick model takes many ordinary people for porn, so it only picks what to look at.
 5. A second, slower model judges the four most suspicious areas. The app closes only if that one agrees.
 6. A clear detection acts at once. A less certain one needs a second frame within 10 seconds, because
@@ -111,15 +111,17 @@ Cloudflare for Families over encrypted DNS (DoH), which filters again.
 - Recent scan results (app name, time and result, no images) are kept in memory only.
 - When site blocking is on, the names of the sites and services that the phone contacts are sent, encrypted, to
   Cloudflare, except those blocked on the phone. Hisn doesn't log them and can't see page contents.
-- Hisn has no account, ads or analytics code of its own. Google Play services supplies the model runtime.
-- Settings, including the list of never-scanned apps, are stored on the phone. Android's own backup is
-  currently enabled and may include them.
+- Hisn has no account, ads, analytics or server of its own.
+- The models and what they run on are part of the app. Nothing about their use is sent to Google or anybody else.
+- Settings, including the list of never-scanned apps, are stored on the phone only and are left out of backups.
+- The store version writes nothing to the phone's log. The test versions write times and scores, but no words,
+  pictures or app names.
 
 Screen protection and site blocking each ask for consent before they start.
 
 ## Requirements
 
-- **To run:** Android 7.0 (API 24) or later, with Google Play services.
+- **To run:** Android 7.0 (API 24) or later. Google Play services isn't needed.
 - **To build:** a recent Android Studio, or a JDK (17 or later) and the Android SDK with platform 37. Gradle
   itself runs on JDK 25 and downloads it if needed.
 
