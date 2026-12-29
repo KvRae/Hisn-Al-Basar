@@ -16,6 +16,6 @@ fun DashboardState.status(next: SetupStep?): Status = when {
     onBreak -> Status.ON_BREAK
     next?.required == true -> Status.SETUP_OPEN
     engine is EngineState.Failed -> Status.MODEL_MISSING
-    engine is EngineState.Ready && serviceOn -> Status.PROTECTED
+    engine == EngineState.Ready && serviceOn -> Status.PROTECTED
     else -> Status.STARTING
 }

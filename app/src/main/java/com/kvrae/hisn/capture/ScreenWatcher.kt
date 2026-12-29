@@ -250,10 +250,10 @@ class ScreenWatcher(
         /** Android rejects accessibility screenshots taken less than 333 ms apart. */
         private const val MIN_INTERVAL_MS = 350L
 
-        /** The model uses the GPU that the open app draws with, so leave it as much time as we took. */
+        /** The open app needs the phone too, so leave it as much time as we took. */
         private const val MAX_REST_MS = 350L
 
-        /** Finding people runs mostly on the CPU, so the GPU has rested by then, and new people wait to be blurred. */
+        /** New people wait to be blurred. */
         private const val SHORT_REST_MS = 80L
         private const val IDLE_INTERVAL_MS = 1_000L
         private const val READ_INTERVAL_MS = 1_000L

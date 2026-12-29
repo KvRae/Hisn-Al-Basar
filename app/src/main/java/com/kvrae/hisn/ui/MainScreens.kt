@@ -135,7 +135,7 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel, start: Pla
                         val scans by viewModel.scans.collectAsStateWithLifecycle()
                         val photo by viewModel.photo.collectAsStateWithLifecycle()
                         ActivityPage(scans) {
-                            PhotoTest(photo, state.engine is EngineState.Ready, viewModel::testPhoto)
+                            PhotoTest(photo, state.engine == EngineState.Ready, viewModel::testPhoto)
                         }
                     }
                     Place.PERMISSIONS ->

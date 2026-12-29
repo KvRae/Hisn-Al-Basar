@@ -5,7 +5,6 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
-import com.google.ai.edge.litert.Accelerator
 import com.google.ai.edge.litert.CompiledModel
 import com.google.ai.edge.litert.Environment
 import com.google.ai.edge.litert.TensorBuffer
@@ -16,13 +15,9 @@ private const val MODEL_ASSET = "nsfw_v1_2_0.tflite"
 private const val SIDE = 224
 
 /** Not thread safe: create, use and close it on a single background thread. */
-class NsfwClassifier(
-    context: Context,
-    accelerator: Accelerator,
-    environment: Environment,
-) : AutoCloseable {
+class NsfwClassifier(context: Context, environment: Environment) : AutoCloseable {
     private val model = CompiledModel.create(
-        context.assets, MODEL_ASSET, CompiledModel.Options(accelerator), environment
+        context.assets, MODEL_ASSET, ModelRuntime.options(), environment
     )
     private val inputs = mutableListOf<TensorBuffer>()
     private val outputs = mutableListOf<TensorBuffer>()

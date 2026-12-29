@@ -3,7 +3,6 @@ package com.kvrae.hisn.data.detection
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
-import com.google.ai.edge.litert.Accelerator
 import com.google.ai.edge.litert.Environment
 import com.kvrae.hisn.domain.detection.Box
 import com.kvrae.hisn.domain.detection.Look
@@ -14,7 +13,7 @@ import com.kvrae.hisn.domain.detection.Look
  */
 class PersonClassifier(context: Context, environment: Environment) : AutoCloseable {
     private val model = ImageModel(
-        context, environment, "person.tflite", Accelerator.CPU, SIDE, SIDE,
+        context, environment, "person.tflite", SIDE, SIDE,
         blueFirst = false, background = Color.rgb(114, 114, 114)
     )
 

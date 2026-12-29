@@ -2,7 +2,6 @@ package com.kvrae.hisn.data.detection
 
 import android.content.Context
 import android.graphics.Bitmap
-import com.google.ai.edge.litert.Accelerator
 import com.google.ai.edge.litert.Environment
 import com.kvrae.hisn.domain.detection.Box
 import com.kvrae.hisn.domain.detection.Region
@@ -13,7 +12,7 @@ import com.kvrae.hisn.domain.detection.Region
  */
 class SecondOpinion(context: Context, environment: Environment) : AutoCloseable {
     private val model = ImageModel(
-        context, environment, "second_opinion.tflite", Accelerator.CPU, SIDE, SIDE, blueFirst = false
+        context, environment, "second_opinion.tflite", SIDE, SIDE, blueFirst = false
     )
 
     /** The probability that [region] of [bitmap], a software bitmap, shows something sexual. */

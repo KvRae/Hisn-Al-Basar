@@ -2,7 +2,6 @@ package com.kvrae.hisn
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.google.ai.edge.litert.Accelerator
 import com.kvrae.hisn.data.detection.NsfwClassifier
 import com.kvrae.hisn.data.detection.ModelRuntime
 import kotlinx.coroutines.runBlocking
@@ -25,7 +24,7 @@ class ClassifierGoldenTest {
             }
         }
         val environment = ModelRuntime.environment
-        NsfwClassifier(context, Accelerator.CPU, environment).use {
+        NsfwClassifier(context, environment).use {
             assertArrayEquals(
                 floatArrayOf(.049797f, .009908f, .940271f, .000014f, .00001f),
                 it.infer(gradient), 0.01f

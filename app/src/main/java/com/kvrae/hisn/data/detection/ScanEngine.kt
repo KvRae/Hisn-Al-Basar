@@ -4,7 +4,6 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.os.SystemClock
 import android.util.Log
-import com.google.ai.edge.litert.Accelerator
 import com.google.ai.edge.litert.LiteRtException
 import com.kvrae.hisn.domain.detection.BlurTarget
 import com.kvrae.hisn.domain.detection.EngineState
@@ -51,15 +50,8 @@ object ScanEngine {
                 val environment = ModelRuntime.environment
                 peopleFinder = PeopleFinder(app, environment)
                 secondOpinion = secondOpinion ?: SecondOpinion(app, environment)
-                val used = try {
-                    classifier = NsfwClassifier(app, Accelerator.GPU, environment)
-                    Accelerator.GPU
-                } catch (e: LiteRtException) {
-                    Log.i(TAG, "GPU unavailable, using CPU", e)
-                    classifier = NsfwClassifier(app, Accelerator.CPU, environment)
-                    Accelerator.CPU
-                }
-                _state.value = EngineState.Ready(used.name)
+                classifier = NsfwClassifier(app, environment)
+                _state.value = EngineState.Ready
                 true
             } catch (e: CancellationException) {
                 _state.value = EngineState.Idle
