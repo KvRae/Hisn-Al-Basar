@@ -46,14 +46,17 @@ The developer name you verify is shown to users. As an individual you can't choo
    ```sh
    python3 store/check_store.py path/to/the/merged/store/release/AndroidManifest.xml
    unzip -l app/build/outputs/apk/store/release/*.apk | grep lib/arm64-v8a
+   unzip -l app/build/outputs/apk/store/release/*.apk | grep -i gms
    ```
+
+   The second must list some files, and the third none: a file with `gms` in its name would belong to Google Play.
 
 **APK or AAB? Take the APK for Huawei.** Both are accepted. An AAB needs Huawei's App Signing service, where Huawei holds the
 key. With the APK, you keep your own key and have one step less.
 
 | Huawei's rule | Hisn |
 | --- | --- |
-| Package under 4 GB | The unsigned release APK of 29 December 2026 was 48.6 MB |
+| Package under 4 GB | **[YOU]** Read the size of the final signed APK (`ls -lh` on the file). It is far below: a few dozen MB |
 | Phone packages must be 64-bit | That APK has `arm64-v8a` libraries |
 | Package name not used by a released app | `com.kvrae.hisn`. The console tells you if it is taken |
 | Target Android version | The package must name one. I found no minimum in Huawei's guides. Hisn targets 37 |

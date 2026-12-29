@@ -37,10 +37,6 @@ a common word as the name, other brands without permission, and missing informat
 
 ## Other findings in the app
 
-- **Google Play services files.** The APK of 29 December 2026 still contained `libtensorflowlite_jni_gms_client.so` and
-  `liblitert_compiledmodel_gms_client.so`, which come with LiteRT. The Java part of Google's libraries is left out by the build. I haven't seen a
-  problem from them, but an automatic scan may take Hisn for an app that needs Google services. Whether they can
-  be left out safely has to be tried.
 - **Two stores and GitHub.** All versions have the same package name. Someone can switch between them without uninstalling only if they are
   signed with the same key. If a store makes its own key, this doesn't work.
 - **Other stores.** Huawei says it warns users if it finds the same app distributed elsewhere. The GitHub version may cause such a

@@ -12,7 +12,7 @@ remove an app for false answers.
 | Data subject right URL (optional) | Leave empty, or use the privacy policy if it has such a section | There is no account and no stored user data outside the phone |
 | Collect personal data? | **No** | See below |
 | Service scenarios and data items | Not shown after "No" | |
-| Third parties or built-in SDKs that collect data | None | No analytics or advertising library in the build files. The build leaves out Google's Play libraries; two leftover files are described in [RISKS.md](RISKS.md) |
+| Third parties or built-in SDKs that collect data | None | No analytics or advertising library in the build files. The Google Play libraries that LiteRT asks for are left out, and the store APK has no file of theirs |
 | Does it have accounts or sign-in? | No | |
 | Is data sent abroad? | No | There is no server |
 | How can users delete their data? | Clear the app's storage, or uninstall it | Settings are only on the phone and are left out of backups |
