@@ -2,10 +2,10 @@
 <resources>
     <style name="Theme.Hisn" parent="android:Theme.Material.Light.NoActionBar" />
 
-    <!-- The word on the same dark ground as Home, so that one turns into the other. -->
+    <!-- Only the dark ground: the name then draws itself on it, which nothing may give away. -->
     <style name="Theme.Hisn.Splash" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/deep</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/logo_word</item>
+        <item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>
         <item name="postSplashScreenTheme">@style/Theme.Hisn</item>
     </style>
 </resources>

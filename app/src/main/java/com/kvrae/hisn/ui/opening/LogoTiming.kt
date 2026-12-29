@@ -1,0 +1,27 @@
+package com.kvrae.hisn.ui.opening
+
+/**
+ * What of the logo is to be seen at one moment of its drawing, from 0 to 1 each. The pen starts with the
+ * large word and a little later with the small one. The ink follows before the pen is done, and the dots
+ * come last, because they are the sun of the logo.
+ */
+data class LogoTiming(val pen: List<Float>, val ink: Float, val dots: List<Float>) {
+    companion object {
+        const val DURATION_MS = 2_100
+
+        fun at(done: Float) = LogoTiming(
+            pen = listOf(soft(part(done, 0f, .56f)), soft(part(done, .12f, .64f))),
+            ink = soft(part(done, .46f, .86f)),
+            dots = listOf(soft(part(done, .76f, .94f)), soft(part(done, .82f, 1f))),
+        )
+
+        /** A loop inside a letter waits until the pen gets there, instead of floating alone. */
+        fun inTurn(pen: Float, wait: Float) = part(pen, wait, 1f)
+
+        /** How much of the time between [from] and [to] has passed. */
+        private fun part(done: Float, from: Float, to: Float) = ((done - from) / (to - from)).coerceIn(0f, 1f)
+
+        /** Starts and ends slowly, as a hand does. */
+        private fun soft(x: Float) = x * x * (3 - 2 * x)
+    }
+}

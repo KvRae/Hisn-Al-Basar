@@ -22,7 +22,7 @@ env:
   # Empty when a tag was pushed.
   MODE: ${{ inputs.mode }}
   # Public. This repository is private, so people couldn't download the app from here.
-  PUBLIC_REPO: KvRae/hisn-website
+  PUBLIC_REPO: KvRae/hisn-al-basar-website
 
 defaults:
   run:

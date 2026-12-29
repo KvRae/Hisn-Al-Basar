@@ -15,7 +15,7 @@ this repository. They belong only in the console.
 | | What | Why |
 | --- | --- | --- |
 | ☐ **[YOU]** | **Try the privacy links in the final build**: one on the page where the user agrees, one at the bottom of “Permissions”. Try both in Arabic and in English | Huawei rules 7.1 and 7.5 want the policy to be easy to find, and within reach before the user agrees. If a link is missing or leads nowhere, don't submit |
-| ☐ **[YOU]** | **Privacy policy is online** in both languages, and says what the app really does. Open <https://kvrae.tech/hisn-website/privacy/> and <https://kvrae.tech/hisn-website/en/privacy/>. Turn on "Enforce HTTPS" in the Pages settings of the site that owns `kvrae.tech` | Huawei opens the link. On 29 December 2026 the pages were not online yet, and the domain also answered without encryption |
+| ☐ **[YOU]** | **Privacy policy is online** in both languages, and says what the app really does. Open <https://kvrae.tech/hisn-al-basar-website/privacy/> and <https://kvrae.tech/hisn-al-basar-website/en/privacy/>. Turn on "Enforce HTTPS" in the Pages settings of the site that owns `kvrae.tech` | Huawei opens the link. On 29 December 2026 the pages were not online yet, and the domain also answered without encryption |
 | ☐ **[YOU]** | **Test the store build on a real Huawei phone**, all the steps in [REVIEWER_NOTES.md](REVIEWER_NOTES.md) | Hisn Al-Basar has only been tested on one phone, with Android 15. Reviews say that Huawei's current phones outside China are based on Android 12, and older ones can have Android 10. The Android 7 to 10 way of checking the screen has never been tried on a phone |
 | ☐ | **Decide what happens after “No thanks”** | Now the app closes. Huawei's rules are against apps that shut out or close on people who refuse. It is safer to let them stay and use site blocking alone |
 
@@ -105,8 +105,8 @@ Your screen, kept decent
 | Compatible devices | **[CHOOSE]** Mobile phone only |
 | Category | **[CHOOSE]** Apps > Tools > Security. If it is not offered or Huawei changes it: Tools > Tools. **Not** Kids |
 | Developer and provider name | Filled in from your verification |
-| Website | Huawei offers this field only to companies outside mainland China. If you see it: `https://kvrae.tech/hisn-website/` |
-| Contact information | **[YOU]** Only in the console. Public support: `https://github.com/KvRae/hisn-website/issues` |
+| Website | Huawei offers this field only to companies outside mainland China. If you see it: `https://kvrae.tech/hisn-al-basar-website/` |
+| Contact information | **[YOU]** Only in the console. Public support: `https://github.com/KvRae/hisn-al-basar-website/issues` |
 
 **Keywords.** The guides I read have no such field. If the console shows one:
 
@@ -130,7 +130,7 @@ digital wellbeing, self-control, screen filter, family, focus, safe search, site
 | Content rating | Answers in [PRIVACY_ANSWERS.md](PRIVACY_ANSWERS.md) |
 | Privacy description (if shown) | **[PASTE]** from [PERMISSIONS.md](PERMISSIONS.md) |
 | Highly sensitive permissions (if shown) | **[CHOOSE]** the use closest to "main function of the app", paste the reason, add the demo video |
-| Privacy policy URL | **[PASTE]** `https://kvrae.tech/hisn-website/en/privacy/` (Arabic: `https://kvrae.tech/hisn-website/privacy/`) |
+| Privacy policy URL | **[PASTE]** `https://kvrae.tech/hisn-al-basar-website/en/privacy/` (Arabic: `https://kvrae.tech/hisn-al-basar-website/privacy/`) |
 | Data subject right URL | Optional, leave empty |
 | Privacy tags: collect personal data | **[CHOOSE]** No. Reasons in [PRIVACY_ANSWERS.md](PRIVACY_ANSWERS.md) |
 | Generative AI service | **[CHOOSE]** Not involved |
