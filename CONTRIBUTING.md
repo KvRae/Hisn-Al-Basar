@@ -18,6 +18,8 @@ reusing the code or sending a substantial contribution.
    ./gradlew :app:lintStoreDebug :app:lintDirectDebug :sites:lintDebug
    ```
 
+   For a pull request into `main`, CI also builds and checks both unsigned release APKs.
+
 4. Open a pull request. Say what you tested on a real phone and what you didn't.
 
 ## Commits and pull requests

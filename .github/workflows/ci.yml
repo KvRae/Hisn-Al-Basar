@@ -47,3 +47,33 @@ jobs:
           path: "*/build/reports/"
           if-no-files-found: ignore
           retention-days: 7
+
+  # Before a release: only here R8 runs, and only here a lock or a Google library in the store build would show.
+  release:
+    if: ${{ github.event_name == 'pull_request' && github.base_ref == 'main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: gradle
+
+      - name: Build the unsigned releases
+        run: ./gradlew :app:assembleStoreRelease :app:assembleDirectRelease
+
+      - name: Check them
+        run: |
+          if [ ! -f fastlane/check_build.sh ]; then
+            echo "::notice::fastlane/check_build.sh isn't here yet, so the files weren't checked."
+            exit 0
+          fi
+          for channel in store direct; do
+            bash fastlane/check_build.sh "$channel" \
+              "app/build/outputs/apk/$channel/release/app-$channel-release-unsigned.apk" --unsigned-ok
+          done
