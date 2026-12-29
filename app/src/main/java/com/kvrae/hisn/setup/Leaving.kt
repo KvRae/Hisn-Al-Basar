@@ -16,13 +16,15 @@ import com.kvrae.hisn.R
 object Leaving {
     const val EXTRA = "leaving"
 
+    fun page(context: Context): Intent =
+        Intent(context, MainActivity::class.java).setAction(Intent.ACTION_VIEW).putExtra(EXTRA, true)
+
     /** Call again when the language changes. */
     fun offerShortcut(context: Context) {
-        val open = Intent(context, MainActivity::class.java).setAction(Intent.ACTION_VIEW).putExtra(EXTRA, true)
         val shortcut = ShortcutInfoCompat.Builder(context, "leaving")
             .setShortLabel(context.getString(R.string.leave_shortcut))
             .setIcon(IconCompat.createWithResource(context, R.mipmap.ic_launcher))
-            .setIntent(open).build()
+            .setIntent(page(context)).build()
         ShortcutManagerCompat.setDynamicShortcuts(context, listOf(shortcut))
     }
 

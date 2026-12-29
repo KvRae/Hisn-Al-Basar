@@ -26,6 +26,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kvrae.hisn.capture.ScreenCaptureService
+import com.kvrae.hisn.channel.strongLock
 import com.kvrae.hisn.domain.detection.EngineState
 import com.kvrae.hisn.domain.settings.Settings
 import com.kvrae.hisn.domain.setup.SetupStep
@@ -118,7 +119,8 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel, start: Pla
                         onFix = { status ->
                             when (status) {
                                 Status.ON_BREAK -> SetupScreens.openAccessibility(context)
-                                Status.MODEL_MISSING -> SetupScreens.openAppInfo(context)
+                                Status.MODEL_MISSING ->
+                                    if (strongLock.holds(state.settings)) onLeave() else SetupScreens.openAppInfo(context)
                                 else -> {
                                     viewModel.setProtection(true)
                                     showSetup = true

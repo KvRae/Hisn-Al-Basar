@@ -1,6 +1,6 @@
 package com.kvrae.hisn.ui.home
 
-
+import com.kvrae.hisn.R
 import com.kvrae.hisn.domain.detection.EngineState
 import com.kvrae.hisn.domain.setup.SetupStep
 import com.kvrae.hisn.ui.dashboard.DashboardState
@@ -18,4 +18,16 @@ fun DashboardState.status(next: SetupStep?): Status = when {
     engine is EngineState.Failed -> Status.MODEL_MISSING
     engine == EngineState.Ready && serviceOn -> Status.PROTECTED
     else -> Status.STARTING
+}
+
+/**
+ * What the button offers, if there is anything to do. While the strong lock [holds], Android's page about Hisn
+ * would close again at once, so Hisn's own page before uninstalling takes its place.
+ */
+fun Status.fix(holds: Boolean): Int? = when (this) {
+    Status.PROTECTED, Status.STARTING -> null
+    Status.ON_BREAK -> R.string.turn_back_on
+    Status.SETUP_OPEN -> R.string.setup_finish
+    Status.MODEL_MISSING -> if (holds) R.string.leave_shortcut else R.string.app_info
+    Status.OFF -> R.string.turn_on
 }

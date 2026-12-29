@@ -38,7 +38,7 @@ import java.util.Date
 /** Tells at a glance whether the user is protected, and offers the one thing that would fix it. */
 @Composable
 fun Hero(
-    status: Status, breakUntil: Long,
+    status: Status, fix: Int?, breakUntil: Long,
     language: Language, onLanguage: (Language) -> Unit, onFix: () -> Unit,
 ) = CompositionLocalProvider(LocalContentColor provides Color.White) {
     // Not a Surface: that also cuts its content to the shape, for every frame while scrolling.
@@ -69,7 +69,7 @@ fun Hero(
                     color = OnDeep, textAlign = TextAlign.Center
                 )
             }
-            status.fix?.let {
+            fix?.let {
                 MainButton(stringResource(it), Modifier.padding(top = 8.dp), bright = true, onClick = onFix)
             }
         }
@@ -94,13 +94,4 @@ private val Status.text
         Status.SETUP_OPEN -> R.string.setup_missing_required
         Status.MODEL_MISSING -> R.string.model_missing_body
         Status.OFF -> R.string.status_off_text
-    }
-
-private val Status.fix
-    get() = when (this) {
-        Status.PROTECTED, Status.STARTING -> null
-        Status.ON_BREAK -> R.string.turn_back_on
-        Status.SETUP_OPEN -> R.string.setup_finish
-        Status.MODEL_MISSING -> R.string.app_info
-        Status.OFF -> R.string.turn_on
     }

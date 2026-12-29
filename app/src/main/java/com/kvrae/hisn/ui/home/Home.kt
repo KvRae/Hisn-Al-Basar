@@ -28,6 +28,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.kvrae.hisn.R
+import com.kvrae.hisn.channel.strongLock
 import com.kvrae.hisn.domain.protection.BreakPolicy
 import com.kvrae.hisn.domain.settings.Language
 import com.kvrae.hisn.domain.setup.SetupStep
@@ -53,7 +54,7 @@ fun Home(
     val settings = state.settings
     val status = state.status(next)
     val left = BreakPolicy.left(settings.breakStarts, state.now)
-    Hero(status, settings.breakUntil, settings.language, onLanguage) { onFix(status) }
+    Hero(status, status.fix(strongLock.holds(settings)), settings.breakUntil, settings.language, onLanguage) { onFix(status) }
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         WaitingCard(settings.waiting, state.now) { onOpen(Place.WAITING) }
         if (status == Status.PROTECTED && next != null) OpenStep(onSetup)

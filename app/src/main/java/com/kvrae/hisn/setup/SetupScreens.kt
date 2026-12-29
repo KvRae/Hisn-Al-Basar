@@ -11,6 +11,8 @@ import android.util.Log
 import android.widget.Toast
 import com.kvrae.hisn.R
 import com.kvrae.hisn.capture.ProtectionService
+import com.kvrae.hisn.channel.strongLock
+import com.kvrae.hisn.data.settings.SettingsStore
 
 val isXiaomi: Boolean
     get() = Build.MANUFACTURER.lowercase() in setOf("xiaomi", "redmi", "poco")
@@ -29,15 +31,14 @@ object SetupScreens {
         Toast.makeText(context, text, Toast.LENGTH_LONG).show()
     }
 
-    fun openNotifications(context: Context) {
-        val app = context.appDetails()
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) context.openFirst(app)
-        else context.openFirst(
-            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
-            app
-        )
-    }
+    fun openNotifications(context: Context) = context.openFirst(
+        Intent("android.settings.APP_NOTIFICATION_SETTINGS")
+            .putExtra("android.provider.extra.APP_PACKAGE", context.packageName)
+            // Android 7 knows the same page, under names of its own.
+            .putExtra("app_package", context.packageName)
+            .putExtra("app_uid", context.applicationInfo.uid),
+        context.lastResort()
+    )
 
     fun accessibilityIntent(context: Context): Intent {
         val service = ComponentName(context, ProtectionService::class.java).flattenToString()
@@ -58,7 +59,7 @@ object SetupScreens {
             "com.miui.securitycenter",
             "com.miui.permcenter.autostart.AutoStartManagementActivity"
         ),
-        context.appDetails()
+        context.lastResort()
     )
 
     fun openBattery(context: Context) {
@@ -67,8 +68,14 @@ object SetupScreens {
             .putExtra("package_name", context.packageName)
             .putExtra("package_label", context.getString(R.string.app_name))
         val standard = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
-        if (isXiaomi) context.openFirst(xiaomi, standard, context.appDetails())
-        else context.openFirst(standard, context.appDetails())
+        if (isXiaomi) context.openFirst(xiaomi, standard, context.lastResort())
+        else context.openFirst(standard, context.lastResort())
+    }
+
+    /** Hisn's page in the settings, unless the strong lock would lead straight out of it again. */
+    private fun Context.lastResort(): Intent {
+        val isHeldBack = ProtectionService.connected.value && strongLock.holds(SettingsStore.get(this).settings.value)
+        return if (isHeldBack) Intent(Settings.ACTION_SETTINGS) else appDetails()
     }
 
     private fun Context.appDetails() = Intent(
