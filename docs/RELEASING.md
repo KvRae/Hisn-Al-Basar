@@ -1,7 +1,7 @@
 # Releasing Hisn Al-Basar
 
 A release starts with a tag such as `v1.0.1`. GitHub then tests and builds the app, releases one version publicly at
-<https://github.com/KvRae/hisn-website/releases/latest>, and can put the other into Huawei AppGallery and Google Play as a draft.
+<https://github.com/KvRae/hisn-al-basar-website/releases/latest>, and can put the other into Huawei AppGallery and Google Play as a draft.
 Nothing is ever submitted to a store by itself.
 
 | | For GitHub (`direct`) | For the stores (`store`) |
@@ -10,9 +10,9 @@ Nothing is ever submitted to a store by itself.
 | Files | APK | APK for Huawei, AAB for Google Play |
 
 **What is public and what is private.** This repository is private, so the app is released in the public repository of
-the website, [KvRae/hisn-website](https://github.com/KvRae/hisn-website).
+the website, [KvRae/hisn-al-basar-website](https://github.com/KvRae/hisn-al-basar-website).
 
-| Public, in `KvRae/hisn-website` | Private, in this repository |
+| Public, in `KvRae/hisn-al-basar-website` | Private, in this repository |
 | --- | --- |
 | The `direct` APK, `SHA256SUMS`, and the notes from `fastlane/CHANGELOG.md` | The source code |
 | A tag with the same name, made by the workflow on the newest commit of that repository's `main`. It marks a state of the website, not of the app | The tag you push |
@@ -67,7 +67,7 @@ git push origin v1.0.1
 ```
 
 The tag must be the same as `VERSION_NAME`, with a `v` in front, and must be on `main`. Otherwise the release stops.
-When the run is green, open <https://github.com/KvRae/hisn-website/releases/latest> and see whether
+When the run is green, open <https://github.com/KvRae/hisn-al-basar-website/releases/latest> and see whether
 the APK is there.
 
 **5. Send it to Huawei.** How depends on the repository:
@@ -117,20 +117,20 @@ gh secret set HISN_KEY_PASSWORD       # the same password again
 
 ### 3. Let the workflow release in the website's repository
 
-The workflow needs a token that may write to `KvRae/hisn-website` and to nothing else.
+The workflow needs a token that may write to `KvRae/hisn-al-basar-website` and to nothing else.
 
-1. The repository `KvRae/hisn-website` must exist, be public, and have a branch `main`.
+1. The repository `KvRae/hisn-al-basar-website` must exist, be public, and have a branch `main`.
 2. On GitHub, click your picture and open **Settings > Developer settings > Personal access tokens > Fine-grained tokens**, and
    choose **Generate new token**.
 3. **Token name:** `Hisn Al-Basar releases`. **Resource owner:** `KvRae`. **Expiration:** choose a date within a year, and put it into your calendar.
-4. **Repository access:** **Only select repositories**, and select only `KvRae/hisn-website`.
+4. **Repository access:** **Only select repositories**, and select only `KvRae/hisn-al-basar-website`.
 5. **Permissions**, for repositories: add **Contents** and set it to **Read and write**. GitHub adds **Metadata: Read-only** by itself.
    Add nothing else.
 6. Choose **Generate token** and copy it. GitHub shows it only once.
 7. In the folder of this project, run the following and paste the token when asked. Don't save it anywhere else.
 
    ```sh
-   gh secret set HISN_WEBSITE_TOKEN --repo KvRae/Hisn
+   gh secret set HISN_WEBSITE_TOKEN --repo KvRae/Hisn-Al-Basar
    ```
 
 Only the step that publishes gets the token. An earlier step looks just whether it is set, so that a tag without it fails
@@ -142,8 +142,8 @@ have leaked, delete it on the same page and make a new one. When it expires, do 
 1. Create and verify a developer account, and create the app in AppGallery Connect with the package name
    `com.kvrae.hisn`.
 2. Choose the countries for the release. Huawei accepts no package from the API before that.
-3. Fill in the store page. The privacy policy is at <https://kvrae.tech/hisn-website/privacy/> (Arabic) and
-   <https://kvrae.tech/hisn-website/en/privacy/> (English).
+3. Fill in the store page. The privacy policy is at <https://kvrae.tech/hisn-al-basar-website/privacy/> (Arabic) and
+   <https://kvrae.tech/hisn-al-basar-website/en/privacy/> (English).
 
 The upload tells Huawei that the package isn't meant for mainland China. That needs its own permits; to change it,
 pass `mainland_china: true` in `fastlane/upload_huawei.rb`.
@@ -210,8 +210,8 @@ If the repository ever becomes public, create the environment `google-play` in t
 | PROBLEM: ... | The store texts don't fit the app or a store's rules. Correct the file it names |
 | Choose the branch develop under Run workflow | Start **Raise the version** again and change `main` to `develop` in the box |
 | HISN_WEBSITE_TOKEN is missing | Do step 3 of the setup, then choose **Re-run all jobs** |
-| "Public release" answers 401, 403 or 404 | The token has expired, or lacks **Contents: Read and write** for `KvRae/hisn-website`. Make a new one as in step 3 of the setup, then **Re-run failed jobs** |
-| a release with the same tag name already exists | That version is out, or an earlier run left something. If people can't have it yet, delete it with `gh release delete v1.0.1 --repo ...`, for `KvRae/Hisn` or `KvRae/hisn-website`, and choose **Re-run failed jobs**. Otherwise raise the version |
+| "Public release" answers 401, 403 or 404 | The token has expired, or lacks **Contents: Read and write** for `KvRae/hisn-al-basar-website`. Make a new one as in step 3 of the setup, then **Re-run failed jobs** |
+| a release with the same tag name already exists | That version is out, or an earlier run left something. If people can't have it yet, delete it with `gh release delete v1.0.1 --repo ...`, for `KvRae/Hisn-Al-Basar` or `KvRae/hisn-al-basar-website`, and choose **Re-run failed jobs**. Otherwise raise the version |
 | The signing secrets are missing | Do step 2 of the setup |
 | It holds Google libraries, or the strong lock | Something got into the wrong version. Don't work around it; find the change |
 | Huawei refused the API client | Check both secrets |

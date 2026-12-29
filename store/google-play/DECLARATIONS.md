@@ -21,7 +21,7 @@ screenshots: see [SCREENSHOTS.md](../SCREENSHOTS.md).
 
 | Question | Answer |
 | --- | --- |
-| Privacy policy | `https://kvrae.tech/hisn-website/en/privacy/` |
+| Privacy policy | `https://kvrae.tech/hisn-al-basar-website/en/privacy/` |
 | Ads | No |
 | App access | All functions are available without special access |
 | Target age | **18 and over.** The app is made for adults and parents, and younger groups bring extra rules |

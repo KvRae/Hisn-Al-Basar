@@ -1,6 +1,6 @@
 # Hisn Al-Basar
 
-[![CI](https://github.com/KvRae/Hisn/actions/workflows/ci.yml/badge.svg)](https://github.com/KvRae/Hisn/actions/workflows/ci.yml)
+[![CI](https://github.com/KvRae/Hisn-Al-Basar/actions/workflows/ci.yml/badge.svg)](https://github.com/KvRae/Hisn-Al-Basar/actions/workflows/ci.yml)
 
 An Android app that blocks porn, nudity and other NSFW content on the phone. It is meant for
 adults who want help with self-control, and for parents.
@@ -147,8 +147,8 @@ Screen protection and site blocking each ask for consent before they start.
 ## Build and test
 
 ```sh
-git clone https://github.com/KvRae/Hisn.git
-cd Hisn Al-Basar
+git clone https://github.com/KvRae/Hisn-Al-Basar.git
+cd Hisn-Al-Basar
 
 ./gradlew :app:assembleStoreDebug                          # build
 ./gradlew :app:assembleStoreFast                           # optimised like the release, to judge speed
@@ -163,7 +163,7 @@ There are two builds of the app, and one replaces the other on a phone:
 | Name | For | Difference |
 | --- | --- | --- |
 | `store` | Huawei AppGallery, later Google Play | Never gets in the way of uninstalling. Only the unused name of the setting, `strongLock`, is in its code |
-| `direct` | The [release on GitHub](https://github.com/KvRae/hisn-website/releases/latest), in the public repository of the website. There is none yet | Offers the optional strong lock. All of it is in `app/src/direct` |
+| `direct` | The [release on GitHub](https://github.com/KvRae/hisn-al-basar-website/releases/latest), in the public repository of the website. There is none yet | Offers the optional strong lock. All of it is in `app/src/direct` |
 
 ```sh
 ./gradlew :app:bundleStoreRelease                          # app/build/outputs/bundle/storeRelease/
