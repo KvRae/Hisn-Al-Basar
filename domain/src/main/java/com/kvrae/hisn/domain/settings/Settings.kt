@@ -26,7 +26,7 @@ data class Settings(
     val breakUntil: Long = 0,
     /** How long a choice that weakens protection has to wait. 0 means that nothing waits. */
     val waitHours: Int = 0,
-    /** Tapping very often ends a wait early. */
+    /** A few prayers end a wait early. Otherwise it takes a hundred istighfar. */
     val prayersEndWait: Boolean = true,
     val waiting: List<WaitingChange> = emptyList(),
 ) {

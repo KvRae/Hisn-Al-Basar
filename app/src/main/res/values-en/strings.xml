@@ -196,16 +196,16 @@
     <string name="wait_limit">Hisn can’t stop you from turning it off or uninstalling it in Android’s settings. That is always your right</string>
     <string name="wait_start">Turn waiting time on</string>
     <string name="wait_stop">Turn waiting time off</string>
-    <string name="prayers_title">End the wait after five prayers</string>
-    <string name="prayers_text">For when you need a way out. It takes less than half a minute: a chance to think again.</string>
     <string name="stop_text">This moment will pass, and you’re still protected. Five prayers come before protection turns off. Site blocking stays as it is.</string>
+    <string name="prayers_title">End the wait after five prayers</string>
+    <string name="prayers_text">For when you need a way out. It takes less than half a minute: a chance to think again. If you turn this off, ending the wait takes 100 istighfar.</string>
     <string name="wait_end_now">End the wait now</string>
     <string name="prayers_done_title">It’s your choice</string>
     <string name="prayers_done_text">This moment will pass, and you’re still protected. Do you still really want this?</string>
     <string name="waiting_title">Take a deep breath</string>
-    <string name="waiting_text">This moment will pass. Nothing changes until the time you chose yourself is over.</string>
+    <string name="waiting_text">This moment will pass. Nothing changes until the time you chose is over, unless you end the wait yourself.</string>
     <string name="waiting_when">%1$s · %2$s left</string>
-    <string name="waiting_cancel">Cancel</string>
+    <string name="waiting_cancel">Keep as it is</string>
     <string name="waiting_keep">I want to stay protected</string>
     <string name="waiting_value">%1$s: %2$s</string>
     <string name="waiting_off">Turn off: %1$s</string>
@@ -242,4 +242,7 @@
     <string name="leave_keep">Stay with Hisn</string>
     <string name="leave_uninstall">Uninstall Hisn</string>
     <string name="leave_open">Open “%1$s”</string>
+    <string name="istighfar_how">Say it from your heart, and tap once each time.</string>
+    <string name="wait_end_istighfar">End the wait now with 100 istighfar</string>
+    <string name="istighfar_count">%1$d / %2$d</string>
 </resources>
