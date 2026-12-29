@@ -6,15 +6,14 @@ import android.os.Build
 import android.util.Log
 import android.view.View
 import android.view.WindowManager
-import com.kvrae.hisn.R
 
 /** Opaque full-screen cover. Call on the main thread. */
 class CoverOverlay(private val service: AccessibilityService) {
     private val windowManager = service.getSystemService(WindowManager::class.java)
     private var view: View? = null
 
-    /** Says that the app is locked for a moment. */
-    fun showLocked() = show(messageCover(service, R.string.cover_locked))
+    /** Says that the app is locked for a moment, with a short prayer. */
+    fun showLocked() = show(lockedCover(service))
 
     /** Shows a verse until the user has read it and closes it. Returns false if Android refused. */
     fun showVerse(onClose: () -> Unit): Boolean = show(verseCover(service, onClose))

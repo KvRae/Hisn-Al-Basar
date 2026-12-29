@@ -18,7 +18,7 @@ class AppCloser(private val service: AccessibilityService, private val apps: Vis
 
     /**
      * Suspends until the cover is gone, so it never ends up in a screenshot. After a detection, the
-     * page in [leavePageOf] is left behind a verse; an app that is still locked only gets a sentence.
+     * page in [leavePageOf] is left behind a verse; an app that is still locked only gets a short prayer.
      */
     suspend fun close(leavePageOf: String?, onCovered: () -> Unit) {
         try {
@@ -53,7 +53,8 @@ class AppCloser(private val service: AccessibilityService, private val apps: Vis
     }
 
     private companion object {
-        const val LOCKED_MS = 3_000L
+        /** Enough to read the longest of the prayers. */
+        const val LOCKED_MS = 7_000L
         const val LONGEST_MS = 60_000L
         const val BACK_INTERVAL_MS = 400L
         const val MAX_BACK_PRESSES = 6
