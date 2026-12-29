@@ -1,7 +1,6 @@
 package com.kvrae.hisn.ui.waiting
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,8 +24,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.kvrae.hisn.R
 import com.kvrae.hisn.ui.common.MainButton
+import com.kvrae.hisn.ui.common.wall
 import com.kvrae.hisn.ui.theme.Dawn
-import com.kvrae.hisn.ui.theme.Deep
 import com.kvrae.hisn.ui.theme.OnDeep
 
 /**
@@ -38,7 +37,7 @@ fun StepsPage(
     done: Int, of: Int, confirm: String, onConfirm: () -> Unit, onKeep: () -> Unit,
     next: @Composable () -> Unit = {}, step: @Composable () -> Unit,
 ) = Column(
-    Modifier.fillMaxSize().background(Deep).systemBarsPadding().padding(24.dp),
+    Modifier.fillMaxSize().wall().systemBarsPadding().padding(24.dp),
     verticalArrangement = Arrangement.spacedBy(12.dp)
 ) {
     LinearProgressIndicator(

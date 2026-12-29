@@ -1,6 +1,5 @@
 package com.kvrae.hisn.ui.welcome
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -28,14 +27,14 @@ import com.kvrae.hisn.domain.settings.Language
 import com.kvrae.hisn.ui.common.Arch
 import com.kvrae.hisn.ui.common.LanguageChoice
 import com.kvrae.hisn.ui.common.MainButton
+import com.kvrae.hisn.ui.common.wall
 import com.kvrae.hisn.ui.theme.Dawn
-import com.kvrae.hisn.ui.theme.Deep
 import com.kvrae.hisn.ui.theme.OnDeep
 
 /** What Hisn is for, in one sentence, before it asks for anything. */
 @Composable
 fun Welcome(language: Language, onLanguage: (Language) -> Unit, onNext: () -> Unit) = Column(
-    Modifier.fillMaxSize().background(Deep).systemBarsPadding().padding(horizontal = 24.dp)
+    Modifier.fillMaxSize().wall().systemBarsPadding().padding(horizontal = 24.dp)
 ) {
     LanguageChoice(language, onLanguage, Modifier.align(Alignment.End), color = OnDeep)
     Column(

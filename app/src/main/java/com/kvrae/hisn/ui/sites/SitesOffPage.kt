@@ -1,6 +1,5 @@
 package com.kvrae.hisn.ui.sites
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,9 +24,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.kvrae.hisn.R
 import com.kvrae.hisn.ui.common.MainButton
+import com.kvrae.hisn.ui.common.wall
 import com.kvrae.hisn.ui.opening.WrittenText
 import com.kvrae.hisn.ui.theme.Dawn
-import com.kvrae.hisn.ui.theme.Deep
 import com.kvrae.hisn.ui.theme.OnDeep
 
 /**
@@ -36,7 +35,7 @@ import com.kvrae.hisn.ui.theme.OnDeep
  */
 @Composable
 fun SitesOffPage(onTurnOff: () -> Unit, onKeep: () -> Unit) = Column(
-    Modifier.fillMaxSize().background(Deep).statusBarsPadding().padding(horizontal = 24.dp)
+    Modifier.fillMaxSize().wall().statusBarsPadding().padding(horizontal = 24.dp)
 ) {
     IconButton(onKeep, Modifier.padding(top = 8.dp).offset(x = (-12).dp)) {
         Icon(painterResource(R.drawable.ic_back), stringResource(R.string.back), tint = Color.White)

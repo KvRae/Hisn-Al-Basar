@@ -24,6 +24,9 @@ import com.kvrae.hisn.domain.setup.SetupStep
 import com.kvrae.hisn.setup.SetupScreens
 import com.kvrae.hisn.ui.common.InfoRow
 import com.kvrae.hisn.ui.common.Page
+import com.kvrae.hisn.ui.common.Tiles
+import com.kvrae.hisn.ui.common.WallTiles
+import com.kvrae.hisn.ui.common.tiled
 import com.kvrae.hisn.ui.dashboard.DashboardState
 import com.kvrae.hisn.ui.sites.SiteBlockingControl
 import com.kvrae.hisn.ui.theme.Deep
@@ -77,7 +80,7 @@ fun PermissionsPage(
     }
     Surface(shape = MaterialTheme.shapes.large, color = Deep, contentColor = Color.White) {
         Column(
-            Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)
+            Modifier.fillMaxWidth().tiled(Tiles.ZELLIJ, WallTiles).padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Text(stringResource(R.string.never_title), style = MaterialTheme.typography.titleMedium)
             Text(
