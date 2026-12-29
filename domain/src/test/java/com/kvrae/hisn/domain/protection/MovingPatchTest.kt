@@ -19,9 +19,9 @@ class MovingPatchTest {
 
     @Test fun growsWithWhoeverComesIntoView() = assertEquals(Region(100, 1100, 300, 1600), cutOff.after(-100))
 
-    @Test fun neverFillsTheScreen() = assertEquals(Region(100, 200, 300, 800), cutOff.after(-1000))
+    @Test fun neverFillsTheScreen() = assertEquals(Region(100, 200, 300, 700), cutOff.after(-1000))
 
-    @Test fun growsUpwardsToo() = assertEquals(Region(0, 900, 200, 1500), Region(0, 0, 200, 400).after(1100))
+    @Test fun growsUpwardsToo() = assertEquals(Region(0, 1000, 200, 1500), Region(0, 0, 200, 400).after(1100))
 
     @Test fun staysShortWhenTheEdgeComesNearer() = assertEquals(Region(100, 1300, 300, 1700), cutOff.after(100))
 }

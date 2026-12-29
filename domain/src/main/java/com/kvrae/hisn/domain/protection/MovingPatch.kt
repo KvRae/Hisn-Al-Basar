@@ -6,7 +6,7 @@ import com.kvrae.hisn.domain.detection.Region
 private const val EDGE = .12f
 
 /** How much longer someone who was cut off gets, as a part of what was seen. More would cover the page. */
-private const val HIDDEN_PART = .5f
+private const val HIDDEN_PART = .25f
 
 /** How far a patch reaches ahead at most, as a part of the screen. */
 private const val FURTHEST_AHEAD = .05f
