@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Hisn</string>
-    <string name="accessibility_description">Lets Hisn check what is on your screen for nudity and sexual images, and read its words to spot adult labels and porn site names. When it finds something, it hides the screen or returns to the home screen. Everything is checked on this phone and is never saved or sent.</string>
+    <string name="accessibility_description">Lets Hisn check what is on your screen for inappropriate images, and read its words to spot labels such as “18+” and the names of inappropriate sites. When it finds something, it hides the screen or returns to the home screen. Everything is checked on this phone and is never saved or sent.</string>
     <string name="accept">I agree</string>
     <string name="decline">No thanks</string>
     <string name="model_loading">Loading detection model…</string>
@@ -10,13 +10,13 @@
     <string name="capture_needed">Allow Hisn to see the screen. Android asks again after each restart.</string>
     <string name="allow_capture">Allow</string>
     <string name="strictness">How strict should Hisn be?</string>
-    <string name="strictness_explanation">Every level looks for nudity and sexual images. The difference is how sure Hisn must be before it closes an app.</string>
+    <string name="strictness_explanation">Every level looks for inappropriate images. The difference is how sure Hisn must be before it closes an app.</string>
     <string name="strict">Strict</string>
-    <string name="strict_blocks">Blocks nudity and sexual pictures, and often very revealing ones too, such as underwear or swimwear.</string>
+    <string name="strict_blocks">Blocks inappropriate pictures, and often immodest ones too.</string>
     <string name="strict_cost">Most protection, but a harmless picture is blocked now and then.</string>
     <string name="balanced">Balanced</string>
-    <string name="balanced_blocks">Blocks pictures that are probably sexual or very revealing.</string>
-    <string name="balanced_cost">Fewer harmless pictures blocked, but some revealing ones stay visible.</string>
+    <string name="balanced_blocks">Blocks pictures that are probably inappropriate.</string>
+    <string name="balanced_cost">Fewer harmless pictures blocked, but some immodest ones stay visible.</string>
     <string name="relaxed">Relaxed</string>
     <string name="relaxed_blocks">Blocks only when Hisn is almost certain.</string>
     <string name="relaxed_cost">Fewest harmless pictures blocked, but it misses the most.</string>
@@ -79,9 +79,9 @@
     <string name="turn_off">Turn protection off</string>
     <string name="turn_off_question">Turn protection off?</string>
     <string name="stay_protected">Stay protected</string>
-    <string name="sexual_images">Sexual images</string>
+    <string name="sexual_images">Inappropriate images</string>
     <string name="people">Pictures of people</string>
-    <string name="adult_sites">Adult sites</string>
+    <string name="adult_sites">Inappropriate sites</string>
     <string name="not_blurred">Not blurred</string>
     <string name="blurred">Blurred: %1$s</string>
     <string name="sites_on">Blocked</string>
@@ -93,7 +93,7 @@
     <string name="blur_whole_body">Covers the whole body, not only the face</string>
     <string name="blur_moving">The blur follows people while you scroll, a moment late at times</string>
     <string name="blur_late">New pictures can show for a moment before the blur</string>
-    <string name="sites_title">Block adult sites in every app</string>
+    <string name="sites_title">Block inappropriate sites in every app</string>
     <string name="sites_explanation">Hisn uses Android’s VPN feature only to look up site names. Your browsing doesn’t go through us.</string>
     <string name="sites_working">Site blocking is working.</string>
     <string name="sites_step_phone">Your phone asks for a site</string>
@@ -106,7 +106,7 @@
     <string name="sites_youtube">YouTube switches to Restricted Mode</string>
     <string name="sites_one_vpn">Another VPN can’t run at the same time</string>
     <string name="sites_next">After you agree, Android asks for permission to set up a VPN connection.</string>
-    <string name="sites_accept">I agree, block adult sites</string>
+    <string name="sites_accept">I agree, block these sites</string>
     <string name="sites_turn_off">Stop blocking sites</string>
     <string name="banking_title">A short pause for your bank app</string>
     <string name="banking_explanation">Some bank apps won’t run while an accessibility service is on.</string>
@@ -130,7 +130,7 @@
     <string name="photo_text">Choose the picture to see what Hisn would do with it.</string>
     <string name="photo_blocked">Hisn would close the app because of this picture.</string>
     <string name="photo_allowed">Hisn would leave this picture visible.</string>
-    <string name="photo_scores">Explicit: %1$d%% · revealing: %2$d%%</string>
+    <string name="photo_scores">Inappropriate: %1$d%% · immodest: %2$d%%</string>
     <string name="permissions_title">What you’ve allowed</string>
     <string name="permissions_explanation">Everything Hisn can use, and what stops without it. Tap one to change it.</string>
     <string name="permission_screen">See and cover the screen</string>
@@ -141,7 +141,7 @@
     <string name="permission_battery">Run without battery limits</string>
     <string name="permission_battery_text">Without it: your phone may stop Hisn</string>
     <string name="permission_vpn">Look up site names (VPN)</string>
-    <string name="permission_vpn_text">Used to block adult sites, and to keep only your bank app online during its break</string>
+    <string name="permission_vpn_text">Used to block inappropriate sites, and to keep only your bank app online during its break</string>
     <string name="on">On</string>
     <string name="off">Off</string>
     <string name="confirmed">You confirmed</string>
@@ -153,23 +153,23 @@
         <item quantity="other">%1$d breaks left</item>
     </plurals>
     <string name="welcome_title">A calmer phone starts here</string>
-    <string name="welcome_text">Hisn watches for nudity and sexual images, covers them, and takes you back to your home screen.</string>
+    <string name="welcome_text">Hisn watches for inappropriate images, covers them, and takes you back to your home screen.</string>
     <string name="welcome_private">What is on your screen never leaves this phone.</string>
     <string name="welcome_next">See how it works</string>
     <string name="disclosure_title">To protect you, Hisn has to look at your screen</string>
     <string name="disclosure_service">It uses Android’s Accessibility Service for this. While protection is on, Hisn:</string>
     <string name="disclosure_app">sees which app is open</string>
     <string name="disclosure_pictures">takes pictures of your screen and checks them on this phone</string>
-    <string name="disclosure_text">reads the words on your screen, to spot labels such as “NSFW” or “18+” and the names of porn sites</string>
+    <string name="disclosure_text">reads the words on your screen, to spot labels such as “NSFW” or “18+” and the names of inappropriate sites</string>
     <string name="disclosure_not_read">doesn’t read passwords or the field you are typing in</string>
     <string name="text_disclosure_title">New: a warning before the picture</string>
     <string name="text_disclosure_explanation">Hisn can now also use Android’s Accessibility Service to read words. While protection is on, Hisn:</string>
     <string name="text_disclosure_hide">hides the screen when it finds such a label, until the pictures have been checked</string>
-    <string name="text_disclosure_off">If you don’t agree, everything else keeps working as before. You can change this at any time on Home, under “Sexual images”.</string>
+    <string name="text_disclosure_off">If you don’t agree, everything else keeps working as before. You can change this at any time on Home, under “Inappropriate images”.</string>
     <string name="text_disclosure_decline">No, thanks</string>
     <string name="read_text">Watch for warning labels</string>
-    <string name="read_text_text">Reads the words on your screen, on this phone only, and hides pages marked as adult until they are checked.</string>
-    <string name="disclosure_cover">covers the screen and goes to the home screen when it finds nudity or sexual images</string>
+    <string name="read_text_text">Reads the words on your screen, on this phone only, and hides pages marked “18+” until they are checked.</string>
+    <string name="disclosure_cover">covers the screen and goes to the home screen when it finds inappropriate images</string>
     <string name="disclosure_blur">blurs pictures of people, if you turn that on</string>
     <string name="disclosure_kept">What happens to the pictures and words?</string>
     <string name="disclosure_private">They can include private things, such as messages. They stay in memory only while being checked.</string>
@@ -234,7 +234,7 @@
     <string name="leave_blocks">It blocks ordinary things</string>
     <string name="leave_blocks_advice">You can choose a less strict level. Fewer ordinary pictures are blocked then, and you stay protected.</string>
     <string name="leave_slow">It slows the phone down or uses battery</string>
-    <string name="leave_slow_advice">Blurring pictures of people is extra work for the phone. Try turning that off first. Sexual images are still blocked without it.</string>
+    <string name="leave_slow_advice">Blurring pictures of people is extra work for the phone. Try turning that off first. Inappropriate images are still blocked without it.</string>
     <string name="leave_bank">I have a problem with my banking app</string>
     <string name="leave_bank_advice">Take a short break to use your banking app, then protection comes back. There is no need to uninstall Hisn.</string>
     <string name="leave_done">I don’t need it any more</string>
