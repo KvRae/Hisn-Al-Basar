@@ -2,6 +2,7 @@ package com.kvrae.hisn.data.detection
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.os.Process
 import android.os.SystemClock
 import android.util.Log
 import com.google.ai.edge.litert.LiteRtException
@@ -30,8 +31,15 @@ object ScanEngine {
     /** Each takes a while on the CPU. Asking about more areas hardly finds more. */
     private const val MAX_OPINIONS = 4
 
-    private val dispatcher = Executors.newSingleThreadExecutor { Thread(it, "hisn-model") }
-        .asCoroutineDispatcher()
+    /**
+     * The open app goes first when both need the same core. The models' own threads take this over. From 10 on,
+     * Android would leave us only the slowest cores.
+     */
+    private const val BEHIND_THE_APP = 5
+
+    private val dispatcher = Executors.newSingleThreadExecutor { work ->
+        Thread({ Process.setThreadPriority(BEHIND_THE_APP); work.run() }, "hisn-model")
+    }.asCoroutineDispatcher()
     private val loading = Mutex()
     private var classifier: NsfwClassifier? = null
     @Volatile private var secondOpinion: SecondOpinion? = null
