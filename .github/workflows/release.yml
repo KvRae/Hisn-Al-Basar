@@ -21,6 +21,8 @@ concurrency:
 env:
   # Empty when a tag was pushed.
   MODE: ${{ inputs.mode }}
+  # Public. This repository is private, so people couldn't download the app from here.
+  PUBLIC_REPO: KvRae/hisn-website
 
 defaults:
   run:
@@ -38,6 +40,22 @@ jobs:
       name: ${{ steps.version.outputs.name }}
       huawei: ${{ steps.approval.outputs.huawei }}
     steps:
+      # Now rather than after an hour of building. No command sees the token here, only whether it is set.
+      - name: Look for the token of the website's repository
+        if: ${{ env.MODE != 'huawei' }}
+        env:
+          HAS_TOKEN: ${{ secrets.HISN_WEBSITE_TOKEN != '' }}
+        run: |
+          if [ "$HAS_TOKEN" != true ]; then
+            text="The secret HISN_WEBSITE_TOKEN is missing, so the app can't be released in $PUBLIC_REPO. See docs/RELEASING.md."
+            if [ "$MODE" = dry-run ]; then
+              echo "::notice title=Needed before the release::$text"
+            else
+              echo "::error::$text"
+              exit 1
+            fi
+          fi
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -48,11 +66,14 @@ jobs:
       - name: Test the release scripts
         run: for test in fastlane/test/*_test.rb; do ruby "$test"; done
 
+      - name: Check the store texts
+        run: if [ -f store/check_store.py ]; then python3 store/check_store.py; fi
+
       - name: Read the version
         id: version
         run: ruby fastlane/release_info.rb version | tee -a "$GITHUB_OUTPUT"
 
-      - name: Compare the tag with the version, the changelog and main
+      - name: Compare the tag with the version, the notes and main
         if: ${{ env.MODE != 'dry-run' }}
         run: |
           if [ "$GITHUB_REF_TYPE" != tag ]; then
@@ -199,18 +220,19 @@ jobs:
           fastlane/check_build.sh store "$store" "${allow[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
           fastlane/check_build.sh store "$bundle" "${allow[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
 
-          mkdir -p dist/github dist/store
-          cp "$direct" "dist/github/Hisn-$NAME$suffix.apk"
+          mkdir -p dist/direct dist/store
+          cp "$direct" "dist/direct/Hisn-$NAME$suffix.apk"
           cp "$store" "dist/store/Hisn-$NAME-store$suffix.apk"
           cp "$bundle" "dist/store/Hisn-$NAME-store$suffix.aab"
-          (cd dist/github && sha256sum -- *.apk | tee SHA256SUMS.txt)
-          (cd dist/store && sha256sum -- * | tee ../SHA256SUMS.txt && mv ../SHA256SUMS.txt .)
-          ruby fastlane/release_info.rb notes > dist/github/notes.md
+          (cd dist/direct && sha256sum -- *.apk | tee SHA256SUMS)
+          (cd dist/store && sha256sum -- *.apk *.aab | tee SHA256SUMS)
+          ruby fastlane/release_info.rb notes > dist/direct/notes.md
+          cat fastlane/release_footer.md >> dist/direct/notes.md
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: github
-          path: dist/github/
+          name: direct
+          path: dist/direct/
           if-no-files-found: error
           retention-days: 30
 
@@ -226,11 +248,12 @@ jobs:
         with:
           name: mapping
           path: app/build/outputs/mapping/*/mapping.txt
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 90
 
-  github:
-    name: GitHub release
+  # A release here, because the mapping has to outlive the artifacts of this run.
+  archive:
+    name: Keep the store build and the mapping
     needs: [check, build]
     if: ${{ github.event_name == 'push' }}
     runs-on: ubuntu-latest
@@ -240,18 +263,52 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: github
-          path: files
+          name: store
+          path: store
 
-      - name: Publish
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: mapping
+          path: mapping
+
+      - name: Create the release in this repository
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           NAME: ${{ needs.check.outputs.name }}
         run: |
-          (cd files && sha256sum --check SHA256SUMS.txt)
-          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Hisn $NAME" \
-            --notes-file files/notes.md "files/Hisn-$NAME.apk" files/SHA256SUMS.txt
+          (cd store && sha256sum --check SHA256SUMS)
+          for channel in direct store; do
+            gzip -c "mapping/${channel}Release/mapping.txt" > "mapping-$channel.txt.gz"
+          done
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Hisn $NAME, internal files" \
+            --notes "The store build and the mappings. The app for GitHub is at $GITHUB_SERVER_URL/$PUBLIC_REPO/releases" \
+            "store/Hisn-$NAME-store.apk" "store/Hisn-$NAME-store.aab" store/SHA256SUMS mapping-*.txt.gz
+
+  publish:
+    name: Public release
+    needs: [check, build, archive]
+    if: ${{ github.event_name == 'push' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {}
+    steps:
+      # Only this artifact: the store build and the mapping stay in this repository.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: direct
+          path: files
+
+      # The only step that gets the token. It also makes the tag there, on the newest commit of main.
+      - name: Publish in the website's repository
+        env:
+          GH_TOKEN: ${{ secrets.HISN_WEBSITE_TOKEN }}
+          NAME: ${{ needs.check.outputs.name }}
+        run: |
+          (cd files && sha256sum --check SHA256SUMS)
+          gh release create "$GITHUB_REF_NAME" --repo "$PUBLIC_REPO" --target main --title "Hisn $NAME · حصن" \
+            --notes-file files/notes.md "files/Hisn-$NAME.apk" files/SHA256SUMS
+          echo "[The public release]($GITHUB_SERVER_URL/$PUBLIC_REPO/releases/tag/$GITHUB_REF_NAME)" >> "$GITHUB_STEP_SUMMARY"
 
   huawei:
     name: Huawei AppGallery draft
@@ -297,6 +354,6 @@ jobs:
           HUAWEI_APP_ID: ${{ vars.HUAWEI_APP_ID }}
           NAME: ${{ needs.check.outputs.name }}
         run: |
-          (cd files && sha256sum --check SHA256SUMS.txt)
+          (cd files && sha256sum --check SHA256SUMS)
           ruby fastlane/upload_huawei.rb "files/Hisn-$NAME-store.apk"
           echo "The draft is in AppGallery Connect. Look at it there and submit it by hand." >> "$GITHUB_STEP_SUMMARY"
