@@ -1,6 +1,7 @@
 package com.kvrae.hisn.ui.waiting
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
@@ -121,6 +122,8 @@ private fun Hours(chosen: Int, enabled: Boolean, onChoose: (Int) -> Unit) =
                 enabled = enabled,
                 shape = SegmentedButtonDefaults.itemShape(i, WaitingTime.HOURS.size),
                 icon = {},
+                // The default sides are so wide that "12 hours" was cut off on narrow phones.
+                contentPadding = PaddingValues(horizontal = 4.dp),
                 label = {
                     Text(
                         hours(choice), style = MaterialTheme.typography.labelMedium,
