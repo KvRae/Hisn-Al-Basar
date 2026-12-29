@@ -16,11 +16,11 @@ Android's own screens. If the console has no field for them, they are explained 
 ### android.permission.BIND_ACCESSIBILITY_SERVICE
 
 ```text max=500
-Core function. With the user's consent, the service sees which app is open, takes screenshots, reads visible words to spot warning labels, covers inappropriate images and presses Back and Home. Everything is checked on the phone; nothing is saved or sent. Passwords and the field being typed in are not read. The app explains this and asks for consent before the system switch. The user can turn the service off in system settings at any time.
+Core function. With the user's consent, the service sees which app is open, takes screenshots (Android 11 and later), reads visible words to spot warning labels, covers inappropriate images and presses Back and Home. Everything is checked on the phone; nothing is saved or sent. Passwords and the field being typed in are not read. The app explains this and asks for consent before the system switch. The user can turn it off in system settings at any time.
 ```
 
 ```text max=500
-الوظيفة الأساسية. بعد موافقة المستخدم تعرف الخدمة التطبيق المفتوح، وتلتقط صورًا للشاشة، وتقرأ الكلمات الظاهرة للتعرّف على علامات التحذير، وتغطي الصور غير اللائقة وتضغط زري الرجوع والشاشة الرئيسية. يتم الفحص كله على الهاتف ولا يُحفظ شيء ولا يُرسل. لا تُقرأ كلمات المرور ولا الحقل الذي يُكتب فيه. يشرح التطبيق ذلك ويطلب الموافقة قبل فتح إعدادات النظام، ويمكن إيقاف الخدمة من إعدادات النظام في أي وقت.
+الوظيفة الأساسية. بعد موافقة المستخدم تعرف الخدمة التطبيق المفتوح، وتلتقط صورًا للشاشة (أندرويد 11 وما بعده)، وتقرأ الكلمات الظاهرة للتعرّف على علامات التحذير، وتغطي الصور غير اللائقة وتضغط زري الرجوع والشاشة الرئيسية. يتم الفحص كله على الهاتف ولا يُحفظ شيء ولا يُرسل. لا تُقرأ كلمات المرور ولا الحقل الذي يُكتب فيه. يشرح التطبيق ذلك ويطلب الموافقة قبل فتح إعدادات النظام، ويمكن إيقاف الخدمة من إعدادات النظام في أي وقت.
 ```
 
 ### android.permission.BIND_VPN_SERVICE
@@ -50,7 +50,7 @@ Site blocking needs to know which network the phone is using, and its DNS server
 ### android.permission.POST_NOTIFICATIONS
 
 ```text max=500
-Shows that protection is running and warns the user when it has stopped. No advertising and no push messages from a server. The app also works without it.
+Warns the user when protection has stopped, reminds them during a break for a bank app, and shows the notice that the system requires while site blocking or screen capture runs. No advertising and no push messages from a server. The app also works without it.
 ```
 
 ### android.permission.RECEIVE_BOOT_COMPLETED
@@ -74,7 +74,7 @@ Required by the system for the two services below, which run only after the user
 ### android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION
 
 ```text max=500
-Used only on Android 7 to 10, where an accessibility service can't take screenshots. The user has to allow screen capture in the system's own dialog. Images are checked in memory on the phone, and are never recorded, saved or sent.
+Only for Android 7 to 10, where an accessibility service can't take screenshots. The user allows capture in the system dialog. Frames arrive only while the app in front may be checked. The newest one stays in memory until the next check takes or replaces it. For excluded apps, the home screen, settings and this app, during a bank break or with the service off, capture is detached and any frame is dropped. Nothing is saved or sent.
 ```
 
 ### android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED

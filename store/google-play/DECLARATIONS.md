@@ -69,7 +69,7 @@ on from there are encrypted on Android 10 and later where the network allows it,
 `mediaProjection`:
 
 ```text max=500
-On Android 7 to 10 an accessibility service can't take screenshots. The user starts screen capture in the system's dialog, so that the app can check the screen for inappropriate images on the phone. A notification is shown while it runs. If it is interrupted, screen protection stops at once. Images are kept in memory only while they are checked; nothing is recorded, saved or sent.
+On Android 7 to 10 an accessibility service can't take screenshots. The user allows screen capture in the system's dialog, so that the app can check the screen on the phone for inappropriate images. A notification is shown while it runs. If it is interrupted, screen protection stops at once. Frames arrive only while the app in front may be checked; the newest stays in memory until the next check takes or replaces it. Nothing is saved or sent.
 ```
 
 `systemExempted`:

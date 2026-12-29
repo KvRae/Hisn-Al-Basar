@@ -16,7 +16,7 @@ HELP FOR WEAK MOMENTS
 
 YOUR PRIVACY
 
-• Images are checked on your phone. They stay in memory only while they are checked, and are never saved or sent.
+• Images are checked on your phone. They are only in memory, never saved and never sent. On Android 11 or later, each one is dropped after its check. On Android 7 to 10, while Hisn checks the open app, the newest one stays in memory until the next check takes or replaces it.
 • No account, no ads, no usage tracking.
 • No access to your contacts, location, camera or microphone.
 
