@@ -200,7 +200,7 @@ class ScreenWatcher(
         val verdict =
             if (simulateDetection) Verdict.CLOSE
             else suspicion.judge(app, result.opinion, settings.strictness, now)
-        val rest = if (verdict == Verdict.LOOK_AGAIN) 0 else result.inferenceMs.coerceAtMost(MAX_REST_MS)
+        val rest = if (verdict == Verdict.LOOK_AGAIN) 0 else result.inferenceMs.coerceAtMost(if (settings.blurPeople) SHORT_REST_MS else MAX_REST_MS)
         restUntil = now + rest
         if (verdict != Verdict.CLOSE) {
             ScanLog.add(app, if (result.blocked) Outcome.LOOKED_AGAIN else Outcome.CLEAR)
@@ -252,6 +252,9 @@ class ScreenWatcher(
 
         /** The model uses the GPU that the open app draws with, so leave it as much time as we took. */
         private const val MAX_REST_MS = 350L
+
+        /** Finding people runs mostly on the CPU, so the GPU has rested by then, and new people wait to be blurred. */
+        private const val SHORT_REST_MS = 80L
         private const val IDLE_INTERVAL_MS = 1_000L
         private const val READ_INTERVAL_MS = 1_000L
         private const val LONGEST_READ_INTERVAL_MS = 3_000L

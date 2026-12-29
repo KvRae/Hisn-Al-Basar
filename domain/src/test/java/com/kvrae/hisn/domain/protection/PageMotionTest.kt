@@ -2,6 +2,8 @@ package com.kvrae.hisn.domain.protection
 
 import com.kvrae.hisn.domain.detection.Region
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PageMotionTest {
@@ -41,5 +43,16 @@ class PageMotionTest {
         assertEquals(Shift(0, 0), motion.at(5))
         assertEquals(Shift(0, -50), motion.at(29))
         assertEquals(Shift(0, -90), motion.now)
+    }
+
+    @Test fun noticesThatAListReusedAThing() {
+        val motion = PageMotion()
+        assertFalse(motion.isLeapBack(Shift(0, 900), 400))
+        motion.record(0, Shift(0, 0))
+        motion.record(100, Shift(0, -200))
+        assertTrue(motion.isLeapBack(Shift(0, 900), 400))
+        // The user may turn around, and may also fling the page.
+        assertFalse(motion.isLeapBack(Shift(0, -100), 400))
+        assertFalse(motion.isLeapBack(Shift(0, -1_200), 400))
     }
 }
