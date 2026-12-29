@@ -241,4 +241,5 @@
     <string name="leave_done_advice">We are glad you came this far, and pray that you stay firm. You can install Hisn again whenever you want.</string>
     <string name="leave_keep">Stay with Hisn</string>
     <string name="leave_uninstall">Uninstall Hisn</string>
+    <string name="leave_open">Open “%1$s”</string>
 </resources>

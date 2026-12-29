@@ -63,7 +63,7 @@ fun LeavePage(canChange: Boolean, onOpen: (Place) -> Unit, onUninstall: () -> Un
                 else -> {
                     if (chosen == Reason.WEAK_MOMENT) Written(Dua.FIRMNESS.text, Dua.FIRMNESS.source)
                     Explanation(chosen.advice)
-                    if (chosen.fix != null) Choice(chosen.fixLabel) { onOpen(chosen.fix) }
+                    if (chosen.fix != null) Choice(stringResource(R.string.leave_open, stringResource(chosen.fixLabel))) { onOpen(chosen.fix) }
                 }
             }
         }
@@ -93,12 +93,12 @@ private fun Question(onAnswer: (Reason) -> Unit) {
         stringResource(R.string.leave_question), Modifier.padding(top = 8.dp),
         color = Color.White, style = MaterialTheme.typography.titleMedium
     )
-    Reason.entries.forEach { Choice(it.label) { onAnswer(it) } }
+    Reason.entries.forEach { Choice(stringResource(it.label)) { onAnswer(it) } }
     Text(stringResource(R.string.leave_private), color = OnDeep, style = MaterialTheme.typography.bodySmall)
 }
 
 @Composable
-private fun Choice(label: Int, onClick: () -> Unit) = Surface(
+private fun Choice(label: String, onClick: () -> Unit) = Surface(
     onClick, Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium,
     color = Color.White.copy(alpha = .08f), contentColor = Color.White
-) { Text(stringResource(label), Modifier.padding(16.dp), style = MaterialTheme.typography.bodyLarge) }
+) { Text(label, Modifier.padding(16.dp), style = MaterialTheme.typography.bodyLarge) }
