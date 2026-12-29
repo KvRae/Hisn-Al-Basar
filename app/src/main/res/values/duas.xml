@@ -34,4 +34,7 @@
     <!-- Quran 39:53, before uninstalling. Copied from quran.com (imlaei), letters compared with alquran.cloud. -->
     <string name="leave_verse" translatable="false">قُلْ يَا عِبَادِيَ الَّذِينَ أَسْرَفُوا عَلَىٰ أَنفُسِهِمْ لَا تَقْنَطُوا مِن رَّحْمَةِ اللَّهِ ۚ إِنَّ اللَّهَ يَغْفِرُ الذُّنُوبَ جَمِيعًا ۚ إِنَّهُ هُوَ الْغَفُورُ الرَّحِيمُ</string>
     <string name="leave_verse_source">سورة الزمر · الآية 53</string>
+    <!-- Quran 4:28, on the waiting time page and while an app rests. Copied from quran.com (imlaei), letters compared with alquran.cloud. -->
+    <string name="weakness_verse" translatable="false">يُرِيدُ اللَّهُ أَن يُخَفِّفَ عَنكُمْ ۚ وَخُلِقَ الْإِنسَانُ ضَعِيفًا</string>
+    <string name="weakness_verse_source">سورة النساء · الآية 28</string>
 </resources>

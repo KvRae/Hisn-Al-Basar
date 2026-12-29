@@ -1,6 +1,8 @@
 package com.kvrae.hisn.ui.waiting
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -8,6 +10,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -19,6 +22,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import com.kvrae.hisn.R
 import com.kvrae.hisn.domain.settings.Settings
 import com.kvrae.hisn.domain.waiting.WaitingTime
@@ -28,6 +33,9 @@ import com.kvrae.hisn.ui.common.Note
 import com.kvrae.hisn.ui.common.Page
 import com.kvrae.hisn.ui.common.Point
 import com.kvrae.hisn.ui.common.ToggleRow
+import com.kvrae.hisn.ui.opening.WrittenText
+import com.kvrae.hisn.ui.theme.Dawn
+import com.kvrae.hisn.ui.theme.Deep
 
 /**
  * Lets the user decide in a calm moment how long a weak moment has to wait. Locked while protection is on, so
@@ -40,6 +48,7 @@ fun WaitPage(
 ) = Page(
     stringResource(R.string.wait_title), stringResource(R.string.wait_explanation), onBack = onBack
 ) {
+    WeaknessVerse()
     val on = settings.waitHours != 0
     val locked = WaitingTime.isLocked(settings)
     var planned by rememberSaveable { mutableIntStateOf(if (on) settings.waitHours else WaitingTime.SUGGESTED_HOURS) }
@@ -65,6 +74,19 @@ fun WaitPage(
         asking = false
         update { it.copy(waitHours = planned, prayersEndWait = prayers) }
         onSaved()
+    }
+}
+
+/** Why a waiting time helps: we were created weak, so it is better to decide in a calm moment. */
+@Composable
+private fun WeaknessVerse() = Surface(shape = MaterialTheme.shapes.large, color = Deep) {
+    // Room above, or the signs over the first line would be cut off.
+    Column(Modifier.fillMaxWidth().padding(16.dp)) {
+        WrittenText(stringResource(R.string.weakness_verse), { 1f }, Modifier.fillMaxWidth())
+        Text(
+            stringResource(R.string.weakness_verse_source), Modifier.fillMaxWidth(),
+            color = Dawn, style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center
+        )
     }
 }
 
