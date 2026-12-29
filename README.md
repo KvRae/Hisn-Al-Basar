@@ -120,7 +120,8 @@ search engine's own safe version.
   front. While an app is being checked, the newest image stays in memory until the next check takes it or a newer one
   replaces it. As soon as Hisn notices the home screen, the settings, Hisn itself or a never-scanned app in front, it
   detaches the capture and drops that image. The same happens during a break and when the accessibility service is off.
-- Words on the screen are only read with a separate consent. They are compared with a short list on the phone and
+- Reading the words on the screen is part of the first consent. Only people who agreed before Hisn could do this, or
+  who switch it back on, are asked about it separately. The words are compared with a short list on the phone and
   forgotten: never saved, logged or sent. Password fields and the field being typed in are not read.
 - While the strong lock and protection are on, Hisn compares the words on the pages of Android's settings, its package
   installer and Xiaomi's security app with its own name and a few labels, also without that consent. The page of the
