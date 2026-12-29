@@ -86,7 +86,7 @@ search engine's own safe version.
 | Strong lock (`direct` only) | Its rules are unit tested. Not yet tried on a phone |
 | Banking break and stopped-protection alerts | Built, not yet verified on a phone |
 | Behaviour after a restart | Built, not yet verified on a phone |
-| Screen capture on Android 7 to 10 | Built, not yet verified on a phone |
+| Screen capture on Android 7 to 10 | Built, not yet verified on a phone. That it pauses for apps that are not checked is unit tested, except for what Android itself does |
 | Blurring pictures of people (Android 14+) | Works on test pictures, for whole bodies and also from behind. Of 600 made-up feed pages that show clothes, 22% still get a blur with "everyone", and 9% of 321 with "women"; of pages without anybody, 13% and 3%. Tiny people in the background can be missed. While a page moves, the blur follows the people on it; where that fails, the whole page is softly blurred. It trails a little, most in Chrome, so part of someone can show when a scroll starts. People who scroll into view show until Hisn has looked again, and pictures cut off by the screen edge can be missed |
 
 ### Known limitations
@@ -115,6 +115,10 @@ search engine's own safe version.
 
 - Screen images are checked on the phone and kept in memory only while being checked. They are
   never saved or sent.
+- On Android 7 to 10, Android delivers the images through screen capture, and only while Hisn may check the app in
+  front. While an app is being checked, the newest image stays in memory until the next check takes it or a newer one
+  replaces it. As soon as Hisn notices the home screen, the settings, Hisn itself or a never-scanned app in front, it
+  detaches the capture and drops that image. The same happens during a break and when the accessibility service is off.
 - Words on the screen are only read with a separate consent. They are compared with a short list on the phone and
   forgotten: never saved, logged or sent. Password fields and the field being typed in are not read.
 - With the strong lock on, Hisn compares the words on the pages of Android's settings and package installer with its

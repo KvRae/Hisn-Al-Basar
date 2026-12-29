@@ -202,6 +202,7 @@
     <string name="disclosure_blur">blurs pictures of people, if you turn that on</string>
     <string name="disclosure_kept">What happens to the pictures and words?</string>
     <string name="disclosure_private">They can include private things, such as messages. They stay in memory only while being checked.</string>
+    <string name="disclosure_private_capture">They can include private things, such as messages. Words stay in memory only while being checked. While an app is being checked, the newest picture stays in memory until the next check takes it or a newer one replaces it. No pictures are taken of your home screen, Android’s settings, Hisn itself or apps that you exclude from checking.</string>
     <string name="disclosure_never_saved">Never saved</string>
     <string name="disclosure_never_sent">Never sent or shared</string>
     <string name="disclosure_off">You can turn protection off at any time in Android’s settings. In Hisn, five prayers come first, or a waiting time if you choose one.</string>

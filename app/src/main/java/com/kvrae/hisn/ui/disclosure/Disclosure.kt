@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.kvrae.hisn.R
+import com.kvrae.hisn.capture.ScreenCaptureService
 import com.kvrae.hisn.ui.common.MainButton
 import com.kvrae.hisn.ui.common.Page
 import com.kvrae.hisn.ui.common.Point
@@ -60,7 +61,10 @@ internal fun DisclosurePage(
                     style = MaterialTheme.typography.titleSmall
                 )
                 Text(
-                    stringResource(R.string.disclosure_private),
+                    stringResource(
+                        if (ScreenCaptureService.isNeeded) R.string.disclosure_private_capture
+                        else R.string.disclosure_private
+                    ),
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Point(stringResource(R.string.disclosure_never_saved))
