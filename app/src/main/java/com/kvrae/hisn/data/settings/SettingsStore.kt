@@ -20,6 +20,7 @@ class SettingsStore private constructor(context: Context) : SettingsRepository {
                 ?: Language.ARABIC,
             consented = prefs.getBoolean("consented", false),
             enabled = prefs.getBoolean("enabled", false),
+            readText = if (prefs.contains("readText")) prefs.getBoolean("readText", false) else null,
             strictness = Strictness.entries.find { it.name == prefs.getString("strictness", null) }
                 ?: Strictness.STRICT,
             thorough = prefs.getBoolean("thorough", false),
@@ -47,6 +48,7 @@ class SettingsStore private constructor(context: Context) : SettingsRepository {
             putString("language", new.language.name)
             putBoolean("consented", new.consented)
             putBoolean("enabled", new.enabled)
+            new.readText.let { if (it == null) remove("readText") else putBoolean("readText", it) }
             putString("strictness", new.strictness.name)
             putBoolean("thorough", new.thorough)
             putBoolean("blurPeople", new.blurPeople)

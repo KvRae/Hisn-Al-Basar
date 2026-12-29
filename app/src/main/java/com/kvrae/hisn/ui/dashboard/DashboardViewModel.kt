@@ -69,7 +69,11 @@ class DashboardViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun acceptDisclosure() {
-        update { it.copy(consented = true, enabled = true) }
+        update { it.copy(consented = true, enabled = true, readText = true) }
+    }
+
+    fun answerTextDisclosure(agreed: Boolean) {
+        update { it.copy(readText = agreed) }
     }
 
     fun setProtection(on: Boolean): Boolean {

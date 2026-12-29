@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Hisn</string>
-    <string name="accessibility_description">Lets Hisn check what is on your screen for nudity and sexual images. When it finds some, it covers the screen and returns to the home screen. Images are checked on this phone and are never saved or sent.</string>
+    <string name="accessibility_description">Lets Hisn check what is on your screen for nudity and sexual images, and read its words to spot adult labels and porn site names. When it finds something, it hides the screen or returns to the home screen. Everything is checked on this phone and is never saved or sent.</string>
     <string name="accept">I agree</string>
     <string name="decline">No thanks</string>
     <string name="model_loading">Loading detection model…</string>
@@ -57,7 +57,7 @@
     <string name="break_confirm">Start break</string>
     <string name="trusted_apps">Apps never scanned (%1$d of %2$d)</string>
     <string name="trusted_title">Apps never scanned</string>
-    <string name="trusted_explanation">Choose up to %1$d banking or payment apps. Hisn takes no pictures while one of them fills the screen. Browsers, social and media apps can\'t be chosen.</string>
+    <string name="trusted_explanation">Choose up to %1$d banking or payment apps. Hisn takes no pictures and reads no words while one of them fills the screen. Browsers, social and media apps can\'t be chosen.</string>
     <string name="close">Close</string>
     <string name="blur_people">Blur pictures of people</string>
     <string name="blur_women">Women</string>
@@ -154,15 +154,24 @@
     </plurals>
     <string name="welcome_title">A calmer phone starts here</string>
     <string name="welcome_text">Hisn watches for nudity and sexual images, covers them, and takes you back to your home screen.</string>
-    <string name="welcome_private">Pictures of your screen never leave this phone.</string>
+    <string name="welcome_private">What is on your screen never leaves this phone.</string>
     <string name="welcome_next">See how it works</string>
     <string name="disclosure_title">To protect you, Hisn has to look at your screen</string>
     <string name="disclosure_service">It uses Android’s Accessibility Service for this. While protection is on, Hisn:</string>
     <string name="disclosure_app">sees which app is open</string>
     <string name="disclosure_pictures">takes pictures of your screen and checks them on this phone</string>
+    <string name="disclosure_text">reads the words on your screen, to spot labels such as “NSFW” or “18+” and the names of porn sites</string>
+    <string name="disclosure_not_read">doesn’t read passwords or the field you are typing in</string>
+    <string name="text_disclosure_title">New: a warning before the picture</string>
+    <string name="text_disclosure_explanation">Hisn can now also use Android’s Accessibility Service to read words. While protection is on, Hisn:</string>
+    <string name="text_disclosure_hide">hides the screen when it finds such a label, until the pictures have been checked</string>
+    <string name="text_disclosure_off">If you don’t agree, everything else keeps working as before. You can change this at any time under “How strict should Hisn be?”.</string>
+    <string name="text_disclosure_decline">No, thanks</string>
+    <string name="read_text">Watch for warning labels</string>
+    <string name="read_text_text">Reads the words on your screen, on this phone only, and hides pages marked as adult until they are checked.</string>
     <string name="disclosure_cover">covers the screen and goes to the home screen when it finds nudity or sexual images</string>
     <string name="disclosure_blur">blurs pictures of people, if you turn that on</string>
-    <string name="disclosure_kept">What happens to the pictures?</string>
+    <string name="disclosure_kept">What happens to the pictures and words?</string>
     <string name="disclosure_private">They can include private things, such as messages. They stay in memory only while being checked.</string>
     <string name="disclosure_never_saved">Never saved</string>
     <string name="disclosure_never_sent">Never sent or shared</string>

@@ -18,4 +18,8 @@ fun StrictnessPage(settings: Settings, update: ((Settings) -> Settings) -> Unit,
         ToggleRow(
             stringResource(R.string.thorough), settings.thorough, stringResource(R.string.thorough_text)
         ) { on -> update { it.copy(thorough = on) } }
+        // Null brings the disclosure back, because only that may switch reading on.
+        ToggleRow(
+            stringResource(R.string.read_text), settings.readText == true, stringResource(R.string.read_text_text)
+        ) { on -> update { it.copy(readText = if (on) null else false) } }
     }
