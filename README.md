@@ -133,13 +133,28 @@ Screen protection and site blocking each ask for consent before they start.
 git clone https://github.com/KvRae/Hisn.git
 cd Hisn
 
-./gradlew :app:assembleDebug                               # build
-./gradlew :app:assembleFast                                # optimised like the release, to judge speed
-./gradlew :app:installDebug                                # install on a connected phone
-./gradlew :domain:test :app:testDebugUnitTest :sites:testDebugUnitTest  # unit tests
-./gradlew :app:lintDebug :sites:lintDebug                  # lint
-./gradlew :app:connectedDebugAndroidTest                   # tests that need a phone
+./gradlew :app:assembleStoreDebug                          # build
+./gradlew :app:assembleStoreFast                           # optimised like the release, to judge speed
+./gradlew :app:installDirectDebug                          # install on a connected phone
+./gradlew :domain:test :app:testStoreDebugUnitTest :app:testDirectDebugUnitTest :sites:testDebugUnitTest  # unit tests
+./gradlew :app:lintStoreDebug :app:lintDirectDebug :sites:lintDebug  # lint
+./gradlew :app:connectedStoreDebugAndroidTest              # tests that need a phone
 ```
+
+There are two builds of the app, and one replaces the other on a phone:
+
+| Name | For | Difference |
+| --- | --- | --- |
+| `store` | Huawei AppGallery, later Google Play | Never gets in the way of uninstalling, as the stores demand |
+| `direct` | The release on GitHub | Offers the optional strong lock. All of it is in `app/src/direct` |
+
+```sh
+./gradlew :app:bundleStoreRelease                          # app/build/outputs/bundle/storeRelease/
+./gradlew :app:assembleStoreRelease                        # app/build/outputs/apk/store/release/
+./gradlew :app:assembleDirectRelease                       # app/build/outputs/apk/direct/release/
+```
+
+The version is in `version.properties`.
 
 To try the cover without explicit content, turn protection on in a debug build, open an app that is scanned and
 run:

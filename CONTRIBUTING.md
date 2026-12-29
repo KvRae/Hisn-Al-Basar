@@ -13,9 +13,9 @@ reusing the code or sending a substantial contribution.
 3. Run the checks that CI runs:
 
    ```sh
-   ./gradlew :app:assembleDebug :sites:assembleDebug
-   ./gradlew :domain:test :app:testDebugUnitTest :sites:testDebugUnitTest
-   ./gradlew :app:lintDebug :sites:lintDebug
+   ./gradlew :app:assembleStoreDebug :app:assembleDirectDebug :sites:assembleDebug
+   ./gradlew :domain:test :app:testStoreDebugUnitTest :app:testDirectDebugUnitTest :sites:testDebugUnitTest
+   ./gradlew :app:lintStoreDebug :app:lintDirectDebug :sites:lintDebug
    ```
 
 4. Open a pull request. Say what you tested on a real phone and what you didn't.

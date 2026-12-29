@@ -29,15 +29,15 @@ jobs:
           cache: gradle
 
       - name: Build debug
-        run: ./gradlew :app:assembleDebug :sites:assembleDebug
+        run: ./gradlew :app:assembleStoreDebug :app:assembleDirectDebug :sites:assembleDebug
 
       - name: Unit tests
         if: ${{ !cancelled() }}
-        run: ./gradlew --continue :domain:test :app:testDebugUnitTest :sites:testDebugUnitTest
+        run: ./gradlew --continue :domain:test :app:testStoreDebugUnitTest :app:testDirectDebugUnitTest :sites:testDebugUnitTest
 
       - name: Lint
         if: ${{ !cancelled() }}
-        run: ./gradlew --continue :app:lintDebug :sites:lintDebug
+        run: ./gradlew --continue :app:lintStoreDebug :app:lintDirectDebug :sites:lintDebug
 
       - name: Upload reports
         if: ${{ failure() }}

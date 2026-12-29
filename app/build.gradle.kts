@@ -26,6 +26,21 @@ android {
     // Google Play would otherwise install only the phone's language, and the choice needs both.
     bundle { language { enableSplit = false } }
 
+    flavorDimensions += "channel"
+    productFlavors {
+        // For Huawei AppGallery and Google Play, which forbid getting in the way of uninstalling.
+        create("store") {
+            dimension = "channel"
+            isDefault = true
+            buildConfigField("boolean", "STRONG_LOCK", "false")
+        }
+        // For the release on GitHub: the user may choose the strong lock. All of it is in src/direct.
+        create("direct") {
+            dimension = "channel"
+            buildConfigField("boolean", "STRONG_LOCK", "true")
+        }
+    }
+
     buildTypes {
         release {
             // All of it: with only some packages optimised, the app crashed at the start.
@@ -47,6 +62,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
     buildFeatures {
+        buildConfig = true
         compose = true
     }
 }
