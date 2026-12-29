@@ -154,7 +154,7 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel, start: Pla
                     )
                     Place.DUA -> {
                         val dua = rememberSaveable { Dua.entries.random() }
-                        WrittenPage(dua.text, dua.source, afterSplash = false) { place = Place.SITES }
+                        WrittenPage(dua.text, dua.source) { place = Place.SITES }
                     }
                     Place.BANKING -> {
                         val failed by viewModel.breakFailed.collectAsStateWithLifecycle()

@@ -9,6 +9,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -19,6 +20,7 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.layout.onPlaced
 import com.kvrae.hisn.ui.theme.Dawn
 import com.kvrae.hisn.ui.theme.DeepLight
 
@@ -28,7 +30,7 @@ private const val HEIGHT = 232f
 private fun path(data: String) = PathParser().parsePathString(data).toPath()
 private val frame = path("M20 232V104C20 50 56 14 100 6C144 14 180 50 180 104V232Z")
 private val frameLight = path("M20 232V104C20 50 56 14 100 6V24C66 32 36 62 36 108V232Z")
-private val doorway = path("M36 232V108C36 62 66 32 100 24C134 32 164 62 164 108V232Z")
+val doorway = path("M36 232V108C36 62 66 32 100 24C134 32 164 62 164 108V232Z")
 private val farHills = path("M20 166c26-22 48-22 74-4s60 12 92-10v80H20z")
 private val nearHills = path("M20 190c34-20 66-10 92-2s44-4 68-14v60H20z")
 private val castle = path(
@@ -51,16 +53,37 @@ private val sky = Brush.verticalGradient(listOf(Color(0xFFF7A58A), Color(0xFFFFD
  */
 @Composable
 fun Arch(open: Float, modifier: Modifier = Modifier, from: Float = 0f) {
-    val opened = remember { Animatable(from) }
-    LaunchedEffect(open) { opened.animateTo(open, tween(1_100)) }
+    val gates = LocalGates.current
+    val opened = remember { Animatable(if (gates != null) 1f else from) }
+    LaunchedEffect(open) {
+        gates?.arrived()
+        opened.animateTo(open, tween(1_100))
+    }
     // Kept as a picture: cutting out the shapes again for every frame made scrolling stutter.
-    Canvas(modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
-        val scale = minOf(size.width / WIDTH, size.height / HEIGHT)
+    val reported = if (gates == null) modifier else modifier.onPlaced(gates::report)
+    Canvas(reported.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
+        val place = pictureIn(Rect(Offset.Zero, size))
         withTransform({
-            translate((size.width - WIDTH * scale) / 2, size.height - HEIGHT * scale)
-            scale(scale, scale, Offset.Zero)
+            translate(place.left, place.top)
+            scale(place.width / WIDTH, place.width / WIDTH, Offset.Zero)
         }) { arch(opened.value) }
     }
+}
+
+/** The picture keeps its shape and stands on the ground of its [space]. */
+private fun pictureIn(space: Rect): Rect {
+    val scale = minOf(space.width / WIDTH, space.height / HEIGHT)
+    return Rect(
+        Offset(space.center.x - WIDTH * scale / 2, space.bottom - HEIGHT * scale), Size(WIDTH * scale, HEIGHT * scale)
+    )
+}
+
+/** Where the [doorway] of an arch is that fills this [space]. */
+fun doorwayIn(space: Rect): Rect {
+    val picture = pictureIn(space)
+    val scale = picture.width / WIDTH
+    val opening = doorway.getBounds()
+    return Rect(picture.topLeft + opening.topLeft * scale, opening.size * scale)
 }
 
 private fun DrawScope.arch(open: Float) {
