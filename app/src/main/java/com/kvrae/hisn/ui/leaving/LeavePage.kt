@@ -39,10 +39,13 @@ import com.kvrae.hisn.ui.theme.OnDeep
 
 /**
  * Hope before uninstalling (Quran 39:53), then help with whatever is wrong. Uninstalling is always one tap
- * away and never has to wait: Google Play forbids getting in its way. The answer isn't kept.
+ * away and never has to wait: Google Play forbids getting in its way. Only the strong lock of the build for
+ * GitHub does, and [note] says so. The answer isn't kept.
  */
 @Composable
-fun LeavePage(canChange: Boolean, onOpen: (Place) -> Unit, onUninstall: () -> Unit, onKeep: () -> Unit) {
+fun LeavePage(
+    canChange: Boolean, note: String?, onOpen: (Place) -> Unit, onUninstall: () -> Unit, onKeep: () -> Unit,
+) {
     var reason by rememberSaveable { mutableStateOf<Reason?>(null) }
     val back = { if (reason == null) onKeep() else reason = null }
     BackHandler(onBack = back)
@@ -67,6 +70,10 @@ fun LeavePage(canChange: Boolean, onOpen: (Place) -> Unit, onUninstall: () -> Un
                 }
             }
         }
+        if (note != null) Text(
+            note, Modifier.fillMaxWidth().padding(bottom = 12.dp),
+            color = OnDeep, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center
+        )
         MainButton(stringResource(R.string.leave_keep), bright = true, onClick = onKeep)
         TextButton(onUninstall, Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
             Text(stringResource(R.string.leave_uninstall), color = OnDeep)

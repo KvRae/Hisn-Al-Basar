@@ -40,7 +40,7 @@ android {
 
     flavorDimensions += "channel"
     productFlavors {
-        // For Huawei AppGallery and Google Play, which forbid getting in the way of uninstalling.
+        // For Huawei AppGallery and Google Play. Google forbids getting in the way of uninstalling.
         create("store") {
             dimension = "channel"
             isDefault = true
