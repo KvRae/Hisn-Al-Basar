@@ -88,8 +88,15 @@
     <string name="sites_off">Not blocked</string>
     <string name="thorough_text">Finds thumbnails too, but is slower.</string>
     <string name="people_title">Blur people, keep the app open</string>
-    <string name="people_explanation">Hisn covers people in pictures instead of closing the app.</string>
-    <string name="whose_pictures">Whose pictures?</string>
+    <string name="people_explanation">Hisn covers people in ordinary pictures and the app stays open. Inappropriate pictures are always blocked.</string>
+    <string name="blur_tap">Tap the picture you want blurred</string>
+    <string name="ways_title">What is the difference between blocking and blurring?</string>
+    <string name="way_here">%1$s · this page</string>
+    <string name="way_block">Blocking</string>
+    <string name="way_block_text">When an inappropriate picture appears, Hisn covers the whole screen and takes you out of the app. Always works while protection is on.</string>
+    <string name="way_blur">Blurring</string>
+    <string name="way_blur_text">Hides people in ordinary pictures, such as a woman in a post, and the app stays open. It’s optional and doesn’t replace blocking.</string>
+    <string name="closes_app">Closes the app · %1$s</string>
     <string name="blur_whole_body">Covers the whole body, not only the face</string>
     <string name="blur_moving">The blur follows people while you scroll, a moment late at times</string>
     <string name="blur_late">New pictures can show for a moment before the blur</string>

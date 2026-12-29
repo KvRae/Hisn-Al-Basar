@@ -31,6 +31,19 @@ enum class BlurTarget(private val sureOfSomebody: Float) {
             EVERYONE -> true
         }
     }
+
+    val women get() = this != MEN
+    val men get() = this != WOMEN
+
+    companion object {
+        /** Null if nobody is to be blurred. */
+        fun of(women: Boolean, men: Boolean): BlurTarget? = when {
+            women && men -> EVERYONE
+            women -> WOMEN
+            men -> MEN
+            else -> null
+        }
+    }
 }
 
 /**

@@ -1,16 +1,19 @@
 package com.kvrae.hisn.ui.people
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.kvrae.hisn.R
 import com.kvrae.hisn.blocking.PeopleBlur
@@ -23,9 +26,10 @@ import com.kvrae.hisn.ui.common.Note
 import com.kvrae.hisn.ui.common.Page
 import com.kvrae.hisn.ui.common.Point
 import com.kvrae.hisn.ui.common.ToggleRow
+import com.kvrae.hisn.ui.common.TwoWays
 
 /**
- * Whether to blur people, and whom. The two pictures show at once what a choice does. The setup shows it
+ * Whether to blur people, and whom. The two pictures are the choice and show at once what it does. The setup shows it
  * too, and goes on with [onNext].
  */
 @Composable
@@ -44,32 +48,43 @@ fun PeoplePage(
         val on = settings.blurPeople
         LockNote(locked)
         val target = settings.blurTarget
+        if (!locked) Text(stringResource(R.string.blur_tap), style = MaterialTheme.typography.titleSmall)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Portrait(woman = true, blurred = on && target != BlurTarget.MEN, Modifier.weight(1f))
-            Portrait(woman = false, blurred = on && target != BlurTarget.WOMEN, Modifier.weight(1f))
+            val women = on && target.women
+            val men = on && target.men
+            fun choose(women: Boolean, men: Boolean) = BlurTarget.of(women, men).let { chosen ->
+                update { it.copy(blurPeople = chosen != null, blurTarget = chosen ?: it.blurTarget) }
+            }
+            Choice(woman = true, women, !locked, Modifier.weight(1f)) { choose(it, men) }
+            Choice(woman = false, men, !locked, Modifier.weight(1f)) { choose(women, it) }
         }
         ToggleRow(stringResource(R.string.blur_people), on, enabled = !locked) { wanted ->
             update { it.copy(blurPeople = wanted) }
         }
-        if (on) {
-            Text(stringResource(R.string.whose_pictures), style = MaterialTheme.typography.titleSmall)
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                BlurTarget.entries.forEachIndexed { i, choice ->
-                    SegmentedButton(
-                        selected = choice == target,
-                        onClick = { update { it.copy(blurTarget = choice) } },
-                        enabled = !locked,
-                        shape = SegmentedButtonDefaults.itemShape(i, BlurTarget.entries.size),
-                        label = { Text(stringResource(choice.label)) }
-                    )
-                }
-            }
-            if (target != BlurTarget.EVERYONE) Note(stringResource(R.string.blur_unsure))
-        }
+        if (on && target != BlurTarget.EVERYONE) Note(stringResource(R.string.blur_unsure))
+        TwoWays(blocking = false)
         Point(stringResource(R.string.blur_whole_body))
         Point(stringResource(R.string.blur_moving))
         Point(stringResource(R.string.blur_late), good = false)
         if (onNext != null) MainButton(stringResource(R.string.next), onClick = onNext)
+    }
+
+/** A picture that is blurred, or no longer, with a tap. */
+@Composable
+private fun Choice(woman: Boolean, blurred: Boolean, enabled: Boolean, modifier: Modifier, onChange: (Boolean) -> Unit) =
+    Column(
+        modifier.clip(MaterialTheme.shapes.large)
+            .toggleable(blurred, enabled, role = Role.Checkbox, onValueChange = onChange),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Portrait(woman, blurred)
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 10.dp)) {
+            Checkbox(blurred, onCheckedChange = null, enabled = enabled)
+            Text(
+                stringResource(if (woman) R.string.blur_women else R.string.blur_men),
+                Modifier.padding(start = 8.dp), style = MaterialTheme.typography.titleSmall
+            )
+        }
     }
 
 val BlurTarget.label
