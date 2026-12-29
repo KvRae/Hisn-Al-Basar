@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws Hisn's logo from the Noto Nastaliq Urdu font: the letter for the icon, the whole word for the splash.
+"""Draws Hisn's logo from the Noto Nastaliq Urdu font: the letter for the icon, the whole name for the splash.
 
 Usage:
   pip install fonttools uharfbuzz
@@ -19,7 +19,8 @@ from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 
 FONT, OUT = sys.argv[1], Path(sys.argv[2])
-LETTER, WORD = "\u062d", "\u062d\u0635\u0646"
+SECOND, SIDE, RISE = 0.66, 0.68, 0.3  # the second line against the first: size, middle from the left, and overlap
+LETTER, WORDS = "\u062d", ("\u062d\u0635\u0646", "\u0627\u0644\u0628\u0635\u0631")
 font = TTFont(FONT)
 glyphs = font.getGlyphSet()
 
@@ -91,8 +92,22 @@ write("ic_launcher_foreground", 108, 108, [(DAWN, of(letter))])
 write("ic_launcher_monochrome", 108, 108, [("#000000", of(letter))])
 write("ic_hisn", 24, 24, [("#FF000000", path(letter, 24, 20)(letter))])
 
-word = contours(WORD)
-# The dot is the sun of the logo. It is small and filled; a small outline that turns the other way is a hole.
-marks = [c for c in word if 0 < abs(area(c)) < 0.03 * font["head"].unitsPerEm ** 2 and area(c) * area(max(word, key=lambda o: abs(area(o)))) > 0]
-of = path(word, 288, 160)
-write("logo_word", 288, 288, [(DAWN, of([c for c in word if c not in marks])), (SUN, of(marks))])
+
+
+def moved(shapes, k, x, y):
+    """The same shapes, scaled by k, with the middle at x and the top at y."""
+    left, _, right, high = bounds(shapes)
+    dx, dy = x - k * (left + right) / 2, y - k * high
+    return [((k * a, k * b, k * c, k * d, k * e + dx, k * f + dy), steps) for (a, b, c, d, e, f), steps in shapes]
+
+
+# Two lines: the fort is large, and what it guards stands in its shelter, in the free space at the lower right.
+first, second = map(contours, WORDS)
+left, low, right, high = bounds(first)
+second = moved(second, SECOND, left + SIDE * (right - left), low + RISE * (high - low))
+name = first + second
+# The dots are the sun of the logo. They are small and filled; a small outline that turns the other way is a hole.
+largest = area(max(name, key=lambda o: abs(area(o))))
+marks = [c for c in name if 0 < abs(area(c)) < 0.03 * font["head"].unitsPerEm ** 2 and area(c) * largest > 0]
+of = path(name, 288, 160)
+write("logo_word", 288, 288, [(DAWN, of([c for c in name if c not in marks])), (SUN, of(marks))])
