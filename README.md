@@ -48,7 +48,7 @@ instead. It was called Faraj until December 2026.
    (Android 7 to 10). Only the areas that changed since the last safe frame are scanned.
 3. The frame is split into overlapping areas, since shrinking a whole screen to the model's
    224 × 224 input would hide small pictures. A video that plays in a page is also scanned by itself.
-4. [LiteRT](https://ai.google.dev/edge/litert), built into the app, scores each area on half of the
+4. [LiteRT](https://ai.google.dev/edge/litert), built into the app, scores each area on two of the
    processor's cores. This quick model takes many ordinary people for porn, so it only picks what to look at.
 5. A second, slower model judges the four most suspicious areas. The app closes only if that one agrees.
 6. A clear detection acts at once. A less certain one needs a second frame within 10 seconds, because

@@ -12,13 +12,10 @@ object ModelRuntime {
     val environment: Environment by lazy { Environment.create() }
 
     /**
-     * Half of the cores, so that the open app keeps the others. On a Redmi 13C, four cores find people in half
-     * the time that the GPU needs, and the GPU stays free for scrolling.
+     * Two cores are almost as quick as four at finding people on a Redmi 13C, and quicker than its GPU. With
+     * four, the open app no longer scrolled smoothly.
      */
     fun options() = CompiledModel.Options(Accelerator.CPU).apply {
-        val cores = Runtime.getRuntime().availableProcessors() / 2
-        cpuOptions = CompiledModel.CpuOptions(numThreads = cores.coerceIn(1, MAX_CORES))
+        cpuOptions = CompiledModel.CpuOptions(numThreads = 2)
     }
-
-    private const val MAX_CORES = 4
 }

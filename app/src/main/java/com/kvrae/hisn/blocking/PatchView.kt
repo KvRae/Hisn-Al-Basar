@@ -15,6 +15,7 @@ import com.kvrae.hisn.domain.detection.Region
 import com.kvrae.hisn.domain.detection.isAbout
 import com.kvrae.hisn.domain.detection.settlingFrom
 import com.kvrae.hisn.domain.protection.Shift
+import com.kvrae.hisn.domain.protection.after
 
 /** Draws the patches where the page is now. Each new look at the page changes them a little, which it hides. */
 @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
@@ -80,7 +81,7 @@ class PatchView(context: Context) : View(context) {
     }
 
     private fun Canvas.drawPatch(patch: BlurPatch, region: Region, way: Shift) {
-        val area = if (patch.stays) region.toRectF() else region.after(way)
+        val area = (if (patch.stays) region else region.after(way, ahead, resources.displayMetrics.heightPixels)).toRectF()
         val corner = minOf(area.width(), area.height()) / CORNER
         shape.rewind()
         shape.addRoundRect(area, corner, corner, Path.Direction.CW)
@@ -92,23 +93,7 @@ class PatchView(context: Context) : View(context) {
 
     private fun Region.toRectF() = RectF(left.toFloat(), top.toFloat(), right.toFloat(), bottom.toFloat())
 
-    /** Where a patch belongs after the page went [way]. It reaches ahead, to where the page is by then. */
-    private fun Region.after(way: Shift): RectF {
-        val height = resources.displayMetrics.heightPixels
-        val area = RectF(
-            (left + way.x + minOf(ahead.x, 0)).toFloat(), (top + way.y + minOf(ahead.y, 0)).toFloat(),
-            (right + way.x + maxOf(ahead.x, 0)).toFloat(), (bottom + way.y + maxOf(ahead.y, 0)).toFloat()
-        )
-        // Whoever was cut off by the edge of the screen goes on beyond it.
-        if (way.y < 0 && bottom > height * (1 - EDGE)) area.bottom = maxOf(area.bottom, height.toFloat())
-        if (way.y > 0 && top < height * EDGE) area.top = minOf(area.top, 0f)
-        return area
-    }
-
     private companion object {
-        /** People this near to the edge of the screen are taken as cut off. Bars can be there too. */
-        const val EDGE = .12f
-
         /** Part of a patch that is rounded. More would show feet and the tops of heads. */
         const val CORNER = 10
 
