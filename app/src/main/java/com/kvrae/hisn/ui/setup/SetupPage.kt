@@ -30,18 +30,18 @@ import com.kvrae.hisn.ui.common.Note
 import com.kvrae.hisn.ui.common.Page
 
 /**
- * One permission per page: why, where to tap, and what Android will say. Steps Android lets us check
- * advance by themselves once granted. It can't tell us about autostart and battery settings, so the
- * user confirms those.
+ * One permission per page: why, where to tap, and what Android will say. Steps the phone lets us check
+ * advance by themselves once granted. Where it doesn't, such as autostart on some phones, the user
+ * confirms it ([byWord]).
  */
 @Composable
 fun SetupPage(
-    step: SetupStep, number: Int, total: Int,
+    step: SetupStep, number: Int, total: Int, byWord: Boolean,
     onOpen: () -> Unit, onConfirm: () -> Unit, onClose: () -> Unit,
 ) = Surface {
     BackHandler(onBack = onClose)
     var opened by rememberSaveable(step) { mutableStateOf(false) }
-    val confirming = opened && step.confirmedByUser
+    val confirming = opened && byWord
     val open = {
         opened = true
         onOpen()

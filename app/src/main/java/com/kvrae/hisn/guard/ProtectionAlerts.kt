@@ -34,8 +34,12 @@ object ProtectionAlerts {
     private const val NOTIFICATION_ID = 3
     private const val REMIND_EVERY_MS = 5 * 60_000L
 
-    fun canNotify(context: Context): Boolean =
-        NotificationManagerCompat.from(context).areNotificationsEnabled()
+    /** Also false if only the warning that protection has stopped is switched off. */
+    fun canNotify(context: Context): Boolean {
+        val manager = NotificationManagerCompat.from(context)
+        val warning = manager.getNotificationChannelCompat(STOPPED_CHANNEL)
+        return manager.areNotificationsEnabled() && warning?.importance != NotificationManagerCompat.IMPORTANCE_NONE
+    }
 
     fun isServiceOn(context: Context): Boolean {
         val ours = ComponentName(context, ProtectionService::class.java)

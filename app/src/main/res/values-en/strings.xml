@@ -166,6 +166,7 @@
     <string name="permission_vpn_text">Used to block inappropriate sites, and to keep only your bank app online during its break</string>
     <string name="on">On</string>
     <string name="off">Off</string>
+    <string name="not_working">Not working</string>
     <string name="confirmed">You confirmed</string>
     <string name="unconfirmed">Not confirmed</string>
     <string name="never_title">What Hisn doesn’t have</string>
