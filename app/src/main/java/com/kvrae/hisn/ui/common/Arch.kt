@@ -31,6 +31,14 @@ private val frameLight = path("M20 232V104C20 50 56 14 100 6V24C66 32 36 62 36 1
 private val doorway = path("M36 232V108C36 62 66 32 100 24C134 32 164 62 164 108V232Z")
 private val farHills = path("M20 166c26-22 48-22 74-4s60 12 92-10v80H20z")
 private val nearHills = path("M20 190c34-20 66-10 92-2s44-4 68-14v60H20z")
+private val castle = path(
+    "M116 172V146h2v-3h2v3h2v-3h2v3h2v8h4V140h2v-3h2v3h3v-3h2v3h3v-3h2v3h2v14h4v-8h2v-3h2v3h2v-3h2v3h2v26z"
+)
+private val castleLights = path("M136 172v-7a3 4 0 0 1 6 0v7zM138 150v-3a1.500 2 0 0 1 3 0v3zM120 156v-3a1.500 2 0 0 1 3 0v3zM155 156v-3a1.500 2 0 0 1 3 0v3z")
+private val palm = path(
+    "M57 198Q58 176 61 158L63 158Q61 178 60 198ZM62 158Q52 148 44 158Q53 152 62 158Q50 154 48 168Q54 157 62 158" +
+        "Q58 144 50 146Q58 149 62 158Q66 144 74 146Q66 149 62 158Q72 148 80 158Q71 152 62 158Q74 154 76 168Q70 157 62 158Z"
+)
 private val road =
     path("M62 240c4-22 52-22 48-36-3-9-20-8-14-18 1 8 34 6 36 22 2 14-22 16-24 32z")
 private val panels = path("M50 116c0-26 16-46 36-54v72H50zM50 150h36v66H50z")
@@ -61,9 +69,12 @@ private fun DrawScope.arch(open: Float) {
     clipPath(doorway) {
         drawRect(sky, size = Size(WIDTH, HEIGHT))
         drawCircle(Color(0xFFFFF3DC), 27f, Offset(100f, 126f + 60f * (1 - open)))
+        drawPath(castle, Color(0xFF6D3540))
+        drawPath(castleLights, Color(0xFFFFD48F))
         drawPath(farHills, Color(0xFFE98D74))
         drawPath(nearHills, Color(0xFFB8655F))
         drawPath(road, Color(0xFFFFD9B0))
+        drawPath(palm, DeepLight)
         drawRect(Color(0xFF0B2226), size = Size(WIDTH, HEIGHT), alpha = .6f * (1 - open))
     }
     if (open < 1f) {

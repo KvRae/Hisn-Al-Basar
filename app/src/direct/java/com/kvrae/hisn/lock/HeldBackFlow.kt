@@ -1,7 +1,6 @@
 package com.kvrae.hisn.lock
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -34,8 +33,8 @@ import com.kvrae.hisn.domain.settings.Settings
 import com.kvrae.hisn.guard.WaitKeeper
 import com.kvrae.hisn.ui.common.Arch
 import com.kvrae.hisn.ui.common.MainButton
+import com.kvrae.hisn.ui.common.wall
 import com.kvrae.hisn.ui.home.TurnOffQuestion
-import com.kvrae.hisn.ui.theme.Deep
 import com.kvrae.hisn.ui.theme.OnDeep
 import com.kvrae.hisn.ui.waiting.StopPage
 import com.kvrae.hisn.ui.waiting.WaitViewModel
@@ -78,7 +77,7 @@ private fun Waiting(settings: Settings, onStay: () -> Unit) {
 
 @Composable
 private fun HeldBack(onKeep: () -> Unit, onTurnOff: () -> Unit, onOpen: () -> Unit) = Column(
-    Modifier.fillMaxSize().background(Deep).systemBarsPadding().verticalScroll(rememberScrollState()).padding(24.dp),
+    Modifier.fillMaxSize().wall().systemBarsPadding().verticalScroll(rememberScrollState()).padding(24.dp),
     verticalArrangement = Arrangement.spacedBy(16.dp)
 ) {
     Arch(.3f, Modifier.fillMaxWidth().height(172.dp), from = 1f)

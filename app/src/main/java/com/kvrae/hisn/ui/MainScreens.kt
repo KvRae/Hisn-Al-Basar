@@ -93,7 +93,7 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel, start: Pla
         mutableStateOf(start == Place.HOME && state.settings.enabled && next?.required == true && !connecting)
     }
     val settingUp = showSetup && next != null && state.settings.enabled
-    StatusBarIcons(onDark = place.isDark && !settingUp)
+    StatusBarIcons(onDark = place.isDark && !settingUp, below = (place.isTab || place.isCalm) && !settingUp)
     if (settingUp && next != null) return SetupFlow(
         step = next,
         steps = steps,

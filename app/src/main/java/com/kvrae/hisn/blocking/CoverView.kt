@@ -75,7 +75,7 @@ private class CoverPage(private val context: Context) {
     }
     val root = ScrollView(context).apply {
         isFillViewport = true
-        setBackgroundColor(Color.rgb(15, 46, 51))
+        background = tiledWall(context)
         isClickable = true // swallow touches meant for the app underneath
         addView(column, MATCH_PARENT, WRAP_CONTENT)
     }

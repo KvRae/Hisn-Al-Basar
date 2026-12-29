@@ -33,7 +33,7 @@ fun Page(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
-        modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState())
+        modifier.fillMaxSize().papered(Tiles.BIRDS).statusBarsPadding().verticalScroll(rememberScrollState())
             .padding(horizontal = 24.dp).padding(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {

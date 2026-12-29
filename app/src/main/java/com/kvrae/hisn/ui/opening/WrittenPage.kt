@@ -3,7 +3,6 @@ package com.kvrae.hisn.ui.opening
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -36,8 +35,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.kvrae.hisn.R
+import com.kvrae.hisn.ui.common.wall
 import com.kvrae.hisn.ui.theme.Dawn
-import com.kvrae.hisn.ui.theme.Deep
 import kotlinx.coroutines.delay
 
 /** A breath before the pen starts, and once the name is there. */
@@ -74,7 +73,7 @@ fun WrittenPage(words: Int, source: Int, afterSplash: Boolean, onDone: () -> Uni
     val screenHeight = LocalWindowInfo.current.containerSize.height
     var logoCentre by remember { mutableFloatStateOf(0f) }
     Column(
-        Modifier.fillMaxSize().background(Deep)
+        Modifier.fillMaxSize().wall()
             .clickable(remember { MutableInteractionSource() }, null, onClickLabel = stringResource(R.string.dua_skip)) { done() }
             .systemBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 28.dp, vertical = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,

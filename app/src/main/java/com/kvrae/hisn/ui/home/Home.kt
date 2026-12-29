@@ -35,6 +35,8 @@ import com.kvrae.hisn.domain.setup.SetupStep
 import com.kvrae.hisn.domain.waiting.Choice
 import com.kvrae.hisn.ui.Place
 import com.kvrae.hisn.ui.common.ArchIcon
+import com.kvrae.hisn.ui.common.Tiles
+import com.kvrae.hisn.ui.common.papered
 import com.kvrae.hisn.ui.dashboard.DashboardState
 import com.kvrae.hisn.ui.people.label
 import com.kvrae.hisn.ui.strictness.label
@@ -49,7 +51,7 @@ fun Home(
 ) = Column(
     // The clock stays on the dark ground, also when the rest is scrolled.
     Modifier.fillMaxSize().background(Deep).statusBarsPadding()
-        .background(MaterialTheme.colorScheme.background).verticalScroll(rememberScrollState())
+        .background(MaterialTheme.colorScheme.background).papered(Tiles.SEBKA).verticalScroll(rememberScrollState())
 ) {
     val settings = state.settings
     val status = state.status(next)

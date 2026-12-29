@@ -1,7 +1,6 @@
 package com.kvrae.hisn.ui.waiting
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -39,8 +38,8 @@ import com.kvrae.hisn.domain.waiting.Choice
 import com.kvrae.hisn.domain.waiting.WaitingChange
 import com.kvrae.hisn.ui.common.Arch
 import com.kvrae.hisn.ui.common.MainButton
+import com.kvrae.hisn.ui.common.wall
 import com.kvrae.hisn.ui.theme.Dawn
-import com.kvrae.hisn.ui.theme.Deep
 import com.kvrae.hisn.ui.theme.OnDeep
 
 /**
@@ -88,7 +87,7 @@ private fun Calm(
     text: String, onKeep: () -> Unit, onBack: () -> Unit,
     goOn: String, onGoOn: () -> Unit, content: @Composable ColumnScope.() -> Unit,
 ) = Column(
-    Modifier.fillMaxSize().background(Deep).statusBarsPadding().verticalScroll(rememberScrollState())
+    Modifier.fillMaxSize().wall().statusBarsPadding().verticalScroll(rememberScrollState())
         .padding(horizontal = 24.dp).padding(bottom = 24.dp),
     verticalArrangement = Arrangement.spacedBy(16.dp)
 ) {

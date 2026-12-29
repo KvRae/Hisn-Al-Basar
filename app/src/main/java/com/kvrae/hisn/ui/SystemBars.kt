@@ -13,13 +13,16 @@ import androidx.core.view.WindowCompat
 val ScaffoldInsets: WindowInsets
     @Composable get() = WindowInsets.navigationBars
 
-/** Keeps the clock and battery readable on Hisn's dark ground as well as on white. */
+/** Keeps the clock at the top and Android's buttons [below] readable on Hisn's dark ground as well as on white. */
 @Composable
-fun StatusBarIcons(onDark: Boolean) {
+fun StatusBarIcons(onDark: Boolean, below: Boolean = onDark) {
     val view = LocalView.current
-    val light = !onDark && !isSystemInDarkTheme()
+    val dark = isSystemInDarkTheme()
     SideEffect {
         val window = (view.context as? Activity)?.window ?: return@SideEffect
-        WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = light
+        WindowCompat.getInsetsController(window, view).run {
+            isAppearanceLightStatusBars = !onDark && !dark
+            isAppearanceLightNavigationBars = !below && !dark
+        }
     }
 }

@@ -33,7 +33,10 @@ import com.kvrae.hisn.ui.common.MainButton
 import com.kvrae.hisn.ui.common.Note
 import com.kvrae.hisn.ui.common.Page
 import com.kvrae.hisn.ui.common.Point
+import com.kvrae.hisn.ui.common.Tiles
 import com.kvrae.hisn.ui.common.ToggleRow
+import com.kvrae.hisn.ui.common.WallTiles
+import com.kvrae.hisn.ui.common.tiled
 import com.kvrae.hisn.ui.opening.WrittenText
 import com.kvrae.hisn.ui.theme.Dawn
 import com.kvrae.hisn.ui.theme.Deep
@@ -82,7 +85,7 @@ fun WaitPage(
 @Composable
 private fun WeaknessVerse() = Surface(shape = MaterialTheme.shapes.large, color = Deep) {
     // Room above, or the signs over the first line would be cut off.
-    Column(Modifier.fillMaxWidth().padding(16.dp)) {
+    Column(Modifier.fillMaxWidth().tiled(Tiles.ZELLIJ, WallTiles).padding(16.dp)) {
         WrittenText(stringResource(R.string.weakness_verse), { 1f }, Modifier.fillMaxWidth())
         Text(
             stringResource(R.string.weakness_verse_source), Modifier.fillMaxWidth(),

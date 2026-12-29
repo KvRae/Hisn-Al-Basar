@@ -1,7 +1,6 @@
 package com.kvrae.hisn.ui.leaving
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,10 +30,10 @@ import androidx.compose.ui.unit.dp
 import com.kvrae.hisn.R
 import com.kvrae.hisn.ui.Place
 import com.kvrae.hisn.ui.common.MainButton
+import com.kvrae.hisn.ui.common.wall
 import com.kvrae.hisn.ui.opening.Dua
 import com.kvrae.hisn.ui.opening.WrittenText
 import com.kvrae.hisn.ui.theme.Dawn
-import com.kvrae.hisn.ui.theme.Deep
 import com.kvrae.hisn.ui.theme.OnDeep
 
 /**
@@ -49,7 +48,7 @@ fun LeavePage(
     var reason by rememberSaveable { mutableStateOf<Reason?>(null) }
     val back = { if (reason == null) onKeep() else reason = null }
     BackHandler(onBack = back)
-    Column(Modifier.fillMaxSize().background(Deep).systemBarsPadding().padding(horizontal = 24.dp)) {
+    Column(Modifier.fillMaxSize().wall().systemBarsPadding().padding(horizontal = 24.dp)) {
         IconButton(back, Modifier.padding(top = 8.dp).offset(x = (-12).dp)) {
             Icon(painterResource(R.drawable.ic_back), stringResource(R.string.back), tint = Color.White)
         }
