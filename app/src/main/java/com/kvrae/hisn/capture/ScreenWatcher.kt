@@ -13,9 +13,10 @@ import com.kvrae.hisn.data.detection.ScanEngine
 import com.kvrae.hisn.data.detection.ScanLog
 import com.kvrae.hisn.domain.detection.Outcome
 import com.kvrae.hisn.domain.detection.Region
-import com.kvrae.hisn.domain.detection.Strictness
 import com.kvrae.hisn.domain.protection.ScrollTracker
 import com.kvrae.hisn.domain.protection.StrikeTracker
+import com.kvrae.hisn.domain.protection.Suspicion
+import com.kvrae.hisn.domain.protection.Verdict
 import com.kvrae.hisn.domain.settings.Settings
 import com.kvrae.hisn.domain.settings.SettingsRepository
 import kotlinx.coroutines.CancellationException
@@ -49,8 +50,7 @@ class ScreenWatcher(
     /** The last frame that was allowed; only what changed since then is scanned. */
     private var lastSafe: SafeFrame? = null
 
-    /** The app whose last frame looked unsafe, but not clearly enough to close it at once. */
-    private var suspect: String? = null
+    private val suspicion = Suspicion()
 
     /** Call when something on the screen may have changed. */
     fun onScreenChanged() {
@@ -106,6 +106,7 @@ class ScreenWatcher(
         val settings = repository.settings.value
         val app = apps.toScan(settings.trustedApps)
         blur.clearUnlessFor(app)
+        suspicion.forgetUnlessFor(app)
         if (app == null) return
         if (strikes.isLocked(app, SystemClock.elapsedRealtime())) {
             return close(leavePageOf = null)
@@ -122,54 +123,69 @@ class ScreenWatcher(
         val changed =
             if (before == null) whole
             else fingerprint.changedArea(before, frame.bitmap.width, frame.bitmap.height)
-        if (changed != null || blur.isVeiled) updateBlur(frame, app, settings)
+        val mustHide = suspicion.mustHide(lastCapture)
+        // Behind our cover nothing can be judged, so try again.
+        if (mustHide && frame.showsOurBlur) return frame.bitmap.recycle()
+        // Closing the app matters more than keeping the blur up to date.
+        val scanFirst = suspicion.isUrgent && changed != null
+        val isCovered = blur.isVeiled || blur.isHidden
+        if (!scanFirst && !mustHide && (changed != null || isCovered)) updateBlur(frame, app, settings)
         if (changed == null) quietLooks++ else quietLooks = 0
         if (changed == null && !simulateDetection) {
             frame.bitmap.recycle()
             return
         }
         val seen = before?.let(fingerprint::keepingUnchanged) ?: fingerprint
-        scan(frame, SafeFrame(app, settings, seen), changed ?: whole)
+        val isClosed = scan(frame, SafeFrame(app, settings, seen), changed ?: whole)
+        if (!isClosed && isShowing(app)) {
+            if (suspicion.mustHide(SystemClock.elapsedRealtime())) blur.hideAll(frame.bitmap, app)
+            else if (scanFirst) updateBlur(frame, app, settings)
+        }
+        frame.bitmap.recycle()
     }
 
-    /** Runs before the full scan, because it is much faster. */
+    /** Usually runs before the full scan, because it is much faster. */
     private suspend fun updateBlur(frame: Frame, app: String, settings: Settings) {
         if (!settings.blurPeople) blur.clear()
         else if (frame.showsOurBlur) blur.clearOnceStill(lastCapture)
         else blur.update(frame.bitmap, lastCapture, app, settings.blurTarget) { isShowing(app) }
     }
 
+    /** Returns true if the app had to be closed. */
     private suspend fun scan(
         frame: Frame, candidate: SafeFrame, changed: Region
-    ) {
+    ): Boolean {
         val (app, settings) = candidate
         lastSafe = null
         val result = ScanEngine.scan(
             frame.bitmap, settings.strictness, settings.thorough, changed
-        ) ?: return
-        frame.bitmap.recycle()
+        ) ?: return false
         val percent = (result.worst.explicit * 100).toInt() to (result.worst.sexy * 100).toInt()
         val opinion = (result.opinion * 100).toInt()
         Log.d(TAG, "Scanned ${result.regionsScanned} areas in ${result.inferenceMs} ms: $percent, then $opinion")
         // A frame that contains our own patches says nothing about what is behind them.
         if (!result.blocked && !frame.showsOurBlur) lastSafe = candidate
 
-        val unsure = result.blocked && !Strictness.isCertain(result.opinion) && suspect != app
-        suspect = if (unsure) app else null
-        val rest = if (unsure) 0 else result.inferenceMs.coerceAtMost(MAX_REST_MS)
-        restUntil = SystemClock.elapsedRealtime() + rest
-        if (unsure && !simulateDetection) {
-            ScanLog.add(app, Outcome.LOOKED_AGAIN)
-            return onScreenChanged() // look again right away
+        val now = SystemClock.elapsedRealtime()
+        val verdict =
+            if (simulateDetection) Verdict.CLOSE
+            else suspicion.judge(app, result.opinion, settings.strictness, now)
+        val rest = if (verdict == Verdict.LOOK_AGAIN) 0 else result.inferenceMs.coerceAtMost(MAX_REST_MS)
+        restUntil = now + rest
+        if (verdict != Verdict.CLOSE) {
+            ScanLog.add(app, if (result.blocked) Outcome.LOOKED_AGAIN else Outcome.CLEAR)
+            // Videos seldom report a change, so don't wait for one.
+            if (verdict == Verdict.LOOK_AGAIN) onScreenChanged()
+            return false
         }
 
         // The user may have switched apps while the model was running.
-        if (!result.blocked && !simulateDetection) return ScanLog.add(app, Outcome.CLEAR)
-        if (!isShowing(app)) return
+        if (!isShowing(app)) return false
         ScanLog.add(app, Outcome.CLOSED)
         simulateDetection = false
-        strikes.record(app, SystemClock.elapsedRealtime())
+        strikes.record(app, now)
         close(leavePageOf = app)
+        return true
     }
 
     private suspend fun close(leavePageOf: String?) = closer.close(leavePageOf, onCovered = blur::clear)
@@ -178,7 +194,7 @@ class ScreenWatcher(
         apps.toScan(repository.settings.value.trustedApps) == app
 
     private suspend fun capture(settings: Settings): Frame? {
-        val blurring = settings.blurPeople && PeopleBlur.isSupported
+        val blurring = (settings.blurPeople || blur.isHidden) && PeopleBlur.isSupported
         if (blurring && PeopleBlur.isSupported) {
             ScreenshotTaker(service).screenWithoutOverlays()?.let { return Frame(it, false) }
         }
