@@ -25,20 +25,21 @@ private const val VERSE_MS_PER_LETTER = 80L
 private const val PRAYER_MS_PER_LETTER = 50L
 private const val READ_MS = 4_000L
 
-/** Short prayers that a child may read too. */
-private val PRAYERS = listOf(
+/** Short prayers that a child may read too, and a verse that comforts: we were created weak (4:28). */
+private val COMFORT = listOf(
     R.string.dua_firmness to R.string.dua_firmness_source,
     R.string.dua_guidance to R.string.dua_guidance_source,
     R.string.dua_mercy to R.string.dua_mercy_source,
+    R.string.weakness_verse to R.string.weakness_verse_source,
 )
 
-/** Says why the app stays closed for a moment, with one of a few short prayers to spend it on. */
+/** Says why the app stays closed for a moment, with a short prayer or verse to spend it on. */
 fun lockedCover(context: Context): View {
-    val (prayer, source) = PRAYERS.random()
+    val (text, source) = COMFORT.random()
     val page = CoverPage(context)
     page.arch(112, 130)
     page.message(R.string.cover_locked)
-    page.written(prayer, source, PRAYER_MS_PER_LETTER)
+    page.written(text, source, PRAYER_MS_PER_LETTER)
     return page.root
 }
 
