@@ -44,6 +44,16 @@ platform :android do
   rescue AppGallery::Error => e
     UI.user_error!(e.message)
   end
+
+  desc "Upload the built store AAB to Google Play's internal test track as a draft, with the notes; aab:FILE takes another file"
+  lane :google_play do |options|
+    aab = check("store", "bundle/storeRelease/app-store-release.aab", options[:aab])
+    upload_to_play_store(
+      package_name: "com.kvrae.hisn", aab: aab, track: "internal", release_status: "draft",
+      metadata_path: File.join(ROOT, "fastlane", "metadata", "android"), # only the notes; the rest is filled in by hand
+      skip_upload_apk: true, skip_upload_metadata: true, skip_upload_images: true, skip_upload_screenshots: true
+    )
+  end
 end
 
 # Without the configuration cache, which would keep the passwords of the key on the disk.
@@ -54,8 +64,8 @@ def build(tasks)
   Dir.chdir(ROOT) { sh("./gradlew", "--no-configuration-cache", *tasks.split) }
 end
 
-def check(channel, output)
-  file = File.join(ROOT, "app", "build", "outputs", output)
+def check(channel, output, other = nil)
+  file = other ? File.expand_path(other, ROOT) : File.join(ROOT, "app", "build", "outputs", output)
   sh(File.join(ROOT, "fastlane", "check_build.sh"), channel, file)
   file
 end

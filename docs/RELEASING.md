@@ -1,13 +1,13 @@
 # Releasing Hisn
 
 A release starts with a tag such as `v1.0.1`. GitHub then tests and builds the app, releases one version publicly at
-<https://github.com/KvRae/hisn-website/releases/latest>, and can put the other into AppGallery as a draft. Nothing is
-ever submitted to Huawei by itself.
+<https://github.com/KvRae/hisn-website/releases/latest>, and can put the other into Huawei AppGallery and Google Play as a draft.
+Nothing is ever submitted to a store by itself.
 
 | | For GitHub (`direct`) | For the stores (`store`) |
 | --- | --- | --- |
 | Strong lock (device admin) | Yes | Not in the app at all |
-| Files | APK | APK for Huawei, AAB for Google Play later |
+| Files | APK | APK for Huawei, AAB for Google Play |
 
 **What is public and what is private.** This repository is private, so the app is released in the public repository of
 the website, [KvRae/hisn-website](https://github.com/KvRae/hisn-website).
@@ -81,6 +81,10 @@ the APK is there.
 **6. Submit it.** In AppGallery Connect, open the draft and check the package. Paste what is new from
 `fastlane/metadata/android/ar/changelogs/<code>.txt` and `fastlane/metadata/android/en-US/changelogs/<code>.txt`, where
 `<code>` is the `VERSION_CODE` in `version.properties`. Then submit it for review.
+
+**7. Send it to Google Play**, once [step 7 of the setup](#7-prepare-google-play) is done. It works like Huawei: run the
+workflow on the tag with the mode `google-play`, or approve "Google Play draft". The AAB and both notes arrive as a draft
+under **Internal testing** in the Play Console. Try it there, then promote it to the next track by hand.
 
 ## One-time setup
 
@@ -173,6 +177,30 @@ ends those, the login in `fastlane/lib/app_gallery.rb` has to change.
 
 Without a required reviewer, a tag uploads nothing to Huawei and says so. If the secrets are missing, the upload is skipped with a notice.
 
+### 7. Prepare Google Play
+
+Do this when you want to publish there; until then, the upload is skipped with a notice.
+
+1. Create and verify a developer account in the Play Console, and create the app. A personal account made after
+   13 November 2023 needs a closed test with 12 people for 14 days before it may publish to everybody.
+2. **Upload the first AAB by hand**, under **Internal testing**. Google's interface accepts an app only after that. The file is
+   in the private release, or at the bottom of a run's page. This also sets the package name `com.kvrae.hisn` for good.
+3. **Decide about the key at that moment.** Google signs what people install. If it makes a key of its own, phones can't switch
+   between the version from Google Play and the others without uninstalling. To avoid that, give Google the key from step 1
+   of this setup when it asks about app signing.
+4. Fill in the forms with the texts in `store/google-play/DECLARATIONS.md`. The use of the accessibility service needs Google's approval.
+5. In the Google Cloud console, create a project, turn on the **Google Play Android Developer API**, create a service account
+   without any role, and make a key for it in the format JSON.
+6. In the Play Console, open **Users and permissions**, invite the address of the service account, and give it, only for Hisn, the
+   right to release to testing tracks. It doesn't need the right to release to production.
+7. Give the key to GitHub and then delete the file from your computer:
+
+   ```sh
+   gh secret set GOOGLE_PLAY_KEY_JSON < key.json
+   ```
+
+If the repository ever becomes public, create the environment `google-play` in the same way as `huawei-appgallery` above.
+
 ## When something fails
 
 | Message | What to do |
@@ -188,6 +216,7 @@ Without a required reviewer, a tag uploads nothing to Huawei and says so. If the
 | It holds Google libraries, or the strong lock | Something got into the wrong version. Don't work around it; find the change |
 | Huawei refused the API client | Check both secrets |
 | ... answered 403 | The client has a project, or the wrong role |
+| Google Play: "Package not found" | The first AAB wasn't uploaded by hand yet, or the service account wasn't invited |
 | Huawei refused upload-url or app-file-info | Check the client's role and that the countries are chosen |
 
 If only one job failed, **Re-run failed jobs** is enough. A release that people may already have can't be taken back:
@@ -203,6 +232,7 @@ raise the version and release again.
 | `bundle exec fastlane build_direct` | Builds and checks the APK for GitHub |
 | `bundle exec fastlane build_store` | Builds and checks the APK and AAB for the stores |
 | `bundle exec fastlane huawei` | Uploads the built store APK as a draft. Needs the two Huawei values in the shell |
+| `bundle exec fastlane google_play` | Uploads the built AAB as a draft for internal testing. Needs `SUPPLY_JSON_KEY_DATA` in the shell |
 | `bundle exec fastlane huawei submit:true` | Also submits it for review. Needs a client with the role App administrator |
 
 **Both versions have one package name and one key.** A phone can hold only one of them, and either can replace the other.
