@@ -75,7 +75,7 @@ class PeopleBlur(service: AccessibilityService) {
 
     /** Finds the [target] people in [frame] and covers them, if [app] is still showing by then. */
     suspend fun update(
-        frame: Bitmap, capturedAt: Long, app: String, target: BlurTarget, isStillShowing: () -> Boolean
+        frame: Bitmap, capturedAt: Long, app: String, target: BlurTarget, isStillShowing: suspend () -> Boolean
     ) {
         if (isVeiled && isMoving(app, capturedAt) && !page.knowsTheWaySince(capturedAt)) return
         lastLook = capturedAt
