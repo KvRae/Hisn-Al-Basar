@@ -9,6 +9,7 @@ import com.kvrae.hisn.domain.detection.BlurTarget
 import com.kvrae.hisn.domain.detection.EngineState
 import com.kvrae.hisn.domain.detection.Region
 import com.kvrae.hisn.domain.detection.ScanResult
+import com.kvrae.hisn.domain.detection.Scores
 import com.kvrae.hisn.domain.detection.Strictness
 import com.kvrae.hisn.domain.detection.movingPicture
 import com.kvrae.hisn.domain.detection.scanRegions
@@ -33,7 +34,7 @@ object ScanEngine {
         .asCoroutineDispatcher()
     private val loading = Mutex()
     private var classifier: NsfwClassifier? = null
-    private var secondOpinion: SecondOpinion? = null
+    @Volatile private var secondOpinion: SecondOpinion? = null
     private var peopleFinder: PeopleFinder? = null
 
     private val _state = MutableStateFlow<EngineState>(EngineState.Idle)
@@ -77,30 +78,32 @@ object ScanEngine {
     /**
      * The quick model looks everywhere, and the second one judges what looks most suspicious.
      * Returns null if the models aren't loaded. Regions outside [changed] are skipped, so they must
-     * have been allowed before.
+     * have been allowed before. The models are free for something more urgent during [pause].
      */
     suspend fun scan(
         bitmap: Bitmap,
         strictness: Strictness,
         thorough: Boolean,
         changed: Region = Region(0, 0, bitmap.width, bitmap.height),
-    ): ScanResult? = withContext(dispatcher) {
-        val quick = classifier ?: return@withContext null
-        val second = secondOpinion ?: return@withContext null
-        val start = SystemClock.elapsedRealtime()
+        pause: suspend () -> Unit = {},
+    ): ScanResult? {
+        var took = 0L
+        suspend fun <T> work(step: () -> T): T = withContext(dispatcher) {
+            val start = SystemClock.elapsedRealtime()
+            step().also { took += SystemClock.elapsedRealtime() - start }
+        }
+        val scores = work { quickLook(bitmap, thorough, changed) } ?: return null
+        val second = secondOpinion ?: return null
+        val suspicious = scores.filter { it.second.isSuspicious }.take(MAX_OPINIONS).map { it.first }
+        val opinion = worstOpinion(suspicious, strictness::blocks, pause) { work { second.on(bitmap, it) } }
+        return ScanResult(strictness.blocks(opinion), scores.first().second, opinion, scores.size, took)
+    }
+
+    /** Each area with its scores, the most suspicious first. */
+    private fun quickLook(bitmap: Bitmap, thorough: Boolean, changed: Region): List<Pair<Region, Scores>>? {
+        val quick = classifier ?: return null
         val areas = scanRegions(bitmap.width, bitmap.height, thorough).filter { it.overlaps(changed) } +
             listOfNotNull(movingPicture(changed, bitmap.width, bitmap.height))
-        val scores = areas
-            .map { it to quick.classify(bitmap, it) }
-            .sortedByDescending { (_, scores) -> scores.suspicion }
-        var opinion = 0f
-        for ((region, _) in scores.filter { it.second.isSuspicious }.take(MAX_OPINIONS)) {
-            opinion = maxOf(opinion, second.on(bitmap, region))
-            if (strictness.blocks(opinion)) break
-        }
-        ScanResult(
-            strictness.blocks(opinion), scores.first().second, opinion, scores.size,
-            SystemClock.elapsedRealtime() - start
-        )
+        return areas.map { it to quick.classify(bitmap, it) }.sortedByDescending { (_, scores) -> scores.suspicion }
     }
 }

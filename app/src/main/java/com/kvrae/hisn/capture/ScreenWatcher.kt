@@ -46,6 +46,7 @@ class ScreenWatcher(
     private var lastScroll = 0L
     private var lastCapture = 0L
     private var restUntil = 0L
+    private var lastChange = 0L
 
     /** How often in a row the screen looked the same and no app reported a change. */
     private var quietLooks = 0
@@ -62,6 +63,7 @@ class ScreenWatcher(
     }
 
     private fun lookAgain() {
+        lastChange = SystemClock.elapsedRealtime()
         changes.trySend(Unit)
     }
 
@@ -166,7 +168,10 @@ class ScreenWatcher(
             return
         }
         val seen = before?.let(fingerprint::keepingUnchanged) ?: fingerprint
-        val isClosed = scan(frame, SafeFrame(app, settings, seen), changed ?: whole)
+        var pauses = 0
+        val isClosed = scan(frame, SafeFrame(app, settings, seen), changed ?: whole) {
+            if (!scanFirst && !mustHide && pauses < MAX_PAUSES && blurNewPeople(app, settings)) pauses++
+        }
         if (!isClosed && isShowing(app)) {
             if (suspicion.mustHide(SystemClock.elapsedRealtime())) blur.hideAll(frame.bitmap, app)
             else if (scanFirst) updateBlur(frame, app, settings)
@@ -181,14 +186,26 @@ class ScreenWatcher(
         else blur.update(frame.bitmap, lastCapture, app, settings.blurTarget) { isShowing(app) }
     }
 
+    /** Blurs who has come onto the screen since the last capture, while a scan pauses. False if nothing was done. */
+    private suspend fun blurNewPeople(app: String, settings: Settings): Boolean {
+        val now = SystemClock.elapsedRealtime()
+        if (!settings.blurPeople || !PeopleBlur.isSupported || blur.isHidden) return false
+        if (lastChange <= lastCapture || now - lastCapture < MIN_INTERVAL_MS || !isShowing(app)) return false
+        lastCapture = SystemClock.elapsedRealtime()
+        val frame = capture(settings) ?: return true
+        updateBlur(frame, app, settings)
+        frame.bitmap.recycle()
+        return true
+    }
+
     /** Returns true if the app had to be closed. */
     private suspend fun scan(
-        frame: Frame, candidate: SafeFrame, changed: Region
+        frame: Frame, candidate: SafeFrame, changed: Region, pause: suspend () -> Unit
     ): Boolean {
         val (app, settings) = candidate
         lastSafe = null
         val result = ScanEngine.scan(
-            frame.bitmap, settings.strictness, settings.thorough, changed
+            frame.bitmap, settings.strictness, settings.thorough, changed, pause
         ) ?: return false
         val percent = (result.worst.explicit * 100).toInt() to (result.worst.sexy * 100).toInt()
         val opinion = (result.opinion * 100).toInt()
@@ -255,6 +272,9 @@ class ScreenWatcher(
 
         /** New people wait to be blurred. */
         private const val SHORT_REST_MS = 80L
+
+        /** How often a scan may wait for the blur. More would let it close the app too late. */
+        private const val MAX_PAUSES = 2
         private const val IDLE_INTERVAL_MS = 1_000L
         private const val READ_INTERVAL_MS = 1_000L
         private const val LONGEST_READ_INTERVAL_MS = 3_000L
