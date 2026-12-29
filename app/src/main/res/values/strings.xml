@@ -167,6 +167,7 @@
     <string name="permission_vpn_text">لحجب المواقع غير اللائقة، ولإبقاء تطبيق البنك وحده متصلًا أثناء استراحته</string>
     <string name="on">مفعّل</string>
     <string name="off">متوقف</string>
+    <string name="not_working">لا يعمل</string>
     <string name="confirmed">أكّدته أنت</string>
     <string name="unconfirmed">غير مؤكد</string>
     <string name="never_title">ما لا يملكه «حصن»</string>

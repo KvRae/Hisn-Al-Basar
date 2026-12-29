@@ -1,12 +1,11 @@
 package com.kvrae.hisn.domain.setup
 
-/** [confirmedByUser] marks settings that Android doesn't let us read. */
-enum class SetupStep(val required: Boolean, val confirmedByUser: Boolean) {
-    ACCESSIBILITY(required = true, confirmedByUser = false),
-    SCREEN_CAPTURE(required = true, confirmedByUser = false),
-    NOTIFICATIONS(required = false, confirmedByUser = false),
-    AUTOSTART(required = false, confirmedByUser = true),
-    BATTERY(required = false, confirmedByUser = true),
+enum class SetupStep(val required: Boolean) {
+    ACCESSIBILITY(required = true),
+    SCREEN_CAPTURE(required = true),
+    NOTIFICATIONS(required = false),
+    AUTOSTART(required = false),
+    BATTERY(required = false),
 }
 
 /** The steps this phone needs, in the order they are shown. */

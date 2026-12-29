@@ -38,9 +38,9 @@ import com.kvrae.hisn.domain.setup.SetupStep
 import com.kvrae.hisn.domain.setup.stepsFor
 import com.kvrae.hisn.domain.waiting.Choice
 import com.kvrae.hisn.domain.waiting.WaitingTime
-import com.kvrae.hisn.guard.ProtectionAlerts
 import com.kvrae.hisn.setup.SetupScreens
 import com.kvrae.hisn.setup.isXiaomi
+import com.kvrae.hisn.setup.readPhoneSettings
 import com.kvrae.hisn.ui.activity.ActivityPage
 import com.kvrae.hisn.ui.activity.PhotoTest
 import com.kvrae.hisn.ui.banking.BankingPage
@@ -80,15 +80,16 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel, start: Pla
     val home = { place = Place.HOME }
     BackHandler(place != Place.HOME) { place = if (place == Place.BLUR_LOOK) Place.PEOPLE else Place.HOME }
 
-    var canNotify by remember { mutableStateOf(ProtectionAlerts.canNotify(context)) }
-    LifecycleResumeEffect(Unit) {
-        canNotify = ProtectionAlerts.canNotify(context)
+    var phone by remember { mutableStateOf(readPhoneSettings(context)) }
+    // Whenever the user comes back from Android's settings, and now and then while both are visible.
+    LifecycleResumeEffect(state.now) {
+        phone = readPhoneSettings(context)
         onPauseOrDispose {}
     }
     val steps = remember { stepsFor(ScreenCaptureService.isNeeded, isXiaomi) }
-    val next = state.nextStep(steps, canNotify)
+    val next = state.nextStep(steps, phone)
     // Android connects our service a moment after the app starts.
-    val connecting = next == SetupStep.ACCESSIBILITY && ProtectionAlerts.isServiceOn(context)
+    val connecting = next == SetupStep.ACCESSIBILITY && phone.accessibility
     // Opens by itself right after consent and whenever protection can't work, then leads through the
     // optional steps too. Later on, a card on Home reminds of those.
     // Whoever asked for a page gets that page, not the setup.
@@ -100,8 +101,9 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel, start: Pla
     if (settingUp && next != null) return SetupFlow(
         step = next,
         steps = steps,
+        byWord = phone.needsWord(next),
         onConfirm = { viewModel.update { it.copy(confirmedSteps = it.confirmedSteps + next.name) } },
-        onNotificationsChanged = { canNotify = ProtectionAlerts.canNotify(context) },
+        onNotificationsChanged = { phone = readPhoneSettings(context) },
         onClose = { showSetup = false },
     )
 
@@ -140,7 +142,7 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel, start: Pla
                         }
                     }
                     Place.PERMISSIONS ->
-                        PermissionsPage(state, steps, canNotify, sites.wanted, onLeave) { place = Place.SITES }
+                        PermissionsPage(state, steps, phone, sites, onLeave) { place = Place.SITES }
                     Place.STRICTNESS -> StrictnessPage(state.settings, update, home)
                     Place.PEOPLE -> PeoplePage(state.settings, update, home, onLook = { place = Place.BLUR_LOOK })
                     Place.BLUR_LOOK -> BlurLookPage(state.settings, update) { place = Place.PEOPLE }

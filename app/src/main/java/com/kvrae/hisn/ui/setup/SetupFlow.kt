@@ -15,11 +15,12 @@ import com.kvrae.hisn.guard.ProtectionAlerts
 import com.kvrae.hisn.setup.SetupScreens
 import kotlinx.coroutines.launch
 
-/** Leads through the [steps] one by one, opening the right settings screen for each. */
+/** Leads through the [steps] one by one, opening the right settings screen for each. [byWord]: only the user knows. */
 @Composable
 fun SetupFlow(
     step: SetupStep,
     steps: List<SetupStep>,
+    byWord: Boolean,
     onConfirm: () -> Unit,
     onNotificationsChanged: () -> Unit,
     onClose: () -> Unit,
@@ -33,16 +34,17 @@ fun SetupFlow(
     }
     val askToNotify = rememberLauncherForActivityResult(RequestPermission()) { granted ->
         onNotificationsChanged()
-        // After two refusals Android no longer asks, so show the switch itself.
+        // After two refusals Android no longer asks, and never about a single kind of notification.
         val canAskAgain = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             (context as? Activity)?.shouldShowRequestPermissionRationale(POST_NOTIFICATIONS) == true
-        if (!granted && !canAskAgain) SetupScreens.openNotifications(context)
+        if (!ProtectionAlerts.canNotify(context) && !canAskAgain) SetupScreens.openNotifications(context)
         if (granted) ProtectionAlerts.refresh(context)
     }
     SetupPage(
         step = step,
         number = steps.indexOf(step) + 1,
         total = steps.size,
+        byWord = byWord,
         onOpen = {
             when (step) {
                 SetupStep.ACCESSIBILITY -> SetupScreens.openAccessibility(context)
