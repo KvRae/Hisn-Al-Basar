@@ -1,0 +1,67 @@
+# Raises the version without Ruby on your computer. How to release: docs/RELEASING.md
+name: Raise the version
+
+on:
+  workflow_dispatch:
+    inputs:
+      type:
+        description: "patch: 1.0.0 to 1.0.1, minor: to 1.1.0, major: to 2.0.0"
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+      ar:
+        description: "What is new, in Arabic, separated by semicolons"
+        required: true
+      en:
+        description: "What is new, in English, separated by semicolons"
+        required: true
+
+permissions: {}
+
+concurrency:
+  group: version
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash # unlike the default, also stops when a command before a pipe fails
+
+jobs:
+  bump:
+    if: ${{ github.ref == 'refs/heads/develop' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # to push the new branch
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
+        with:
+          bundler-cache: true
+
+      - name: Raise the version
+        id: bump
+        env:
+          TYPE: ${{ inputs.type }}
+          AR: ${{ inputs.ar }}
+          EN: ${{ inputs.en }}
+          LC_ALL: C.UTF-8
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          bundle exec fastlane bump "type:$TYPE" "ar:$AR" "en:$EN"
+          ruby fastlane/release_info.rb notes
+          ruby fastlane/release_info.rb version >> "$GITHUB_OUTPUT"
+
+      # You open the pull request: checks don't start for one that a workflow opens.
+      - name: Push the branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: ${{ steps.bump.outputs.name }}
+        run: |
+          gh auth setup-git
+          git push origin "HEAD:refs/heads/release/$NAME"
+          echo "[Open the pull request]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/develop...release/$NAME?expand=1)" >> "$GITHUB_STEP_SUMMARY"
