@@ -20,7 +20,6 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.VectorPath
@@ -30,16 +29,14 @@ import com.kvrae.hisn.R
 
 private const val PEN_WIDTH = 1f
 
-/** From one tip of the star to the next one but one, in degrees. */
-private const val TURN = -90f
-
 /** So wide is the edge in which the ink flows in, in the units of the drawing. */
 private const val SOFT_EDGE = 44f
 private val layer = Paint()
 
 /**
- * The star draws itself around the name while it turns into place. In it, a fine line runs along both edges of the letters, then ink fills them from the
- * right, as Arabic is written, and the dots light up. In the end it is exactly the logo. [done] goes from 0 to 1.
+ * The walls of the fortress rise around the name. In them, a fine line runs along both edges of the letters, then
+ * ink fills them from the right, as Arabic is written. The dots light up, and last the gate. In the end it is
+ * exactly the logo. [done] goes from 0 to 1.
  */
 @Composable
 fun DrawnLogo(done: () -> Float, modifier: Modifier = Modifier) {
@@ -51,7 +48,7 @@ fun DrawnLogo(done: () -> Float, modifier: Modifier = Modifier) {
         onDrawBehind {
             val now = LogoTiming.at(done())
             scale(zoom, Offset.Zero) {
-                turn(logo, now.star, line)
+                build(logo, now.walls, line)
                 trace(logo, now, line)
                 fill(logo, now.ink)
                 logo.dots.forEachIndexed { i, dot -> light(dot, logo.dotColour, now.dots[i]) }
@@ -60,13 +57,11 @@ fun DrawnLogo(done: () -> Float, modifier: Modifier = Modifier) {
     })
 }
 
-private fun DrawScope.turn(logo: LogoShapes, pace: Float, line: Path) {
+private fun DrawScope.build(logo: LogoShapes, pace: Float, line: Path) {
     if (pace <= 0f) return
     line.rewind()
-    logo.star.upTo(pace, line)
-    rotate(TURN * (1 - pace), logo.star.middle) {
-        drawPath(line, logo.starColour, style = Stroke(logo.starWidth, join = StrokeJoin.Round))
-    }
+    logo.walls.upTo(pace, line)
+    drawPath(line, logo.wallColour, style = Stroke(logo.wallWidth, join = StrokeJoin.Round))
 }
 
 /** The line fades as the ink arrives, so that the letters don't end up bolder than the logo. */
@@ -111,9 +106,9 @@ private fun DrawScope.light(dot: Path, colour: Color, shown: Float) {
 /** The parts of the logo, taken from the drawing that tools/draw_logo.py makes. */
 private class LogoShapes(image: ImageVector) {
     private val parts = image.root.filterIsInstance<VectorPath>()
-    val star = Outline(parts[1].path(), line = 0, wait = 0f)
-    val starColour = (parts[1].stroke as SolidColor).value
-    val starWidth = parts[1].strokeLineWidth
+    val walls = Outline(parts[1].path(), line = 0, wait = 0f) { it.y }
+    val wallColour = (parts[1].stroke as SolidColor).value
+    val wallWidth = parts[1].strokeLineWidth
     val letterColour = parts.first().colour()
     val dotColour = parts.last().colour()
     val letters = parts.first().path()
@@ -153,15 +148,14 @@ private fun Path.closedLines(): List<Path> {
 
 /**
  * One closed line around a letter, or around the hole in one. [line] is the line of the logo it
- * stands in, and [wait] how far into that line it begins.
+ * stands in, and [wait] how far into that line it begins. The pen starts where [first] is largest.
  */
-private class Outline(path: Path, val line: Int, val wait: Float) {
+private class Outline(path: Path, val line: Int, val wait: Float, first: (Offset) -> Float = { it.x }) {
     private val measure = PathMeasure().apply { setPath(path, forceClosed = true) }
     private val length = measure.length
-    val middle = path.getBounds().center
-    private val start = (0 until STEPS).map { it * length / STEPS }.maxBy { measure.getPosition(it).x }
+    private val start = (0 until STEPS).map { it * length / STEPS }.maxBy { first(measure.getPosition(it)) }
 
-    /** Both edges at once, from the right tip, until they meet. */
+    /** Both ways at once, until they meet. */
     fun upTo(pace: Float, into: Path) {
         val way = pace * length / 2
         part(start, start + way, into)

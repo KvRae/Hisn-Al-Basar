@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Draws the logo of Hisn Al-Basar: the name in Amiri Bold, inside the eight-pointed star of Andalusian tiles.
+"""Draws the logo of Hisn Al-Basar: the name in Amiri Bold, inside a fortress grown from the
+eight-pointed star of Andalusian tiles.
 
 Usage:
   pip install fonttools uharfbuzz skia-pathops
@@ -64,11 +65,11 @@ def play(steps, pen):
         getattr(pen, name)(*args)
 
 
-def path(shapes, size, box):
+def path(shapes, size, box, up=0.0):
     """Fits the shapes into the middle of a square canvas; `box` is the longer side of the drawing."""
     left, low, right, high = bounds(shapes)
     k = box / max(right - left, high - low)
-    fit = (k, 0, 0, -k, size / 2 - k * (left + right) / 2, size / 2 + k * (low + high) / 2)
+    fit = (k, 0, 0, -k, size / 2 - k * (left + right) / 2, size / 2 - up + k * (low + high) / 2)
 
     def of(some):
         pen = SVGPathPen(None, ntos=lambda v: f"{v:.2f}".rstrip("0").rstrip("."))
@@ -93,12 +94,41 @@ def star(middle, radius):
     """The khatam: two squares, one turned by an eighth. Its tips lie on the circle."""
     dent = radius * math.cos(math.pi / 4) / math.cos(math.pi / 8)
     tips = [(radius if i % 2 == 0 else dent, i * math.pi / 8) for i in range(16)]
-    return "M" + "L".join(f"{middle + r * math.cos(a):.2f},{middle + r * math.sin(a):.2f}" for r, a in tips) + "Z"
+    return [(middle + r * math.cos(a), middle + r * math.sin(a)) for r, a in tips]
 
 
-def gate(middle, width, height):
-    """The gate of the fort, small enough for the status bar."""
-    l, r, low = middle - width / 2, middle + width / 2, middle + height / 2
+def fort(middle, radius, battlements=3):
+    """The star as a fortress: its upright square gets a tower on each side, with battlements and a foot."""
+    unit = radius / 30
+    wall, tower, rim = radius * math.cos(math.pi / 4), 9 * unit, 1 * unit
+
+    def block(left, top, right, low):
+        return [(left, top), (right, top), (right, low), (left, low)]
+    parts = [star(middle, radius)]
+    for side in (-1, 1):
+        x = middle + side * (wall + 0.6 * unit - tower / 2)
+        left, right, top, low = x - tower / 2, x + tower / 2, middle - wall - 4.5 * unit, middle + wall
+        tooth = (tower + 2 * rim) / (2 * battlements - 1)
+        parts += [block(left, top + 3 * unit, right, low), block(left - rim, low - 2 * unit, right + rim, low + 1.6 * unit),
+                  block(left - rim, top + 2 * unit, right + rim, top + 4.8 * unit)]
+        parts += [block(left - rim + 2 * i * tooth, top, left - rim + (2 * i + 1) * tooth, top + 2.8 * unit)
+                  for i in range(battlements)]
+    whole = pathops.OpBuilder(fix_winding=True, keep_starting_points=False)
+    for corners in parts:
+        part = pathops.Path()
+        part.getPen(glyphSet=None).moveTo(corners[0])
+        for corner in corners[1:]:
+            part.getPen(glyphSet=None).lineTo(corner)
+        part.close()
+        whole.add(part, pathops.PathOp.UNION)
+    pen = SVGPathPen(None, ntos=lambda v: f"{v:.2f}".rstrip("0").rstrip("."))
+    whole.resolve().draw(pen)
+    return pen.getCommands()
+
+
+def gate(middle, low, width, height):
+    """The gate of the fort, on the line `low`."""
+    l, r = middle - width / 2, middle + width / 2
     top, side = low - height, low - height * .55
     return (f"M{l:.2f},{low:.2f}V{side:.2f}Q{l:.2f},{top + height * .14:.2f} {middle:.2f},{top:.2f}"
             f"Q{r:.2f},{top + height * .14:.2f} {r:.2f},{side:.2f}V{low:.2f}Z")
@@ -134,13 +164,14 @@ largest = area(max(name, key=lambda o: abs(area(o))))
 marks = [c for c in name if 0 < abs(area(c)) < 0.03 * font["head"].unitsPerEm ** 2 and area(c) * largest > 0]
 letters = joined([c for c in name if c not in marks])
 
-of = path(name, 108, 39)
+of = path(name, 108, 33.5, up=1.2)
+walls, door = fort(54, 30), gate(54, 78.6, 5.6, 8)
 write("ic_launcher_foreground", 108, 108,
-      [filled(TILE, star(54, 34.5)), filled("#0F2E33", star(54, 31)), lined(DAWN, star(54, 31), 1),
-       filled(DAWN, of(letters)), filled(SUN, of(marks))])
-write("ic_launcher_monochrome", 108, 108, [lined(INK, star(54, 32), 1.6), filled(INK, of(letters) + of(marks))])
-# Too small for words: the star with the gate in it.
-write("ic_hisn", 24, 24, [filled(INK, star(12, 11.5) + gate(12, 7.6, 11), '\n        android:fillType="evenOdd"')])
-# The opening screen takes these apart: letters, star, dots. See DrawnLogo.kt.
-of = path(name, 288, 120)
-write("logo_word", 288, 288, [filled(DAWN, of(letters)), lined(DAWN, star(144, 96), 1.6), filled(SUN, of(marks))])
+      [filled(TILE, walls), lined(DAWN, walls, 1.1), filled(DAWN, of(letters)), filled(SUN, of(marks) + door)])
+write("ic_launcher_monochrome", 108, 108, [lined(INK, walls, 1.6), filled(INK, of(letters) + of(marks) + door)])
+# Too small for words: the fortress with its gate.
+write("ic_hisn", 24, 24, [filled(INK, fort(12, 10.8, battlements=2) + gate(12, 17.6, 6.4, 9.6), '\n        android:fillType="evenOdd"')])
+# The opening screen takes these apart: letters, fortress, then dots and gate. See DrawnLogo.kt.
+of = path(name, 288, 96, up=3.4)
+write("logo_word", 288, 288, [filled(DAWN, of(letters)), lined(DAWN, fort(144, 86), 1.6),
+                              filled(SUN, of(marks) + gate(144, 214.5, 16, 23))])
