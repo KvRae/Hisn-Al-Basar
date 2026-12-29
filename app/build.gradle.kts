@@ -1,7 +1,11 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
 }
+
+val version = Properties().apply { rootProject.file("version.properties").inputStream().use(::load) }
 
 android {
     namespace = "com.kvrae.hisn"
@@ -13,8 +17,8 @@ android {
         applicationId = "com.kvrae.hisn"
         minSdk = 24
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = version.getProperty("VERSION_CODE").toInt()
+        versionName = version.getProperty("VERSION_NAME")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
