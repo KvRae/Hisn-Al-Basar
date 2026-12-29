@@ -59,7 +59,8 @@ fun LockPage(on: Boolean, locked: Boolean, failed: Boolean, onChange: (Boolean) 
 private fun WayOut() = Surface(shape = MaterialTheme.shapes.large, color = Deep, contentColor = Color.White) {
     Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.lock_out_title), style = MaterialTheme.typography.titleMedium)
-        for (text in listOf(R.string.lock_out, R.string.lock_out_again, R.string.lock_out_stopped)) {
+        val ways = listOf(R.string.lock_out, R.string.lock_out_off, R.string.lock_out_again, R.string.lock_out_stopped)
+        for (text in ways) {
             Text(stringResource(text), style = MaterialTheme.typography.bodyMedium, color = OnDeep)
         }
     }

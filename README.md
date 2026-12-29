@@ -29,9 +29,10 @@ adults who want help with self-control, and for parents.
   and can be cancelled until then. Five prayers end a wait early. Whoever switched that off can still end it with
   100 istighfar, one tap each.
 
-- **Strong lock**, only in the release on GitHub and off unless chosen: while protection is on, Android doesn't
-  uninstall Hisn, and Hisn goes back from Android's own pages about Hisn (App info, uninstalling, accessibility,
-  device admin). It is a device admin without any rights. Turning protection off in Hisn ends it at once.
+- **Strong lock**, only in the release on GitHub and off unless chosen. Android refuses to uninstall Hisn as soon as
+  the lock is on. While protection is also on, Hisn goes back from Android's own pages about Hisn (App info,
+  uninstalling, accessibility, device admin). It is a device admin without any rights. The lock ends
+  together with protection, and while protection is off, its own switch ends it.
 
 Three strictness levels and an optional, slower check for small images are available in the app.
 
@@ -121,8 +122,9 @@ search engine's own safe version.
   detaches the capture and drops that image. The same happens during a break and when the accessibility service is off.
 - Words on the screen are only read with a separate consent. They are compared with a short list on the phone and
   forgotten: never saved, logged or sent. Password fields and the field being typed in are not read.
-- With the strong lock on, Hisn compares the words on the pages of Android's settings and package installer with its
-  own name and a few labels, also without that consent. The page of the lock says so. Nothing of it is kept.
+- While the strong lock and protection are on, Hisn compares the words on the pages of Android's settings, its package
+  installer and Xiaomi's security app with its own name and a few labels, also without that consent. The page of the
+  lock says so. Nothing of it is kept.
 - Recent scan results (app name, time and result, no images) are kept in memory only.
 - When site blocking is on, site names are checked on the phone. Those that aren't blocked are looked up by the
   phone's own network, as without Hisn. Hisn sends them to nobody else, doesn't log them and can't see page contents.
