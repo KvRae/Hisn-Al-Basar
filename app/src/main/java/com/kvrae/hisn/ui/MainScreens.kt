@@ -97,7 +97,10 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel, start: Pla
     val connecting = next == SetupStep.ACCESSIBILITY && ProtectionAlerts.isServiceOn(context)
     // Opens by itself right after consent and whenever protection can't work, then leads through the
     // optional steps too. Later on, a card on Home reminds of those.
-    var showSetup by rememberSaveable { mutableStateOf(state.settings.enabled && next?.required == true && !connecting) }
+    // Whoever asked for a page gets that page, not the setup.
+    var showSetup by rememberSaveable {
+        mutableStateOf(start == Place.HOME && state.settings.enabled && next?.required == true && !connecting)
+    }
     val settingUp = showSetup && next != null && state.settings.enabled
     StatusBarIcons(onDark = place.isDark && !settingUp)
     if (settingUp && next != null) return SetupFlow(
