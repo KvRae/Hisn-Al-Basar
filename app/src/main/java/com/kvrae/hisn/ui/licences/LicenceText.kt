@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -32,7 +33,8 @@ import kotlinx.coroutines.withContext
 @Composable
 fun LicenceText(name: String, file: String, onBack: () -> Unit) {
     val context = LocalContext.current
-    val paragraphs by produceState(emptyList<String>(), file) {
+    val paragraphs by produceState<List<String>?>(null, file) {
+        value = null
         value = withContext(Dispatchers.IO) { paragraphs(context.licence(file)) }
     }
     LazyColumn(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 24.dp)) {
@@ -45,7 +47,9 @@ fun LicenceText(name: String, file: String, onBack: () -> Unit) {
                 style = MaterialTheme.typography.headlineMedium
             )
         }
-        items(paragraphs) {
+        // The notices of LiteRT are as long as a few books, and take a moment.
+        if (paragraphs == null) item { CircularProgressIndicator() }
+        items(paragraphs.orEmpty()) {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 Text(it, Modifier.padding(bottom = 12.dp), style = MaterialTheme.typography.bodySmall)
             }
@@ -53,8 +57,14 @@ fun LicenceText(name: String, file: String, onBack: () -> Unit) {
     }
 }
 
-/** The files break their lines for a wide screen. A phone breaks them where it needs to. */
+/**
+ * The files break their lines for a wide screen. A phone breaks them where it needs to. What goes on for pages
+ * without a gap is shown in parts, because drawing it in one piece would hold up the screen.
+ */
 internal fun paragraphs(text: String): List<String> = text.trim().split(Regex("\\n\\s*\\n"))
-    .map { part -> part.lines().joinToString(" ") { it.trim() } }
+    .flatMap { part -> part.lines().chunked(MOST_LINES) }
+    .map { lines -> lines.joinToString(" ") { it.trim() } }
+
+internal const val MOST_LINES = 25
 
 private fun Context.licence(file: String) = assets.open("licenses/$file.txt").bufferedReader().use { it.readText() }

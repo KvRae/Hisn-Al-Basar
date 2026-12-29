@@ -27,4 +27,18 @@ class LicencesTest {
             assertEquals(text(file).trim().split(spaces), paragraphs(text(file)).joinToString(" ").trim().split(spaces))
         }
     }
+
+    /** Each paragraph is laid out in one go, while the user scrolls. */
+    @Test fun noParagraphIsTooLongToDraw() {
+        for (file in Credit.entries.flatMap { it.licences }.map { it.file }.distinct()) {
+            val longest = paragraphs(text(file)).maxOf { it.length }
+            assertTrue("$file: $longest", longest < 4_000)
+        }
+    }
+
+    /** The notices come from the library itself, so they have to be renewed together with it. */
+    @Test fun theNoticesBelongToTheLiteRtInUse() {
+        val version = Regex("litert = \"(.+)\"").find(File("../gradle/libs.versions.toml").readText())!!.groupValues[1]
+        assertTrue(version, "`THIRD_PARTY_NOTICE.txt` of LiteRT $version" in File("../THIRD_PARTY_NOTICES.md").readText())
+    }
 }

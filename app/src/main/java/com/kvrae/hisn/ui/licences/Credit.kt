@@ -89,7 +89,8 @@ enum class Credit(
         "github.com/notofonts/nastaliq", R.string.credit_nastaliq, ofl("noto_nastaliq")
     ),
     LITERT(
-        Kind.SOFTWARE, "LiteRT", "Google", "github.com/google-ai-edge/LiteRT", R.string.credit_litert, apache()
+        Kind.SOFTWARE, "LiteRT", "Google", "github.com/google-ai-edge/LiteRT", R.string.credit_litert,
+        apache() + Licence("LiteRT, third-party notices", "litert_notices")
     ),
     ANDROIDX(
         Kind.SOFTWARE, "AndroidX, Jetpack Compose", "The Android Open Source Project",

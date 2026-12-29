@@ -117,6 +117,14 @@ another listed name were dropped, and a few large shared services were taken out
 - Source: [Gradle](https://github.com/gradle/gradle)
 - Licence: Apache License 2.0
 
+### Notices of LiteRT
+
+- File: `app/src/main/assets/licenses/litert_notices.txt`, the unchanged `THIRD_PARTY_NOTICE.txt` of LiteRT 2.3.2, taken
+  from `litert-2.3.2.aar`. `litert-api` ships the same file. The app shows it from the card of LiteRT.
+- What it is: the licences of the parts inside LiteRT's own libraries, such as Abseil, Eigen, FlatBuffers and XNNPACK,
+  as LiteRT lists them. Among them is the Mozilla Public License 2.0.
+- When the version of LiteRT changes, take the file from the new `.aar` again.
+
 ## Libraries downloaded by the build
 
 The text of the Apache License 2.0 is in `app/src/main/assets/licenses/apache_2_0.txt`.
