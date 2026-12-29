@@ -1,12 +1,24 @@
 # Releasing Hisn
 
-A release starts with a tag such as `v1.0.1`. GitHub then tests and builds the app, puts one version in a
-GitHub release, and can put the other into AppGallery as a draft. Nothing is ever submitted to Huawei by itself.
+A release starts with a tag such as `v1.0.1`. GitHub then tests and builds the app, releases one version publicly at
+<https://github.com/KvRae/hisn-website/releases/latest>, and can put the other into AppGallery as a draft. Nothing is
+ever submitted to Huawei by itself.
 
 | | For GitHub (`direct`) | For the stores (`store`) |
 | --- | --- | --- |
 | Strong lock (device admin) | Yes | Not in the app at all |
 | Files | APK | APK for Huawei, AAB for Google Play later |
+
+**What is public and what is private.** This repository is private, so the app is released in the public repository of
+the website, [KvRae/hisn-website](https://github.com/KvRae/hisn-website).
+
+| Public, in `KvRae/hisn-website` | Private, in this repository |
+| --- | --- |
+| The `direct` APK, `SHA256SUMS`, and the notes from `fastlane/CHANGELOG.md` | The source code |
+| A tag with the same name, made by the workflow on the newest commit of that repository's `main`. It marks a state of the website, not of the app | The tag you push |
+| "Source code" files, which GitHub adds to every release by itself. They hold the website, not the app | A release with the store APK and AAB, their `SHA256SUMS`, and the two mapping files, which make crash reports readable |
+
+If you ever make this repository public, its releases become public too, with the store builds and the mapping files.
 
 - [Everyday release](#everyday-release)
 - [One-time setup](#one-time-setup)
@@ -15,9 +27,12 @@ GitHub release, and can put the other into AppGallery as a draft. Nothing is eve
 
 ## Everyday release
 
-**1. Raise the version.** On GitHub, open **Actions > Raise the version > Run workflow** on `develop`. Choose
-`patch`, `minor` or `major`, and write what is new in Arabic and English. Use gentle words: a child may read
-them. The run pushes a branch and shows a link to open its pull request into `develop`.
+**1. Raise the version.** On GitHub, open **Actions > Raise the version > Run workflow**. The box shows
+`main` at first: **change it to `develop`**, or the run stops with an error. Choose `patch`, `minor` or `major`, and
+write what is new in Arabic and English, at most 500 characters each. Use gentle words, since a child may read them,
+and name neither other brands nor the strong lock, since the stores get the same text. The run
+pushes a branch and shows a link to open its pull request into `develop`. GitHub lists the workflows under **Actions** only
+once they are on `main`.
 
 With Ruby on your computer, you can do the same there, on a new branch from `develop`:
 
@@ -25,14 +40,23 @@ With Ruby on your computer, you can do the same there, on a new branch from `dev
 bundle exec fastlane bump type:patch ar:"تحسين؛ إصلاح" en:"An improvement; a fix"
 ```
 
-This changes `version.properties` and `fastlane/CHANGELOG.md` and commits them. It doesn't push. Version 1.0.0
-is already set, so skip this step for the very first release.
+This changes and commits four files, and doesn't push:
+
+- `version.properties`
+- `fastlane/CHANGELOG.md`, for the public release
+- `fastlane/metadata/android/ar/changelogs/<code>.txt` and `fastlane/metadata/android/en-US/changelogs/<code>.txt`, for
+  the stores. `<code>` is the new `VERSION_CODE`
+
+To correct the notes later, change them in all three places. Version 1.0.0 is already set, so skip this step for the
+very first release.
 
 **2. Bring it to `main`.** Merge the pull request into `develop`, then open one from `develop` into `main` and
 merge that. Use a merge commit, as for all others.
 
-**3. Try it, if you like.** Run **Actions > Release > Run workflow** with the mode `dry-run`. It tests, builds
-and checks everything and publishes nothing. The files are at the bottom of the run's page.
+**3. Try it.** Run **Actions > Release > Run workflow** on `main` with the mode `dry-run`. It tests, builds and checks
+everything and publishes nothing. The files are at the bottom of the run's page. Wait until it is green: a public release
+can't be taken back from people who already have it. The run shows a warning if the signing secrets are missing, and a
+notice if `HISN_WEBSITE_TOKEN` is. It can't tell whether that token still works.
 
 **4. Tag it.**
 
@@ -43,16 +67,20 @@ git push origin v1.0.1
 ```
 
 The tag must be the same as `VERSION_NAME`, with a `v` in front, and must be on `main`. Otherwise the release stops.
+When the run is green, open <https://github.com/KvRae/hisn-website/releases/latest> and see whether
+the APK is there.
 
 **5. Send it to Huawei.** How depends on the repository:
 
 - **Private repository on GitHub's free plan (as now):** GitHub offers no approval button there. Run
   **Actions > Release > Run workflow**, choose the tag instead of a branch, and the mode `huawei`. Starting it is
-  your approval. It tests and builds again, and doesn't touch the GitHub release.
+  your approval. It tests and builds again, and doesn't touch the releases.
 - **Public repository, with a reviewer set up as below:** the tag's run waits at "Huawei AppGallery draft". Choose
   **Review deployments** and approve.
 
-**6. Submit it.** In AppGallery Connect, open the draft, check the package, write what is new, and submit it for review.
+**6. Submit it.** In AppGallery Connect, open the draft and check the package. Paste what is new from
+`fastlane/metadata/android/ar/changelogs/<code>.txt` and `fastlane/metadata/android/en-US/changelogs/<code>.txt`, where
+`<code>` is the `VERSION_CODE` in `version.properties`. Then submit it for review.
 
 ## One-time setup
 
@@ -83,18 +111,40 @@ gh secret set HISN_KEY_ALIAS          # hisn
 gh secret set HISN_KEY_PASSWORD       # the same password again
 ```
 
-### 3. Prepare the app at Huawei
+### 3. Let the workflow release in the website's repository
+
+The workflow needs a token that may write to `KvRae/hisn-website` and to nothing else.
+
+1. The repository `KvRae/hisn-website` must exist, be public, and have a branch `main`.
+2. On GitHub, click your picture and open **Settings > Developer settings > Personal access tokens > Fine-grained tokens**, and
+   choose **Generate new token**.
+3. **Token name:** `Hisn releases`. **Resource owner:** `KvRae`. **Expiration:** choose a date within a year, and put it into your calendar.
+4. **Repository access:** **Only select repositories**, and select only `KvRae/hisn-website`.
+5. **Permissions**, for repositories: add **Contents** and set it to **Read and write**. GitHub adds **Metadata: Read-only** by itself.
+   Add nothing else.
+6. Choose **Generate token** and copy it. GitHub shows it only once.
+7. In the folder of this project, run the following and paste the token when asked. Don't save it anywhere else.
+
+   ```sh
+   gh secret set HISN_WEBSITE_TOKEN --repo KvRae/Hisn
+   ```
+
+Only the step that publishes gets the token. An earlier step looks just whether it is set, so that a tag without it fails
+at once. **Contents: write** also allows changing the files of the website, so treat the token like a password. If it may
+have leaked, delete it on the same page and make a new one. When it expires, do the same and set the secret again.
+
+### 4. Prepare the app at Huawei
 
 1. Create and verify a developer account, and create the app in AppGallery Connect with the package name
    `com.kvrae.hisn`.
 2. Choose the countries for the release. Huawei accepts no package from the API before that.
-3. Fill in the store page. The privacy policy is at <https://kvrae.github.io/hisn-website/privacy/> (Arabic) and
-   <https://kvrae.github.io/hisn-website/en/privacy/> (English).
+3. Fill in the store page. The privacy policy is at <https://kvrae.tech/hisn-website/privacy/> (Arabic) and
+   <https://kvrae.tech/hisn-website/en/privacy/> (English).
 
 The upload tells Huawei that the package isn't meant for mainland China. That needs its own permits; to change it,
 pass `mainland_china: true` in `fastlane/upload_huawei.rb`.
 
-### 4. Make the API client
+### 5. Make the API client
 
 Sign in to AppGallery Connect as the account holder. Open **Users and permissions > API key > Connect API**, the tab
 **API client**, and choose **Create**. Leave the project at **N/A**, or every upload fails with 403. Give it only the role
@@ -104,7 +154,7 @@ Huawei recommends a Service Account there and says that these will replace API c
 documentation named them for only one of the calls that Hisn needs, so the upload uses an API client. If Huawei
 ends those, the login in `fastlane/lib/app_gallery.rb` has to change.
 
-### 5. Give it to GitHub
+### 6. Give it to GitHub
 
 | Name | Kind | Value |
 | --- | --- | --- |
@@ -128,7 +178,12 @@ Without a required reviewer, a tag uploads nothing to Huawei and says so. If the
 | Message | What to do |
 | --- | --- |
 | The tag is ..., but version.properties says ... | Delete the tag (`git push origin :v1.0.1` and `git tag -d v1.0.1`) and tag the right commit |
-| The changelog entry still says TODO | Write the notes in `fastlane/CHANGELOG.md`, bring them to `main`, and tag again |
+| ... still says TODO, or is missing or empty | Write the notes in the file it names, bring them to `main`, and tag again |
+| PROBLEM: ... | The store texts don't fit the app or a store's rules. Correct the file it names |
+| Choose the branch develop under Run workflow | Start **Raise the version** again and change `main` to `develop` in the box |
+| HISN_WEBSITE_TOKEN is missing | Do step 3 of the setup, then choose **Re-run all jobs** |
+| "Public release" answers 401, 403 or 404 | The token has expired, or lacks **Contents: Read and write** for `KvRae/hisn-website`. Make a new one as in step 3 of the setup, then **Re-run failed jobs** |
+| a release with the same tag name already exists | That version is out, or an earlier run left something. If people can't have it yet, delete it with `gh release delete v1.0.1 --repo ...`, for `KvRae/Hisn` or `KvRae/hisn-website`, and choose **Re-run failed jobs**. Otherwise raise the version |
 | The signing secrets are missing | Do step 2 of the setup |
 | It holds Google libraries, or the strong lock | Something got into the wrong version. Don't work around it; find the change |
 | Huawei refused the API client | Check both secrets |
@@ -150,11 +205,12 @@ raise the version and release again.
 | `bundle exec fastlane huawei` | Uploads the built store APK as a draft. Needs the two Huawei values in the shell |
 | `bundle exec fastlane huawei submit:true` | Also submits it for review. Needs a client with the role App administrator |
 
-**A private repository has private releases.** Only people with access to it can download the APK. To offer it
-on the website, the release has to be somewhere public.
+**Both versions have one package name and one key.** A phone can hold only one of them, and either can replace the other.
+AppGallery may therefore offer its version as an update to somebody who installed the one from GitHub. Whoever accepts
+it loses the strong lock, because the store version doesn't have it. The notes of every public release say so, from
+`fastlane/release_footer.md`.
 
-**Both versions have one name and one key.** A phone can hold only one of them, and either can replace the other.
-AppGallery may therefore offer its version as an update to somebody who has the one from GitHub, and that one has no strong lock.
+**The app from GitHub doesn't update itself.** People have to look at the release page.
 
 **Why an APK for Huawei?** For an AAB, Huawei signs the app itself, so it would need the key, and its limit is 150 MB.
 
