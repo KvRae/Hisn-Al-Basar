@@ -1,0 +1,302 @@
+# How to release: docs/RELEASING.md
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dry-run tests and builds, and publishes nothing. huawei uploads a draft; choose a version tag as the ref."
+        type: choice
+        options: [dry-run, huawei]
+        default: dry-run
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # Empty when a tag was pushed.
+  MODE: ${{ inputs.mode }}
+
+defaults:
+  run:
+    shell: bash # unlike the default, also stops when a command before a pipe fails
+
+jobs:
+  check:
+    name: Check the version
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read # to see whether the Huawei environment asks for approval
+    outputs:
+      name: ${{ steps.version.outputs.name }}
+      huawei: ${{ steps.approval.outputs.huawei }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
+
+      - name: Test the release scripts
+        run: for test in fastlane/test/*_test.rb; do ruby "$test"; done
+
+      - name: Read the version
+        id: version
+        run: ruby fastlane/release_info.rb version | tee -a "$GITHUB_OUTPUT"
+
+      - name: Compare the tag with the version, the changelog and main
+        if: ${{ env.MODE != 'dry-run' }}
+        run: |
+          if [ "$GITHUB_REF_TYPE" != tag ]; then
+            echo "::error::Choose a version tag, not a branch, to upload to Huawei."
+            exit 1
+          fi
+          ruby fastlane/release_info.rb check "$GITHUB_REF_NAME"
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::The tag isn't on main."
+            exit 1
+          fi
+
+      # An environment without reviewers would let the upload start by itself. Required reviewers don't
+      # exist for private repositories on GitHub's free plan. Starting the upload by hand is approval too.
+      - name: See who approves the Huawei upload
+        id: approval
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          reviewers=0
+          if [ "$MODE" = huawei ]; then
+            reviewers=1
+          elif [ -z "$MODE" ]; then
+            reviewers=$(gh api "repos/$GITHUB_REPOSITORY/environments/huawei-appgallery" \
+              --jq '[.protection_rules[]? | select(.type == "required_reviewers")] | length' 2>/dev/null) || reviewers=0
+            if [ "$reviewers" = 0 ]; then
+              text="Nothing goes to Huawei yet: the environment huawei-appgallery asks nobody for approval. To upload, run this workflow by hand on the tag with the mode huawei."
+              echo "::notice title=Huawei upload skipped::$text"
+              echo "$text" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          fi
+          if [ "$reviewers" != 0 ]; then echo "huawei=true"; else echo "huawei=false"; fi >> "$GITHUB_OUTPUT"
+
+  test:
+    name: Test and lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Same version as gradle/gradle-daemon-jvm.properties.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: gradle
+
+      - name: Unit tests
+        run: >-
+          ./gradlew --continue :domain:test :sites:testDebugUnitTest
+          :app:testStoreDebugUnitTest :app:testDirectDebugUnitTest
+
+      - name: Lint
+        if: ${{ !cancelled() }}
+        run: ./gradlew --continue :sites:lintDebug :app:lintStoreDebug :app:lintDirectDebug
+
+      - name: Upload reports
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reports
+          path: "*/build/reports/"
+          if-no-files-found: ignore
+          retention-days: 7
+
+  build:
+    name: Build and check
+    needs: [check, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # No cache: what gets signed is built only from this commit and fresh downloads.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Look for Google libraries in the store build
+        run: |
+          ./gradlew -q --no-configuration-cache :app:dependencies \
+            --configuration storeReleaseRuntimeClasspath > "$RUNNER_TEMP/libraries.txt"
+          grep -q 'com.google.ai.edge.litert' "$RUNNER_TEMP/libraries.txt" # the list isn't empty
+          if grep -E 'com\.google\.(android\.(gms|play)|firebase)' "$RUNNER_TEMP/libraries.txt"; then
+            echo "::error::The store build brings along Google libraries."
+            exit 1
+          fi
+
+      - name: Build
+        id: build
+        env:
+          KEYSTORE_BASE64: ${{ secrets.HISN_KEYSTORE_BASE64 }}
+          HISN_KEYSTORE_PASSWORD: ${{ secrets.HISN_KEYSTORE_PASSWORD }}
+          HISN_KEY_ALIAS: ${{ secrets.HISN_KEY_ALIAS }}
+          HISN_KEY_PASSWORD: ${{ secrets.HISN_KEY_PASSWORD }}
+        run: |
+          signed=true
+          for value in "$KEYSTORE_BASE64" "$HISN_KEYSTORE_PASSWORD" "$HISN_KEY_ALIAS" "$HISN_KEY_PASSWORD"; do
+            [ -n "$value" ] || signed=false
+          done
+          if [ "$signed" = true ]; then
+            umask 077
+            HISN_KEYSTORE_FILE="$RUNNER_TEMP/hisn-release.keystore"
+            trap 'rm -f "$HISN_KEYSTORE_FILE"' EXIT
+            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$HISN_KEYSTORE_FILE"
+            export HISN_KEYSTORE_FILE
+          elif [ "$MODE" = dry-run ]; then
+            echo "::warning::The signing secrets are missing, so this dry run builds unsigned files."
+            unset HISN_KEYSTORE_PASSWORD HISN_KEY_ALIAS HISN_KEY_PASSWORD
+          else
+            echo "::error::The signing secrets are missing. See docs/RELEASING.md."
+            exit 1
+          fi
+          unset KEYSTORE_BASE64
+          echo "signed=$signed" >> "$GITHUB_OUTPUT"
+          ./gradlew --no-daemon --no-configuration-cache \
+            :app:assembleDirectRelease :app:assembleStoreRelease :app:bundleStoreRelease
+
+      - name: Check the files and collect them
+        env:
+          NAME: ${{ needs.check.outputs.name }}
+          SIGNED: ${{ steps.build.outputs.signed }}
+        run: |
+          allow=()
+          suffix=
+          if [ "$SIGNED" != true ]; then
+            allow=(--unsigned-ok)
+            suffix=-unsigned
+          fi
+          out=app/build/outputs
+          direct="$out/apk/direct/release/app-direct-release$suffix.apk"
+          store="$out/apk/store/release/app-store-release$suffix.apk"
+          bundle="$out/bundle/storeRelease/app-store-release.aab"
+          fastlane/check_build.sh direct "$direct" "${allow[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+          fastlane/check_build.sh store "$store" "${allow[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+          fastlane/check_build.sh store "$bundle" "${allow[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+
+          mkdir -p dist/github dist/store
+          cp "$direct" "dist/github/Hisn-$NAME$suffix.apk"
+          cp "$store" "dist/store/Hisn-$NAME-store$suffix.apk"
+          cp "$bundle" "dist/store/Hisn-$NAME-store$suffix.aab"
+          (cd dist/github && sha256sum -- *.apk | tee SHA256SUMS.txt)
+          (cd dist/store && sha256sum -- * | tee ../SHA256SUMS.txt && mv ../SHA256SUMS.txt .)
+          ruby fastlane/release_info.rb notes > dist/github/notes.md
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: github
+          path: dist/github/
+          if-no-files-found: error
+          retention-days: 30
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: store
+          path: dist/store/
+          if-no-files-found: error
+          retention-days: 30
+
+      # Turns the shortened names in a crash report back into readable ones.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mapping
+          path: app/build/outputs/mapping/*/mapping.txt
+          if-no-files-found: warn
+          retention-days: 90
+
+  github:
+    name: GitHub release
+    needs: [check, build]
+    if: ${{ github.event_name == 'push' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: github
+          path: files
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NAME: ${{ needs.check.outputs.name }}
+        run: |
+          (cd files && sha256sum --check SHA256SUMS.txt)
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Hisn $NAME" \
+            --notes-file files/notes.md "files/Hisn-$NAME.apk" files/SHA256SUMS.txt
+
+  huawei:
+    name: Huawei AppGallery draft
+    needs: [check, build]
+    if: ${{ needs.check.outputs.huawei == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: huawei-appgallery
+    permissions:
+      contents: read
+    steps:
+      - name: Look for the secrets
+        id: secrets
+        env:
+          HUAWEI_CLIENT_ID: ${{ secrets.HUAWEI_CLIENT_ID }}
+          HUAWEI_CLIENT_SECRET: ${{ secrets.HUAWEI_CLIENT_SECRET }}
+        run: |
+          if [ -n "$HUAWEI_CLIENT_ID" ] && [ -n "$HUAWEI_CLIENT_SECRET" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            text="Nothing was uploaded: HUAWEI_CLIENT_ID or HUAWEI_CLIENT_SECRET is missing. See docs/RELEASING.md."
+            echo "::notice title=Huawei upload skipped::$text"
+            echo "$text" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: ${{ steps.secrets.outputs.ready == 'true' }}
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: ${{ steps.secrets.outputs.ready == 'true' }}
+        with:
+          name: store
+          path: files
+
+      # The script uses only Ruby's own library, so no downloaded code runs beside the secret.
+      - name: Upload the draft
+        if: ${{ steps.secrets.outputs.ready == 'true' }}
+        env:
+          HUAWEI_CLIENT_ID: ${{ secrets.HUAWEI_CLIENT_ID }}
+          HUAWEI_CLIENT_SECRET: ${{ secrets.HUAWEI_CLIENT_SECRET }}
+          HUAWEI_APP_ID: ${{ vars.HUAWEI_APP_ID }}
+          NAME: ${{ needs.check.outputs.name }}
+        run: |
+          (cd files && sha256sum --check SHA256SUMS.txt)
+          ruby fastlane/upload_huawei.rb "files/Hisn-$NAME-store.apk"
+          echo "The draft is in AppGallery Connect. Look at it there and submit it by hand." >> "$GITHUB_STEP_SUMMARY"
