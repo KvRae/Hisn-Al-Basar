@@ -269,4 +269,5 @@
     <string name="wait_save_text">بعد تفعيل الحماية تُقفل هذه الإعدادات. إيقاف الحماية أو تخفيفها سيحتاج إلى الانتظار: %1$s، أو إلى %2$s لإنهاء الانتظار.</string>
     <string name="wait_out_prayers">قراءة خمسة أدعية</string>
     <string name="wait_out_istighfar">مئة استغفار</string>
+    <string name="wait_skip">المتابعة بدون وقت انتظار</string>
 </resources>
