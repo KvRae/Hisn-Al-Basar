@@ -4,7 +4,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.google.ai.edge.litert.Accelerator
 import com.kvrae.hisn.data.detection.NsfwClassifier
-import com.kvrae.hisn.data.detection.PlayServicesEnvironment
+import com.kvrae.hisn.data.detection.ModelRuntime
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertArrayEquals
 import org.junit.Test
@@ -24,7 +24,7 @@ class ClassifierGoldenTest {
                 else -> (x + y) / 446f
             }
         }
-        val environment = PlayServicesEnvironment.get(context)
+        val environment = ModelRuntime.environment
         NsfwClassifier(context, Accelerator.CPU, environment).use {
             assertArrayEquals(
                 floatArrayOf(.049797f, .009908f, .940271f, .000014f, .00001f),

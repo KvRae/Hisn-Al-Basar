@@ -4,8 +4,8 @@
     <string name="accept">I agree</string>
     <string name="decline">No thanks</string>
     <string name="model_loading">Loading detection model…</string>
-    <string name="model_missing_body">Hisn can\'t check your screen, because its detection model didn\'t load. Check your internet connection and update Google Play services.</string>
-    <string name="update_play_services">Update Play services</string>
+    <string name="model_missing_body">Hisn can’t check your screen, because its detection model didn’t load. Restart the phone. If that doesn’t help, install Hisn again.</string>
+    <string name="app_info">App info</string>
     <string name="open_settings">Open settings</string>
     <string name="capture_needed">Allow Hisn to see the screen. Android asks again after each restart.</string>
     <string name="allow_capture">Allow</string>
@@ -43,7 +43,7 @@
     <string name="setup_finish">Finish setup</string>
     <string name="sites_stopped">Site blocking is not running. Another VPN may have replaced it.</string>
     <string name="sites_turn_on">Turn back on</string>
-    <string name="sites_unreachable">The site filter can\'t be reached. Check your internet connection. Some networks block it.</string>
+    <string name="sites_unreachable">Sites can’t be looked up. Check your internet connection.</string>
     <string name="sites_private_dns">Private DNS is on in Android\'s settings and bypasses site blocking. Set it to Off or Automatic.</string>
     <string name="setup_notifications_title">Get a warning if protection stops</string>
     <string name="setup_notifications_body">Allow notifications, so Hisn can tell you when protection is off and help you turn it back on.</string>
@@ -107,10 +107,10 @@
     <string name="sites_step_phone_text">For example, when you open a link</string>
     <string name="sites_step_hisn">Hisn checks its block list</string>
     <string name="sites_step_hisn_text">On this phone</string>
-    <string name="sites_step_filter">Cloudflare’s family filter checks the rest</string>
-    <string name="sites_step_filter_text">Gets the name of the site or service, encrypted. Turns on safe search</string>
+    <string name="sites_step_filter">Your internet provider opens the rest</string>
+    <string name="sites_step_filter_text">Just as it does without Hisn. Hisn sends the names to nobody else</string>
     <string name="sites_private">Hisn doesn’t save these names and can’t see the pages you open</string>
-    <string name="sites_youtube">YouTube switches to Restricted Mode</string>
+    <string name="sites_safe_search">Turns on safe search on Google and Bing, and Restricted Mode on YouTube</string>
     <string name="sites_one_vpn">Another VPN can’t run at the same time</string>
     <string name="sites_next">After you agree, Android asks for permission to set up a VPN connection.</string>
     <string name="sites_accept">I agree, block these sites</string>

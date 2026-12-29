@@ -1,7 +1,7 @@
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
 buildscript {
     dependencies {
-        // AGP's built-in Kotlin is older than play-services-litert's Kotlin 2.4 stdlib.
+        // AGP's built-in Kotlin is older than LiteRT's Kotlin 2.4 stdlib.
         classpath(libs.kotlin.gradle.plugin)
     }
 }

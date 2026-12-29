@@ -21,15 +21,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.Executors
 
 /** Owns the models. Frames are only read in memory; nothing is stored or sent anywhere. */
 object ScanEngine {
     private const val TAG = "HisnEngine"
-
-    /** Play services may have to download the runtime first, or may never answer when offline. */
-    private const val MAX_WAIT_MS = 60_000L
 
     /** Each takes a while on the CPU. Asking about more areas hardly finds more. */
     private const val MAX_OPINIONS = 4
@@ -52,9 +48,7 @@ object ScanEngine {
             if (_state.value !is EngineState.Failed) _state.value = EngineState.Loading
             try {
                 val app = context.applicationContext
-                val environment = withTimeoutOrNull(MAX_WAIT_MS) {
-                    PlayServicesEnvironment.get(app)
-                } ?: error("Google Play services did not answer")
+                val environment = ModelRuntime.environment
                 peopleFinder = PeopleFinder(app, environment)
                 secondOpinion = secondOpinion ?: SecondOpinion(app, environment)
                 val used = try {

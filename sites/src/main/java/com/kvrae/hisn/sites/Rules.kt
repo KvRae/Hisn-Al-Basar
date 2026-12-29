@@ -7,11 +7,12 @@ sealed interface Decision {
     data class SafeVersion(val host: String) : Decision
 }
 
-/** Google and Bing SafeSearch are already enforced by the upstream resolver. */
+/** What each site name is answered with. Everything is decided on the phone. */
 class Rules(private val blockList: BlockList) {
 
     fun decide(host: String): Decision {
         SAFE_VERSIONS[host]?.let { return Decision.SafeVersion(it) }
+        if (GOOGLE_SEARCH.matches(host)) return Decision.SafeVersion("forcesafesearch.google.com")
         if (ENCRYPTED_DNS.any { host == it || host.endsWith(".$it") }) return Decision.Block
         return if (blockList.blocks(host)) Decision.Block else Decision.Allow
     }
@@ -21,7 +22,11 @@ class Rules(private val blockList: BlockList) {
         const val DUCKDUCKGO = "safe.duckduckgo.com"
         const val YANDEX = "familysearch.yandex.ru"
 
+        /** Google has a search page for each country, such as www.google.tn and www.google.com.sa. */
+        val GOOGLE_SEARCH = Regex("""www\.google\.(com|[a-z]{2}|com?\.[a-z]{2})""")
+
         val SAFE_VERSIONS = mapOf(
+            "www.bing.com" to "strict.bing.com",
             "www.youtube.com" to YOUTUBE,
             "m.youtube.com" to YOUTUBE,
             "youtubei.googleapis.com" to YOUTUBE,

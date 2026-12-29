@@ -83,7 +83,7 @@ object ProtectionAlerts {
                 alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, now + REMIND_EVERY_MS, check)
                 notify(
                     context, STOPPED_CHANNEL, context.getString(R.string.stopped_title),
-                    context.getString(R.string.model_missing_body), updateAction(context), remind
+                    context.getString(R.string.model_missing_body), appInfoAction(context), remind
                 )
             }
         }
@@ -92,8 +92,8 @@ object ProtectionAlerts {
     private fun turnOnAction(context: Context) =
         action(context, 1, R.string.turn_back_on, SetupScreens.accessibilityIntent(context))
 
-    private fun updateAction(context: Context) =
-        action(context, 2, R.string.update_play_services, SetupScreens.playServicesIntent())
+    private fun appInfoAction(context: Context) =
+        action(context, 2, R.string.app_info, SetupScreens.appInfoIntent(context))
 
     private fun action(context: Context, id: Int, label: Int, intent: Intent) =
         NotificationCompat.Action(

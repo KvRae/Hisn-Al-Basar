@@ -101,6 +101,6 @@ private val Status.fix
         Status.PROTECTED, Status.STARTING -> null
         Status.ON_BREAK -> R.string.turn_back_on
         Status.SETUP_OPEN -> R.string.setup_finish
-        Status.MODEL_MISSING -> R.string.update_play_services
+        Status.MODEL_MISSING -> R.string.app_info
         Status.OFF -> R.string.turn_on
     }

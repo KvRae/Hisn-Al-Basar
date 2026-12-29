@@ -35,6 +35,8 @@ android {
             matchingFallbacks += "release"
             isProfileable = true
         }
+        // Only the store version: the fast one is for measuring, and that needs the log.
+        getByName("release") { proguardFiles("no-log.pro") }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
@@ -59,8 +61,8 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
-    implementation(libs.play.services.litert)
-    implementation(libs.kotlinx.coroutines.play.services)
+    implementation(libs.litert)
+    implementation(libs.litert.gpu)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

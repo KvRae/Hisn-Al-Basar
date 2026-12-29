@@ -10,7 +10,7 @@ import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.kvrae.hisn.data.detection.FaceFinder
-import com.kvrae.hisn.data.detection.PlayServicesEnvironment
+import com.kvrae.hisn.data.detection.ModelRuntime
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -24,7 +24,7 @@ class FaceFinderTest {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val chat = instrumentation.context.assets.open("chat.png").use(BitmapFactory::decodeStream)
         val context = instrumentation.targetContext
-        FaceFinder(context, PlayServicesEnvironment.get(context)).use { finder ->
+        FaceFinder(context, ModelRuntime.environment).use { finder ->
             assertEquals(12, finder.find(chat).size)
             val times = List(15) {
                 val start = SystemClock.elapsedRealtime()
@@ -40,7 +40,7 @@ class FaceFinderTest {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val chat = instrumentation.context.assets.open("chat.png").use(BitmapFactory::decodeStream)
         val context = instrumentation.targetContext
-        FaceFinder(context, PlayServicesEnvironment.get(context)).use { finder ->
+        FaceFinder(context, ModelRuntime.environment).use { finder ->
             val last = finder.find(chat).maxBy { it.top }
             val edge = last.height * 0.6f // the picture around the face
             val row = Rect(0, (last.top - edge).toInt(), chat.width, (last.bottom + edge).toInt())
