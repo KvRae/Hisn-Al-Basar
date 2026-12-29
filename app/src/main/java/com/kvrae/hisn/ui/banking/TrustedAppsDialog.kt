@@ -24,7 +24,6 @@ import com.kvrae.hisn.R
 import com.kvrae.hisn.data.apps.InstalledApp
 import com.kvrae.hisn.data.apps.TrustedApps
 import com.kvrae.hisn.domain.settings.Settings
-import com.kvrae.hisn.domain.waiting.Choice
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -39,7 +38,6 @@ fun TrustedAppsDialog(
     val apps by produceState<List<InstalledApp>?>(null) {
         value = withContext(Dispatchers.IO) { TrustedApps.candidates(context) }
     }
-    val waiting = settings.waiting.count { it.choice == Choice.TRUSTED_APP }
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text(stringResource(R.string.trusted_title)) },
@@ -49,7 +47,7 @@ fun TrustedAppsDialog(
                 LazyColumn(Modifier.heightIn(max = 360.dp)) {
                     items(apps.orEmpty(), key = { it.packageName }) { app ->
                         val chosen = app.packageName in settings.trustedApps
-                        val enabled = chosen || settings.trustedApps.size + waiting < TrustedApps.MAX
+                        val enabled = chosen || settings.trustedApps.size < TrustedApps.MAX
                         Row(
                             Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(
                                 value = chosen, enabled = enabled, role = Role.Checkbox

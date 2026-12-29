@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.kvrae.hisn.R
+import com.kvrae.hisn.domain.waiting.Choice
 import com.kvrae.hisn.domain.waiting.WaitingChange
 import com.kvrae.hisn.ui.common.Arch
 import com.kvrae.hisn.ui.common.MainButton
@@ -54,7 +55,8 @@ fun WaitingPage(
     stringResource(R.string.waiting_text), onKeepAll, onBack,
     goOn = stringResource(if (prayersEndWait) R.string.wait_end_now else R.string.wait_end_istighfar),
     steps = {
-        val confirm = stringResource(R.string.wait_end_now)
+        val stops = waiting.any { it.choice == Choice.PROTECTION }
+        val confirm = stringResource(if (stops) R.string.turn_off else R.string.wait_end_now)
         if (prayersEndWait) PrayersPage(confirm, onAllow, onKeepAll)
         else IstighfarPage(confirm, onAllow, onKeepAll)
     }

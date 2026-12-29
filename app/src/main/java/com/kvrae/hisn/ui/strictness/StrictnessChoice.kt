@@ -15,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
@@ -25,18 +26,19 @@ import com.kvrae.hisn.ui.theme.HisnTheme
 
 /** Explains what each level blocks and what it costs, the most protective one first. */
 @Composable
-fun StrictnessChoice(selected: Strictness, onSelect: (Strictness) -> Unit) {
+fun StrictnessChoice(selected: Strictness, enabled: Boolean = true, onSelect: (Strictness) -> Unit) {
     Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Strictness.entries.reversed().forEach { level ->
-            StrictnessOption(level, level == selected) { onSelect(level) }
+            StrictnessOption(level, level == selected, enabled) { onSelect(level) }
         }
     }
 }
 
 @Composable
-private fun StrictnessOption(level: Strictness, selected: Boolean, onSelect: () -> Unit) {
+private fun StrictnessOption(level: Strictness, selected: Boolean, enabled: Boolean, onSelect: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Surface(
+        Modifier.alpha(if (enabled || selected) 1f else 0.6f),
         shape = MaterialTheme.shapes.medium,
         color = if (selected) colors.secondaryContainer else colors.surface,
         border = BorderStroke(1.dp, if (selected) colors.primary else colors.outlineVariant)
@@ -44,12 +46,12 @@ private fun StrictnessOption(level: Strictness, selected: Boolean, onSelect: () 
         Row(
             Modifier
                 .fillMaxWidth()
-                .selectable(selected, role = Role.RadioButton, onClick = onSelect)
+                .selectable(selected, enabled, Role.RadioButton, onClick = onSelect)
                 .padding(12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            RadioButton(selected, onClick = null) // the whole row can be tapped
+            RadioButton(selected, onClick = null, enabled = enabled) // the whole row can be tapped
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(stringResource(level.label), style = MaterialTheme.typography.titleSmall)
                 Text(stringResource(level.blocks), style = MaterialTheme.typography.bodyMedium)

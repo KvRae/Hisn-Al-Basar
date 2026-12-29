@@ -37,6 +37,7 @@ import com.kvrae.hisn.domain.settings.Settings
 import com.kvrae.hisn.domain.setup.SetupStep
 import com.kvrae.hisn.domain.setup.stepsFor
 import com.kvrae.hisn.domain.waiting.Choice
+import com.kvrae.hisn.domain.waiting.WaitingTime
 import com.kvrae.hisn.guard.ProtectionAlerts
 import com.kvrae.hisn.setup.SetupScreens
 import com.kvrae.hisn.setup.isXiaomi
@@ -68,21 +69,13 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel, start: Pla
     val context = LocalContext.current
     val wait: WaitViewModel = viewModel()
     var place by rememberSaveable { mutableStateOf(start) }
-    // Whatever has to wait is explained at once, wherever it was chosen.
-    val update = { change: (Settings) -> Settings ->
-        if (!viewModel.update(change)) place = Place.WAITING
-    }
+    val update = { change: (Settings) -> Settings -> viewModel.update(change); Unit }
+    val locked = WaitingTime.isLocked(state.settings)
     val sites = rememberSiteBlocking(
+        locked = locked,
         waits = state.settings.waiting.any { it.choice == Choice.SITES },
         onTurnedOn = { place = Place.DUA },
-    ) {
-        val now = state.settings.waitHours == 0
-        if (!now) {
-            wait.askForSitesOff()
-            place = Place.WAITING
-        }
-        now
-    }
+    )
     val home = { place = Place.HOME }
     BackHandler(place != Place.HOME, home)
 
@@ -149,10 +142,10 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel, start: Pla
                         PermissionsPage(state, steps, canNotify, sites.wanted, onLeave) { place = Place.SITES }
                     Place.STRICTNESS -> StrictnessPage(state.settings, update, home)
                     Place.PEOPLE -> PeoplePage(state.settings, update, home)
-                    Place.SITES -> SitesPage(sites, onTurnOff = { place = Place.SITES_OFF }, onBack = home)
+                    Place.SITES -> SitesPage(sites, locked, onTurnOff = { place = Place.SITES_OFF }, onBack = home)
                     Place.SITES_OFF -> SitesOffPage(
                         onTurnOff = {
-                            place = Place.SITES // unless it has to wait, which has its own page
+                            place = Place.SITES
                             sites.turnOff()
                         },
                         onKeep = { place = Place.SITES },

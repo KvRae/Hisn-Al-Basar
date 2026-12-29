@@ -15,15 +15,19 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.kvrae.hisn.R
+import com.kvrae.hisn.ui.common.LockNote
 import com.kvrae.hisn.ui.common.MainButton
 import com.kvrae.hisn.ui.common.Note
 import com.kvrae.hisn.ui.common.Page
 import com.kvrae.hisn.ui.common.Point
 import com.kvrae.hisn.ui.theme.Deep
 
-/** Shows the way of a site's name before asking for consent, so nobody has to guess what a VPN sees. */
+/**
+ * Shows the way of a site's name before asking for consent, so nobody has to guess what a VPN sees. While
+ * [locked], blocking can be turned on, but not off.
+ */
 @Composable
-fun SitesPage(sites: SiteBlockingControl, onTurnOff: () -> Unit, onBack: () -> Unit) = Page(
+fun SitesPage(sites: SiteBlockingControl, locked: Boolean, onTurnOff: () -> Unit, onBack: () -> Unit) = Page(
     stringResource(R.string.sites_title), stringResource(R.string.sites_explanation), onBack = onBack
 ) {
     sites.problem?.let { Note(stringResource(it), problem = true) }
@@ -54,7 +58,8 @@ fun SitesPage(sites: SiteBlockingControl, onTurnOff: () -> Unit, onBack: () -> U
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         MainButton(stringResource(R.string.sites_accept), onClick = sites.turnOn)
-    } else OutlinedButton(onTurnOff, Modifier.fillMaxWidth()) {
+    } else if (locked) LockNote(true)
+    else OutlinedButton(onTurnOff, Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.sites_turn_off))
     }
 }

@@ -5,9 +5,9 @@ import com.kvrae.hisn.domain.detection.Strictness
 import com.kvrae.hisn.domain.settings.Settings
 
 /**
- * Helps the user through a weak moment: what makes protection stronger happens at once, what makes
- * it weaker happens after the time the user chose beforehand. It never touches Android's own
- * switches: Google Play forbids keeping anyone from disabling or uninstalling an app.
+ * Helps the user through a weak moment: while protection is on, every setting is locked, and turning it
+ * off happens after the time the user chose beforehand. It never touches Android's own switches: Google
+ * Play forbids keeping anyone from disabling or uninstalling an app.
  */
 object WaitingTime {
     val HOURS = listOf(1, 12, 24, 72)
@@ -16,26 +16,17 @@ object WaitingTime {
     private const val HOUR_MS = 60 * 60_000L
     private const val BLUR_OFF = "OFF"
 
-    /** The wait itself can only be changed while protection is off, and then at once. */
+    /** Settings can only be changed while protection is off, and then at once. */
     fun isLocked(settings: Settings) = settings.enabled
 
-    /** The settings after the user changed [old] into [wanted]; the weaker parts are left waiting. */
+    /** The settings after the user changed [old] into [wanted]: turning protection off may have to wait. */
     fun guard(old: Settings, wanted: Settings, now: Long): Settings {
-        val new = if (!isLocked(old)) wanted
-        else wanted.copy(waitHours = old.waitHours, prayersEndWait = old.prayersEndWait)
-        if (old.waitHours == 0) return new
-        val weaker = weakerParts(old, new)
-        val applied = weaker.fold(new) { settings, (choice, _) -> settings.keep(choice, old) }
-        // Whoever just made something stronger no longer wants the weaker version of it.
-        val stillWanted = old.waiting.filter { applied.valueOf(it.choice) == old.valueOf(it.choice) }
-        return weaker.fold(applied.copy(waiting = stillWanted)) { settings, (choice, value) ->
-            settings.ask(choice, value, old.waitHours, now)
-        }
+        // What an older version left waiting would undo what the user chooses now.
+        if (!isLocked(old)) return wanted.copy(waiting = emptyList())
+        val new = wanted.withChoicesOf(old)
+        if (new.enabled || old.waitHours == 0) return new
+        return new.copy(enabled = true).ask(Choice.PROTECTION, old.waitHours, now)
     }
-
-    /** Site blocking keeps its own settings, so its page asks directly. */
-    fun askForSitesOff(settings: Settings, now: Long): Settings =
-        settings.ask(Choice.SITES, "", settings.waitHours, now)
 
     /** The changes whose time has come. Without a waiting time, nothing has to wait any longer. */
     fun due(settings: Settings, now: Long): List<WaitingChange> {
@@ -56,38 +47,25 @@ object WaitingTime {
         return settings.copy(waiting = settings.waiting.map { it.copy(readyAt = minOf(it.readyAt, latest)) })
     }
 
-    private fun Settings.ask(choice: Choice, value: String, hours: Int, now: Long): Settings {
-        val change = WaitingChange(choice, value, now + hours * HOUR_MS)
+    /** Everything that is locked. Reading words is not, as long as the user hasn't been asked about it. */
+    private fun Settings.withChoicesOf(old: Settings) = copy(
+        readText = old.readText ?: readText,
+        strictness = old.strictness,
+        thorough = old.thorough,
+        blurPeople = old.blurPeople,
+        blurTarget = old.blurTarget,
+        trustedApps = old.trustedApps,
+        waitHours = old.waitHours,
+        prayersEndWait = old.prayersEndWait,
+    )
+
+    private fun Settings.ask(choice: Choice, hours: Int, now: Long): Settings {
+        val change = WaitingChange(choice, "", now + hours * HOUR_MS)
         if (waiting.any(change::isSameAs)) return this
         return copy(waiting = waiting.filterNot(change::replaces) + change)
     }
 
-    private fun weakerParts(old: Settings, new: Settings): List<Pair<Choice, String>> = buildList {
-        if (old.enabled && !new.enabled) add(Choice.PROTECTION to "")
-        if (new.strictness < old.strictness) add(Choice.STRICTNESS to new.strictness.name)
-        if (old.thorough && !new.thorough) add(Choice.THOROUGH to "")
-        if (old.readText == true && new.readText != true) add(Choice.TEXT to "")
-        if (old.blurPeople) {
-            if (!new.blurPeople) add(Choice.BLUR to BLUR_OFF)
-            else if (new.blurTarget != old.blurTarget && new.blurTarget != BlurTarget.EVERYONE) {
-                add(Choice.BLUR to new.blurTarget.name)
-            }
-        }
-        (new.trustedApps - old.trustedApps).forEach { add(Choice.TRUSTED_APP to it) }
-    }
-
-    private fun Settings.keep(choice: Choice, old: Settings) = when (choice) {
-        Choice.PROTECTION -> copy(enabled = true)
-        Choice.STRICTNESS -> copy(strictness = old.strictness)
-        Choice.THOROUGH -> copy(thorough = true)
-        Choice.BLUR -> copy(blurPeople = true, blurTarget = old.blurTarget)
-        Choice.TRUSTED_APP -> copy(trustedApps = trustedApps intersect old.trustedApps)
-        Choice.SITES -> this
-        Choice.WAIT -> copy(waitHours = old.waitHours)
-        Choice.PRAYERS -> copy(prayersEndWait = false)
-        Choice.TEXT -> copy(readText = true)
-    }
-
+    /** Only turning protection off waits now; the rest comes from older versions. */
     private fun Settings.with(change: WaitingChange): Settings = when (change.choice) {
         Choice.PROTECTION -> copy(enabled = false)
         Choice.STRICTNESS ->
@@ -102,16 +80,5 @@ object WaitingTime {
         Choice.WAIT -> copy(waitHours = change.value.toIntOrNull() ?: waitHours)
         Choice.PRAYERS -> copy(prayersEndWait = true)
         Choice.TEXT -> copy(readText = false)
-    }
-
-    private fun Settings.valueOf(choice: Choice): Any? = when (choice) {
-        Choice.PROTECTION -> enabled
-        Choice.STRICTNESS -> strictness
-        Choice.THOROUGH -> thorough
-        Choice.BLUR -> blurPeople to blurTarget
-        Choice.WAIT -> waitHours
-        Choice.PRAYERS -> prayersEndWait
-        Choice.TEXT -> readText
-        Choice.TRUSTED_APP, Choice.SITES -> null
     }
 }

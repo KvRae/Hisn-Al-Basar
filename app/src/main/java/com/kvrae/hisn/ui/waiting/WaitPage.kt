@@ -22,6 +22,7 @@ import androidx.compose.ui.res.stringResource
 import com.kvrae.hisn.R
 import com.kvrae.hisn.domain.settings.Settings
 import com.kvrae.hisn.domain.waiting.WaitingTime
+import com.kvrae.hisn.ui.common.LockNote
 import com.kvrae.hisn.ui.common.MainButton
 import com.kvrae.hisn.ui.common.Note
 import com.kvrae.hisn.ui.common.Page
@@ -45,7 +46,7 @@ fun WaitPage(
     var prayers by rememberSaveable { mutableStateOf(settings.prayersEndWait) }
     var asking by rememberSaveable { mutableStateOf(false) }
     if (on) Note(stringResource(R.string.wait_is_on, hours(settings.waitHours)))
-    Note(stringResource(if (locked) R.string.wait_locked else R.string.wait_will_lock), problem = true)
+    LockNote(locked)
     if (!locked || on) {
         Text(stringResource(R.string.wait_how_long), style = MaterialTheme.typography.titleSmall)
         Hours(planned, !locked) { planned = it }
