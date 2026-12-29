@@ -84,18 +84,6 @@
             android:name=".guard.HoldReceiver"
             android:exported="false" />
 
-        <!-- The model runtime brings WorkManager along for downloads we don't use. It crashes the
-             optimised build when it starts, so don't start it. -->
-        <provider
-            android:name="androidx.startup.InitializationProvider"
-            android:authorities="${applicationId}.androidx-startup"
-            android:exported="false"
-            tools:node="merge">
-            <meta-data
-                android:name="androidx.work.WorkManagerInitializer"
-                tools:node="remove" />
-        </provider>
-
         <!-- Only used on Android 7-10. -->
         <service
             android:name=".capture.ScreenCaptureService"
