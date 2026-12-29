@@ -64,10 +64,10 @@ import com.kvrae.hisn.ui.waiting.WaitingPage
 
 /** Everything after consent: three tabs, and one page for each thing that can be changed. */
 @Composable
-fun MainScreens(state: DashboardState, viewModel: DashboardViewModel) {
+fun MainScreens(state: DashboardState, viewModel: DashboardViewModel, start: Place, onLeave: () -> Unit) {
     val context = LocalContext.current
     val wait: WaitViewModel = viewModel()
-    var place by rememberSaveable { mutableStateOf(Place.HOME) }
+    var place by rememberSaveable { mutableStateOf(start) }
     // Whatever has to wait is explained at once, wherever it was chosen.
     val update = { change: (Settings) -> Settings ->
         if (!viewModel.update(change)) place = Place.WAITING
@@ -97,7 +97,10 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel) {
     val connecting = next == SetupStep.ACCESSIBILITY && ProtectionAlerts.isServiceOn(context)
     // Opens by itself right after consent and whenever protection can't work, then leads through the
     // optional steps too. Later on, a card on Home reminds of those.
-    var showSetup by rememberSaveable { mutableStateOf(state.settings.enabled && next?.required == true && !connecting) }
+    // Whoever asked for a page gets that page, not the setup.
+    var showSetup by rememberSaveable {
+        mutableStateOf(start == Place.HOME && state.settings.enabled && next?.required == true && !connecting)
+    }
     val settingUp = showSetup && next != null && state.settings.enabled
     StatusBarIcons(onDark = place.isDark && !settingUp)
     if (settingUp && next != null) return SetupFlow(
@@ -143,7 +146,7 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel) {
                         }
                     }
                     Place.PERMISSIONS ->
-                        PermissionsPage(state, steps, canNotify, sites.wanted) { place = Place.SITES }
+                        PermissionsPage(state, steps, canNotify, sites.wanted, onLeave) { place = Place.SITES }
                     Place.STRICTNESS -> StrictnessPage(state.settings, update, home)
                     Place.PEOPLE -> PeoplePage(state.settings, update, home)
                     Place.SITES -> SitesPage(sites, onTurnOff = { place = Place.SITES_OFF }, onBack = home)

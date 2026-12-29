@@ -11,6 +11,7 @@ import androidx.lifecycle.lifecycleScope
 import com.kvrae.hisn.capture.ProtectionService
 import com.kvrae.hisn.data.settings.SettingsStore
 import com.kvrae.hisn.data.settings.inLanguage
+import com.kvrae.hisn.setup.Leaving
 import com.kvrae.hisn.ui.HisnScreen
 import com.kvrae.hisn.ui.theme.HisnTheme
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -25,17 +26,19 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        val opening = !intent.getBooleanExtra(REOPENED, false)
+        val leaving = intent.getBooleanExtra(Leaving.EXTRA, false)
+        val opening = !leaving && !intent.getBooleanExtra(REOPENED, false)
         // Our own logo is already in the same place, so a fade would only make it flicker.
         installSplashScreen().setOnExitAnimationListener { it.remove() }
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        Leaving.offerShortcut(this)
         lifecycleScope.launch {
             SettingsStore.get(this@MainActivity).settings.map { it.language }
                 .distinctUntilChanged().drop(1).collect { reopen() }
         }
         setContent {
-            HisnTheme { HisnScreen(opening) }
+            HisnTheme { HisnScreen(opening, leaving) }
         }
     }
 
