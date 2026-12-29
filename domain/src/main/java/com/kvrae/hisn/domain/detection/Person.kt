@@ -19,11 +19,12 @@ enum class BlurTarget(private val sureOfSomebody: Float) {
 
     /**
      * Goes by what is more likely. Leaving someone out only when the models were sure blurred three
-     * of four pages that show only men, and hardly found more women.
+     * of four pages that show only men, and hardly found more women. People too small to judge stay
+     * clear for the same reason, unless everyone is blurred.
      */
     fun includes(person: Person): Boolean {
         if (person.somebody < sureOfSomebody) return false
-        val woman = person.woman ?: return true
+        val woman = person.woman ?: return this == EVERYONE
         return when (this) {
             WOMEN -> woman >= 0.5f
             MEN -> woman < 0.5f
