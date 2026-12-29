@@ -127,7 +127,7 @@ class BlurOverlay(private val service: AccessibilityService) {
         window.removeCallbacks(nudge)
         if (fading || nudges > 0) {
             nudge = Runnable { setBlur(window, blurred, if (fading) nudges else nudges - 1) }
-            window.postDelayed(nudge, NUDGE_MS)
+            window.postDelayed(nudge, if (fading) FADE_MS else NUDGE_MS)
         }
     }
 
@@ -185,8 +185,11 @@ class BlurOverlay(private val service: AccessibilityService) {
          * Soft, so that scrolling stays pleasant: shapes and headlines can be followed, details of a
          * person can't. Once the page stops, the people on it get their much stronger patches.
          */
-        const val VEIL_RADIUS_DP = 12
-        const val VEIL_STEP_DP = 4
+        const val VEIL_RADIUS_DP = 8
+        const val VEIL_STEP_DP = 1
+
+        /** One step for each frame that the phone draws. */
+        const val FADE_MS = 16L
 
         const val NUDGES = 3
         const val NUDGE_MS = 32L
