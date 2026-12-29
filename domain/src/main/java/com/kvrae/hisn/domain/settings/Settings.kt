@@ -1,5 +1,7 @@
 package com.kvrae.hisn.domain.settings
 
+import com.kvrae.hisn.domain.detection.BlurRule
+import com.kvrae.hisn.domain.detection.BlurStrength
 import com.kvrae.hisn.domain.detection.BlurTarget
 import com.kvrae.hisn.domain.detection.Strictness
 import com.kvrae.hisn.domain.waiting.WaitingChange
@@ -15,6 +17,11 @@ data class Settings(
     /** Blur pictures of people, but leave the app open. */
     val blurPeople: Boolean = false,
     val blurTarget: BlurTarget = BlurTarget.EVERYONE,
+    val blurStrength: BlurStrength = BlurStrength.MEDIUM,
+    /** Cover more of what is around people. */
+    val blurWide: Boolean = false,
+    /** Also cover people too small to tell women from men. */
+    val blurSmall: Boolean = false,
     /** Optional setup steps the user says are done; Android gives us no way to check them. */
     val confirmedSteps: Set<String> = emptySet(),
     /** Screen protection has worked before, so if it is off now, it stopped. */
@@ -31,4 +38,5 @@ data class Settings(
     val waiting: List<WaitingChange> = emptyList(),
 ) {
     val active get() = consented && enabled
+    val blurRule get() = BlurRule(blurTarget, small = blurSmall, wide = blurWide)
 }

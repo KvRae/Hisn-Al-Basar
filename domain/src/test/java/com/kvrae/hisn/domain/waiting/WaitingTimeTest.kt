@@ -1,5 +1,6 @@
 package com.kvrae.hisn.domain.waiting
 
+import com.kvrae.hisn.domain.detection.BlurStrength
 import com.kvrae.hisn.domain.detection.BlurTarget
 import com.kvrae.hisn.domain.detection.Strictness
 import com.kvrae.hisn.domain.settings.Language
@@ -43,6 +44,8 @@ class WaitingTimeTest {
         val changes = listOf<(Settings) -> Settings>(
             { it.copy(strictness = Strictness.STRICT) }, { it.copy(strictness = Strictness.RELAXED) },
             { it.copy(thorough = false) }, { it.copy(readText = false) }, { it.copy(blurPeople = false) },
+            { it.copy(blurStrength = BlurStrength.LIGHT) }, { it.copy(blurStrength = BlurStrength.FULL) },
+            { it.copy(blurWide = true) }, { it.copy(blurSmall = true) },
             { it.copy(blurTarget = BlurTarget.WOMEN) }, { it.copy(trustedApps = emptySet()) },
             { it.copy(trustedApps = setOf("bank", "other")) }, { it.copy(waitHours = 0) },
             { it.copy(waitHours = 72) }, { it.copy(prayersEndWait = true) },

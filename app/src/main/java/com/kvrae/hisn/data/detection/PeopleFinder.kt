@@ -3,6 +3,7 @@ package com.kvrae.hisn.data.detection
 import android.content.Context
 import android.graphics.Bitmap
 import com.google.ai.edge.litert.Environment
+import com.kvrae.hisn.domain.detection.BlurRule
 import com.kvrae.hisn.domain.detection.BlurTarget
 import com.kvrae.hisn.domain.detection.Region
 import com.kvrae.hisn.domain.detection.peopleFrom
@@ -14,17 +15,17 @@ class PeopleFinder(context: Context, environment: Environment) : AutoCloseable {
     private val gender = lazy { GenderClassifier(context, environment) }
     private val person = lazy { PersonClassifier(context, environment) }
 
-    /** The areas of [bitmap], a software bitmap, that show someone [target] includes. */
-    fun find(bitmap: Bitmap, target: BlurTarget): List<Region> {
-        val everyone = target == BlurTarget.EVERYONE
+    /** The areas of [bitmap], a software bitmap, that show someone [rule] includes. */
+    fun find(bitmap: Bitmap, rule: BlurRule): List<Region> {
+        val everyone = rule.target == BlurTarget.EVERYONE
         return peopleFrom(
             faces.find(bitmap), bodies.value.find(bitmap),
             faceOfWoman = { if (everyone) null else gender.value.womanAt(bitmap, it) },
             lookAt = { person.value.lookAt(bitmap, it) },
             tellApart = !everyone,
         )
-            .filter(target::includes)
-            .mapNotNull { it.area.regionIn(bitmap.width, bitmap.height) }
+            .filter(rule::includes)
+            .mapNotNull { rule.areaOf(it).regionIn(bitmap.width, bitmap.height) }
             .distinct()
     }
 

@@ -2,6 +2,7 @@ package com.kvrae.hisn.data.settings
 
 import android.content.Context
 import androidx.core.content.edit
+import com.kvrae.hisn.domain.detection.BlurStrength
 import com.kvrae.hisn.domain.detection.BlurTarget
 import com.kvrae.hisn.domain.detection.Strictness
 import com.kvrae.hisn.domain.settings.Language
@@ -27,6 +28,10 @@ class SettingsStore private constructor(context: Context) : SettingsRepository {
             blurPeople = prefs.getBoolean("blurPeople", false),
             blurTarget = BlurTarget.entries.find { it.name == prefs.getString("blurTarget", null) }
                 ?: BlurTarget.EVERYONE,
+            blurStrength = BlurStrength.entries.find { it.name == prefs.getString("blurStrength", null) }
+                ?: BlurStrength.MEDIUM,
+            blurWide = prefs.getBoolean("blurWide", false),
+            blurSmall = prefs.getBoolean("blurSmall", false),
             confirmedSteps = prefs.getStringSet("confirmedSteps", null)?.toSet().orEmpty(),
             everStarted = prefs.getBoolean("everStarted", false),
             trustedApps = prefs.getStringSet("trustedApps", null)?.toSet().orEmpty(),
@@ -53,6 +58,9 @@ class SettingsStore private constructor(context: Context) : SettingsRepository {
             putBoolean("thorough", new.thorough)
             putBoolean("blurPeople", new.blurPeople)
             putString("blurTarget", new.blurTarget.name)
+            putString("blurStrength", new.blurStrength.name)
+            putBoolean("blurWide", new.blurWide)
+            putBoolean("blurSmall", new.blurSmall)
             putStringSet("confirmedSteps", new.confirmedSteps)
             putBoolean("everStarted", new.everStarted)
             putStringSet("trustedApps", new.trustedApps)
