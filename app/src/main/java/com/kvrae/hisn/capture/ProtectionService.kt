@@ -69,6 +69,7 @@ class ProtectionService : AccessibilityService() {
         val app = event?.packageName?.toString()
         // Hisn never checks itself, and this runs on the thread that draws its pages.
         if (app == packageName && event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
+        if (event?.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) watcher?.onPageOpened()
         // Text fields also report scrolling, while the user types.
         val scrolled = event?.eventType == AccessibilityEvent.TYPE_VIEW_SCROLLED &&
             event.className?.contains("EditText") != true
