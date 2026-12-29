@@ -3,6 +3,7 @@ package com.kvrae.hisn.domain.waiting
 import com.kvrae.hisn.domain.detection.BlurStrength
 import com.kvrae.hisn.domain.detection.BlurTarget
 import com.kvrae.hisn.domain.detection.Strictness
+import com.kvrae.hisn.domain.settings.Daylight
 import com.kvrae.hisn.domain.settings.Language
 import com.kvrae.hisn.domain.settings.Settings
 import org.junit.Assert.assertEquals
@@ -59,8 +60,8 @@ class WaitingTimeTest {
     }
 
     @Test fun whatIsNoSettingStaysFree() {
-        val changed = day.change { it.copy(language = Language.ENGLISH, breakUntil = 5, confirmedSteps = setOf("A")) }
-        assertEquals(day.copy(language = Language.ENGLISH, breakUntil = 5, confirmedSteps = setOf("A")), changed)
+        val changed = day.change { it.copy(language = Language.ENGLISH, daylight = Daylight.NIGHT, breakUntil = 5, confirmedSteps = setOf("A")) }
+        assertEquals(day.copy(language = Language.ENGLISH, daylight = Daylight.NIGHT, breakUntil = 5, confirmedSteps = setOf("A")), changed)
     }
 
     @Test fun nothingElseChangesWhileTurningOff() {

@@ -8,6 +8,7 @@ import com.kvrae.hisn.domain.waiting.WaitingChange
 
 data class Settings(
     val language: Language = Language.ARABIC,
+    val daylight: Daylight = Daylight.PHONE,
     val consented: Boolean = false,
     val enabled: Boolean = false,
     /** Whether Hisn may read the words on the screen. Null: not asked yet, so it may not. */

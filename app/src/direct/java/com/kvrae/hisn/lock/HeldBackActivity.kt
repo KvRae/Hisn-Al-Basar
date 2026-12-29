@@ -14,7 +14,7 @@ import com.kvrae.hisn.MainActivity
 import com.kvrae.hisn.R
 import com.kvrae.hisn.data.settings.SettingsStore
 import com.kvrae.hisn.ui.StatusBarIcons
-import com.kvrae.hisn.ui.theme.HisnTheme
+import com.kvrae.hisn.ui.theme.ChosenTheme
 
 /**
  * Why Android's page about Hisn went away, and the way out. It is all in here, so that nobody is held back if the
@@ -27,7 +27,7 @@ class HeldBackActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            HisnTheme {
+            ChosenTheme {
                 StatusBarIcons(onDark = true)
                 val settings by SettingsStore.get(this).settings.collectAsStateWithLifecycle()
                 val holds = LockRule.holds(settings)

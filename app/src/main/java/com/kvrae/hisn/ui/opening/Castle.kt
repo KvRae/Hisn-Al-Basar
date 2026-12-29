@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.PathParser
+import com.kvrae.hisn.ui.common.NightLand
 
 private const val RIM = 2.5f
 private const val FOOT = 24f
@@ -33,10 +34,10 @@ const val CASTLE_HEIGHT = 112f
 
 /** The castle of the website. The lower the light of [dawn], the darker it stands before the sky. */
 fun DrawScope.castle(dawn: Float) {
-    val front = lerp(Color(0xFF2B1A24), Color(0xFF4A2430), dawn)
+    val front = lerp(NightLand.castle, Color(0xFF4A2430), dawn)
     drawPath(poles, front, style = Stroke(1.6f))
     drawPath(flags, lerp(Color(0xFF6B3130), Color(0xFFA2482F), dawn))
-    drawPath(keep, lerp(Color(0xFF3D2632), Color(0xFF6D3540), dawn))
+    drawPath(keep, lerp(Color(0xFF46303C), Color(0xFF6D3540), dawn))
     drawPath(wall, front)
     drawPath(lights, Color(0xFFFFD48F))
     drawPath(portcullis, front, style = Stroke(1.2f))

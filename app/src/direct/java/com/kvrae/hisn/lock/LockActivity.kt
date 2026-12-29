@@ -19,7 +19,7 @@ import com.kvrae.hisn.data.settings.SettingsStore
 import com.kvrae.hisn.data.settings.inLanguage
 import com.kvrae.hisn.domain.waiting.WaitingTime
 import com.kvrae.hisn.ui.StatusBarIcons
-import com.kvrae.hisn.ui.theme.HisnTheme
+import com.kvrae.hisn.ui.theme.ChosenTheme
 
 /** The page of the strong lock. Turning it on takes Hisn's explanation first, then Android's own question. */
 class LockActivity : ComponentActivity() {
@@ -36,7 +36,7 @@ class LockActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            HisnTheme {
+            ChosenTheme {
                 StatusBarIcons(onDark = false)
                 val settings by SettingsStore.get(this).settings.collectAsStateWithLifecycle()
                 Surface {

@@ -46,6 +46,7 @@ import com.kvrae.hisn.ui.common.LocalGates
 import com.kvrae.hisn.ui.common.doorway
 import com.kvrae.hisn.ui.common.wall
 import com.kvrae.hisn.ui.opening.OpeningStory.Stage
+import com.kvrae.hisn.ui.theme.LocalNight
 
 val LOGO_SIZE = 288.dp
 
@@ -78,6 +79,7 @@ fun Opening(active: Boolean, onOpened: () -> Unit, page: @Composable () -> Unit)
         story.play(words)
         opened()
     }
+    val night = LocalNight.current
     val sky = if (maxHeight < LOW) SKY_WHEN_LOW else SKY
     Box(
         Modifier.fillMaxSize()
@@ -88,8 +90,8 @@ fun Opening(active: Boolean, onOpened: () -> Unit, page: @Composable () -> Unit)
             Stage.VERSE -> Land(story, sky)
             Stage.PAGE -> Canvas(Modifier.fillMaxSize()) {
                 val near = story.near.value
-                if (back == null) land(null, null, near) { desert(sky, story.dawn.value, story.walked.value) }
-                else land(back.at(near), doorway, near / BLEND) { desert(sky, story.dawn.value, story.walked.value) }
+                if (back == null) land(null, null, near) { desert(sky, story.dawn.value, story.walked.value, night) }
+                else land(back.at(near), doorway, near / BLEND) { desert(sky, story.dawn.value, story.walked.value, night) }
             }
         }
     }
@@ -98,6 +100,7 @@ fun Opening(active: Boolean, onOpened: () -> Unit, page: @Composable () -> Unit)
 /** The logo on its wall, and behind its gate already the desert. */
 @Composable
 private fun LogoGate(story: OpeningStory, sky: Float, screen: Size) {
+    val night = LocalNight.current
     val image = ImageVector.vectorResource(R.drawable.logo_word)
     val gate = remember(image) { gateOf(image) }
     val logo = with(LocalDensity.current) { LOGO_SIZE.toPx() }
@@ -113,14 +116,15 @@ private fun LogoGate(story: OpeningStory, sky: Float, screen: Size) {
     }
     Canvas(Modifier.fillMaxSize()) {
         val near = story.near.value
-        if (near > 0f) land(flight.at(near), gate, near / BLEND) { desert(sky, story.dawn.value, story.walked.value) }
+        if (near > 0f) land(flight.at(near), gate, near / BLEND) { desert(sky, story.dawn.value, story.walked.value, night) }
     }
 }
 
 /** The desert, with the verse in its sky. */
 @Composable
 private fun Land(story: OpeningStory, sky: Float) {
-    Canvas(Modifier.fillMaxSize()) { desert(sky, story.dawn.value, story.walked.value) }
+    val night = LocalNight.current
+    Canvas(Modifier.fillMaxSize()) { desert(sky, story.dawn.value, story.walked.value, night) }
     Column(
         Modifier.fillMaxHeight(sky).statusBarsPadding().graphicsLayer { alpha = story.verse.value }
             .verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(top = 48.dp),

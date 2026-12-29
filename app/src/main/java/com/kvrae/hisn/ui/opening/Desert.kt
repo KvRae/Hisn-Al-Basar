@@ -8,7 +8,8 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.lerp
-import com.kvrae.hisn.ui.theme.Deep
+import com.kvrae.hisn.ui.common.NightLand
+import com.kvrae.hisn.ui.common.crescent
 import com.kvrae.hisn.ui.theme.DeepLight
 
 private val Light = Color(0xFFFFF3DC)
@@ -24,13 +25,14 @@ private val palm = path(
 )
 
 /**
- * The land behind the gate, for a screen of this size: the desert before sunrise ([dawn] is 0) until the sun is up
- * (1), with the castle on the horizon and a rider who has come [way] of the way across.
+ * The land behind the gate, for a screen of this size: the desert before sunrise ([rising] is 0) until the sun is up
+ * (1), or by [night] the moon, with the castle on the horizon and a rider who has come [way] of the way across.
  *
  * The verse stands in the upper part, down to [sky]. Up to there is nothing but sky, except for the sun, which
  * only rises when the verse is gone. The sides reach over the edge, for a camera that isn't in the middle.
  */
-fun DrawScope.desert(sky: Float, dawn: Float, way: Float) {
+fun DrawScope.desert(sky: Float, rising: Float, way: Float, night: Boolean) {
+    val dawn = if (night) 0f else rising
     val w = size.width
     val h = size.height
     val land = h * (1 - sky)
@@ -39,10 +41,10 @@ fun DrawScope.desert(sky: Float, dawn: Float, way: Float) {
 
     drawRect(
         Brush.verticalGradient(
-            0f to lerp(Deep, Color(0xFFF7A58A), dawn),
-            sky * .75f to lerp(DeepLight, Color(0xFFFBBE98), dawn),
-            sky to lerp(Color(0xFF4F525B), Color(0xFFFFD0A2), dawn),
-            sky + (1 - sky) * .35f to lerp(Color(0xFFC9806F), Color(0xFFFFD7A6), dawn),
+            0f to lerp(NightLand.sky[0], Color(0xFFF7A58A), dawn),
+            sky * .75f to lerp(NightLand.sky[1], Color(0xFFFBBE98), dawn),
+            sky to lerp(NightLand.sky[2], Color(0xFFFFD0A2), dawn),
+            sky + (1 - sky) * .35f to lerp(NightLand.sky[3], Color(0xFFFFD7A6), dawn),
             startY = 0f, endY = h
         ),
         Offset(-w / 2, -h / 2), Size(w * 2, h * 2)
@@ -55,14 +57,15 @@ fun DrawScope.desert(sky: Float, dawn: Float, way: Float) {
     val reach = land * .55f
     drawCircle(Brush.radialGradient(listOf(Glow.copy(alpha = .65f), Color.Transparent), sun, reach), reach, sun)
     if (dawn > 0f) drawCircle(Light, 44 * measure, sun)
+    if (night && rising > 0f) crescent(Offset(sun.x, low(.52f - .82f * rising)), 28 * measure)
 
     // As in the picture of the arch, into which the camera backs out in the end.
     val castle = Offset(w * .78f, low(.36f))
     at(castle, land * .35f / CASTLE_HEIGHT.coerceAtLeast(1f), w / 360f * 1.2f) { castle(dawn) }
-    hill(w, h, low(.36f), low(.30f), low(.37f), lerp(Color(0xFF7A4A50), Color(0xFFE98D74), dawn))
-    road(castle, low(.56f), measure, lerp(Color(0xFFA57A6C), Color(0xFFFFD9B0), dawn))
-    hill(w, h, low(.50f), low(.60f), low(.50f), lerp(Color(0xFF5C3641), Color(0xFFD27A68), dawn))
-    val tree = lerp(Color(0xFF14282D), DeepLight, dawn)
+    hill(w, h, low(.36f), low(.30f), low(.37f), lerp(NightLand.far, Color(0xFFE98D74), dawn))
+    road(castle, low(.56f), measure, lerp(NightLand.road, Color(0xFFFFD9B0), dawn))
+    hill(w, h, low(.50f), low(.60f), low(.50f), lerp(NightLand.near, Color(0xFFD27A68), dawn))
+    val tree = lerp(NightLand.palm, DeepLight, dawn)
     at(Offset(w * .13f, low(.66f)), 1.25f * measure) { drawPath(palm, tree) }
     at(Offset(w * .24f, low(.67f)), .85f * measure) { drawPath(palm, tree) }
 

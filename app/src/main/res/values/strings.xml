@@ -88,6 +88,7 @@
     <string name="blur_small_text">مثل صور الحسابات المصغّرة. لا يمكن فيها التمييز بين النساء والرجال، فيُغطّى الجميع.</string>
     <string name="blur_needs_android_14">يحتاج تمويه صور الأشخاص إلى أندرويد 14 أو أحدث.</string>
     <string name="back">رجوع</string>
+    <string name="night_mode">الوضع الليلي</string>
     <string name="tab_home">الرئيسية</string>
     <string name="tab_activity">النشاط</string>
     <string name="tab_permissions">الأذونات</string>

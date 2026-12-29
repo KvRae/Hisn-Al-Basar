@@ -7,6 +7,8 @@ import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
@@ -47,6 +49,11 @@ private val Rounded = Shapes(
     extraLarge = RoundedCornerShape(28.dp),
 )
 
+/** Whether it is night in Hisn, for what is painted and not only coloured. */
+val LocalNight = staticCompositionLocalOf { false }
+
 @Composable
-fun HisnTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) =
-    MaterialTheme(if (dark) Dark else Light, Rounded, HisnTypography, content)
+fun HisnTheme(night: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) =
+    CompositionLocalProvider(LocalNight provides night) {
+        MaterialTheme(if (night) Dark else Light, Rounded, HisnTypography, content)
+    }
