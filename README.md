@@ -222,7 +222,7 @@ The source list changes over time, so the result will differ from the committed 
   merges lists under MIT and CC BY 4.0
 - Font: [Readex Pro](https://github.com/ThomasJockin/readexpro), SIL Open Font License 1.1
 - Verses (Quran 24:30 at the start and on the cover, 4:28 with the waiting time and while an app rests, 19:59 before site blocking is turned off, 39:53 before uninstalling) and prayers: set in [Amiri Quran](https://github.com/aliftype/amiri), SIL Open Font License 1.1
-- Logo lettering: [Noto Nastaliq Urdu](https://github.com/notofonts/nastaliq), SIL Open Font License 1.1
+- Logo lettering: [Amiri](https://github.com/aliftype/amiri), SIL Open Font License 1.1
 
 See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for details, and
 [CONTRIBUTING.md](CONTRIBUTING.md) to help.

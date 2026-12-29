@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.VectorPath
@@ -27,14 +28,17 @@ import androidx.compose.ui.graphics.vector.toPath
 import androidx.compose.ui.res.vectorResource
 import com.kvrae.hisn.R
 
-private const val PEN_WIDTH = 1.3f
+private const val PEN_WIDTH = 1f
+
+/** From one tip of the star to the next one but one, in degrees. */
+private const val TURN = -90f
 
 /** So wide is the edge in which the ink flows in, in the units of the drawing. */
 private const val SOFT_EDGE = 44f
 private val layer = Paint()
 
 /**
- * The name draws itself: a fine line runs along both edges of the letters, then ink fills them from the
+ * The star draws itself around the name while it turns into place. In it, a fine line runs along both edges of the letters, then ink fills them from the
  * right, as Arabic is written, and the dots light up. In the end it is exactly the logo. [done] goes from 0 to 1.
  */
 @Composable
@@ -47,12 +51,22 @@ fun DrawnLogo(done: () -> Float, modifier: Modifier = Modifier) {
         onDrawBehind {
             val now = LogoTiming.at(done())
             scale(zoom, Offset.Zero) {
+                turn(logo, now.star, line)
                 trace(logo, now, line)
                 fill(logo, now.ink)
                 logo.dots.forEachIndexed { i, dot -> light(dot, logo.dotColour, now.dots[i]) }
             }
         }
     })
+}
+
+private fun DrawScope.turn(logo: LogoShapes, pace: Float, line: Path) {
+    if (pace <= 0f) return
+    line.rewind()
+    logo.star.upTo(pace, line)
+    rotate(TURN * (1 - pace), logo.star.middle) {
+        drawPath(line, logo.starColour, style = Stroke(logo.starWidth, join = StrokeJoin.Round))
+    }
 }
 
 /** The line fades as the ink arrives, so that the letters don't end up bolder than the logo. */
@@ -97,15 +111,16 @@ private fun DrawScope.light(dot: Path, colour: Color, shown: Float) {
 /** The parts of the logo, taken from the drawing that tools/draw_logo.py makes. */
 private class LogoShapes(image: ImageVector) {
     private val parts = image.root.filterIsInstance<VectorPath>()
+    val star = Outline(parts[1].path(), line = 0, wait = 0f)
+    val starColour = (parts[1].stroke as SolidColor).value
+    val starWidth = parts[1].strokeLineWidth
     val letterColour = parts.first().colour()
     val dotColour = parts.last().colour()
     val letters = parts.first().path()
     val area: Rect = letters.getBounds()
     val dots = parts.last().path().closedLines().sortedBy { it.getBounds().top }
     val outlines = letters.closedLines().let { all ->
-        // The large word is the widest outline. All that begins below its middle belongs to the small word.
-        val large = all.maxBy { it.getBounds().width }.getBounds()
-        val (first, second) = all.partition { it.getBounds().top < large.center.y }
+        val (first, second) = all.partition { it.getBounds().center.y < area.center.y }
         listOf(first, second).flatMapIndexed { line, paths ->
             val right = paths.maxOf { it.getBounds().right }
             val width = right - paths.minOf { it.getBounds().left }
@@ -143,6 +158,7 @@ private fun Path.closedLines(): List<Path> {
 private class Outline(path: Path, val line: Int, val wait: Float) {
     private val measure = PathMeasure().apply { setPath(path, forceClosed = true) }
     private val length = measure.length
+    val middle = path.getBounds().center
     private val start = (0 until STEPS).map { it * length / STEPS }.maxBy { measure.getPosition(it).x }
 
     /** Both edges at once, from the right tip, until they meet. */

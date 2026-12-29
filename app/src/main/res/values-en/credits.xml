@@ -22,7 +22,7 @@
     <string name="credit_brijraj">Part of the list above, with the same changes. CC BY 4.0 according to StevenBlack/hosts; the project itself names no licence.</string>
     <string name="credit_readex">All ordinary text. Two fixed weights, taken from the variable font.</string>
     <string name="credit_amiri">Verses and prayers. Unchanged.</string>
-    <string name="credit_nastaliq">The word in the logo was drawn from its letters. The font itself is not in the app.</string>
+    <string name="credit_logo">The word in the logo was drawn from its letters. The font itself is not in the app.</string>
     <string name="credit_litert">Runs the models on this phone. Unchanged, without the Google Play libraries it asks for.</string>
     <string name="credit_library">Building blocks of the app. Unchanged.</string>
 </resources>

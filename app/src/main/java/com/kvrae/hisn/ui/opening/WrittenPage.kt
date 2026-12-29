@@ -81,7 +81,7 @@ fun WrittenPage(words: Int, source: Int, afterSplash: Boolean, onDone: () -> Uni
         verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically)
     ) {
         Box(
-            Modifier.height(150.dp).onPlaced { logoCentre = it.boundsInRoot().center.y }.graphicsLayer {
+            Modifier.height(200.dp).onPlaced { logoCentre = it.boundsInRoot().center.y }.graphicsLayer {
                 // Before the first placement there is nothing to rise from.
                 if (logoCentre != 0f) translationY = (screenHeight / 2f - logoCentre) * (1 - rise.value)
             },

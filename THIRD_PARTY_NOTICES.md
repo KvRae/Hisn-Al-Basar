@@ -83,9 +83,9 @@ TensorFlow. Hisn Al-Basar contains only the trained model, not that code.
 
 - Files: `logo_word.xml`, `ic_hisn.xml` and `ic_launcher_*.xml` in `app/src/main/res/drawable/`,
   drawn with `tools/draw_logo.py`. The font itself is not included.
-- Source: [Noto Nastaliq Urdu](https://github.com/notofonts/nastaliq), Copyright 2022 The Noto Project Authors
+- Source: [Amiri](https://github.com/aliftype/amiri), Copyright 2010-2022 The Amiri Project Authors
 - Licence: SIL Open Font License 1.1
-- Full text: [`app/src/main/assets/licenses/noto_nastaliq.txt`](app/src/main/assets/licenses/noto_nastaliq.txt)
+- Full text: [`app/src/main/assets/licenses/amiri.txt`](app/src/main/assets/licenses/amiri.txt)
 
 ### Adult-site blocklist
 

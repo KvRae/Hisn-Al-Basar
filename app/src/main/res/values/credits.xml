@@ -22,7 +22,7 @@
     <string name="credit_brijraj">جزء من القائمة السابقة، بالتغييرات نفسها. برخصة CC BY 4.0 بحسب StevenBlack/hosts، والمشروع نفسه لا يذكر رخصة.</string>
     <string name="credit_readex">كل النصوص العادية. وزنان ثابتان مأخوذان من الخط المتغيّر.</string>
     <string name="credit_amiri">الآيات والأدعية. دون تغيير.</string>
-    <string name="credit_nastaliq">رُسمت كلمة الشعار من حروفه. الخط نفسه ليس داخل التطبيق.</string>
+    <string name="credit_logo">رُسمت كلمة الشعار من حروفه. الخط نفسه ليس داخل التطبيق.</string>
     <string name="credit_litert">يشغّل النماذج على هذا الهاتف. دون تغيير، ومن غير مكتبات Google Play التي يطلبها.</string>
     <string name="credit_library">أجزاء بُني بها التطبيق. دون تغيير.</string>
 </resources>
