@@ -23,7 +23,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,40 +42,49 @@ import com.kvrae.hisn.ui.theme.Dawn
 import com.kvrae.hisn.ui.theme.Deep
 import com.kvrae.hisn.ui.theme.OnDeep
 
-/** What will become weaker, and when. Staying protected is the easy way out. */
+/**
+ * What will become weaker, and when. Staying protected is the easy way out. Nobody is stuck: a few prayers
+ * end the wait, or a hundred istighfar for those who switched the prayers off.
+ */
 @Composable
 fun WaitingPage(
     waiting: List<WaitingChange>, now: Long, prayersEndWait: Boolean,
     onKeepAll: () -> Unit, onCancel: (WaitingChange) -> Unit, onAllow: () -> Unit, onBack: () -> Unit,
 ) = CalmPage(
     stringResource(R.string.waiting_text), onKeepAll, onBack,
-    goOn = stringResource(R.string.wait_end_now).takeIf { prayersEndWait }, onAllow
+    goOn = stringResource(if (prayersEndWait) R.string.wait_end_now else R.string.wait_end_istighfar),
+    steps = {
+        val confirm = stringResource(R.string.wait_end_now)
+        if (prayersEndWait) PrayersPage(confirm, onAllow, onKeepAll)
+        else IstighfarPage(confirm, onAllow, onKeepAll)
+    }
 ) { waiting.forEach { change -> Waiting(change, now) { onCancel(change) } } }
 
 /** Without a waiting time, stopping still takes a few prayers. Leaving the page changes nothing. */
 @Composable
 fun StopPage(onStop: () -> Unit, onKeep: () -> Unit) = CalmPage(
     stringResource(R.string.stop_text), onKeep, onKeep,
-    goOn = stringResource(R.string.turn_off), onStop
+    goOn = stringResource(R.string.turn_off),
+    steps = { PrayersPage(stringResource(R.string.turn_off), onStop, onKeep) }
 ) {}
 
-/** A calm moment between wanting something and getting it, after prayers if [goOn] says what. */
+/** A calm moment between wanting something and getting it, after some [steps]. */
 @Composable
 private fun CalmPage(
     text: String, onKeep: () -> Unit, onBack: () -> Unit,
-    goOn: String?, onGoOn: () -> Unit, content: @Composable ColumnScope.() -> Unit,
+    goOn: String, steps: @Composable () -> Unit, content: @Composable ColumnScope.() -> Unit,
 ) {
-    var praying by remember { mutableStateOf(false) }
-    if (praying && goOn != null) {
-        BackHandler { praying = false }
-        PrayersPage(goOn, onGoOn, onKeep)
-    } else Calm(text, onKeep, onBack, goOn, { praying = true }, content)
+    var going by rememberSaveable { mutableStateOf(false) }
+    if (going) {
+        BackHandler { going = false }
+        steps()
+    } else Calm(text, onKeep, onBack, goOn, { going = true }, content)
 }
 
 @Composable
 private fun Calm(
     text: String, onKeep: () -> Unit, onBack: () -> Unit,
-    goOn: String?, onGoOn: () -> Unit, content: @Composable ColumnScope.() -> Unit,
+    goOn: String, onGoOn: () -> Unit, content: @Composable ColumnScope.() -> Unit,
 ) = Column(
     Modifier.fillMaxSize().background(Deep).statusBarsPadding().verticalScroll(rememberScrollState())
         .padding(horizontal = 24.dp).padding(bottom = 24.dp),
@@ -95,7 +104,7 @@ private fun Calm(
     )
     content()
     MainButton(stringResource(R.string.waiting_keep), bright = true, onClick = onKeep)
-    if (goOn != null) TextButton(onGoOn, Modifier.fillMaxWidth()) { Text(goOn, color = OnDeep) }
+    TextButton(onGoOn, Modifier.fillMaxWidth()) { Text(goOn, color = OnDeep) }
 }
 
 @Composable

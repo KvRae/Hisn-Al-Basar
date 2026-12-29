@@ -201,16 +201,16 @@
     <string name="wait_limit">لا يمنعك «حصن» من إيقافه أو إلغاء تثبيته من إعدادات أندرويد، فهذا حقك دائمًا</string>
     <string name="wait_start">تفعيل وقت الانتظار</string>
     <string name="wait_stop">إيقاف وقت الانتظار</string>
-    <string name="prayers_title">إنهاء الانتظار بعد خمسة أدعية</string>
-    <string name="prayers_text">لمن يحتاج إلى مخرج: يستغرق أقل من نصف دقيقة، وهي فرصة لتفكر من جديد.</string>
     <string name="stop_text">هذه اللحظة ستمرّ، وما زلت محميًا. قبل إيقاف الحماية تظهر لك خمسة أدعية، ويبقى حجب المواقع كما هو.</string>
+    <string name="prayers_title">إنهاء الانتظار بعد خمسة أدعية</string>
+    <string name="prayers_text">لمن يحتاج إلى مخرج: يستغرق أقل من نصف دقيقة، وهي فرصة لتفكر من جديد. إن أوقفته، يلزم مئة استغفار لإنهاء الانتظار.</string>
     <string name="wait_end_now">إنهاء الانتظار الآن</string>
     <string name="prayers_done_title">القرار لك</string>
     <string name="prayers_done_text">هذه اللحظة ستمرّ، وما زلت محميًا. هل ما زلت تريد ذلك حقًا؟</string>
     <string name="waiting_title">خذ نفسًا عميقًا</string>
-    <string name="waiting_text">هذه اللحظة ستمرّ. لن يتغير شيء إلى أن ينتهي الوقت الذي اخترته بنفسك.</string>
+    <string name="waiting_text">هذه اللحظة ستمرّ. لن يتغير شيء قبل انتهاء الوقت الذي اخترته، إلا إذا أنهيت الانتظار بنفسك.</string>
     <string name="waiting_when">%1$s · باقٍ %2$s</string>
-    <string name="waiting_cancel">إلغاء</string>
+    <string name="waiting_cancel">إبقاء كما هو</string>
     <string name="waiting_keep">أريد أن أبقى محميًا</string>
     <string name="waiting_value">%1$s: %2$s</string>
     <string name="waiting_off">إيقاف: %1$s</string>
@@ -256,4 +256,8 @@
     <string name="leave_keep">سأبقى مع «حصن»</string>
     <string name="leave_uninstall">حذف «حصن»</string>
     <string name="leave_open">فتح «%1$s»</string>
+    <string name="istighfar" translatable="false">أَسْتَغْفِرُ اللَّهَ</string>
+    <string name="istighfar_count">%1$d / %2$d</string>
+    <string name="istighfar_how">قلها بقلبك، واضغط مرة مع كل استغفار.</string>
+    <string name="wait_end_istighfar">إنهاء الانتظار الآن بمئة استغفار</string>
 </resources>
