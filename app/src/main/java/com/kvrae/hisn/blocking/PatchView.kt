@@ -15,6 +15,7 @@ import com.kvrae.hisn.domain.detection.Region
 import com.kvrae.hisn.domain.detection.isAbout
 import com.kvrae.hisn.domain.detection.settlingFrom
 import com.kvrae.hisn.domain.protection.Shift
+import com.kvrae.hisn.domain.protection.Whereabouts
 import com.kvrae.hisn.domain.protection.after
 
 /** Draws the patches where the page is now. Each new look at the page changes them a little, which it hides. */
@@ -26,12 +27,12 @@ class PatchView(context: Context) : View(context) {
 
     private var shown = emptyList<Shown>()
     private var leaving = emptyList<BlurPatch>()
-    private var madeAt = Shift.NONE
-    private var leavingMadeAt = Shift.NONE
+    private var madeAt = Whereabouts.START
+    private var leavingMadeAt = Whereabouts.START
     private var drawnSince = 0L
 
-    private var moved = Shift.NONE
-    private var ahead = Shift.NONE
+    private var moved = Whereabouts.START
+    private var ahead = Whereabouts.START
 
     /** Stays uncovered. */
     var keyboard: Rect? = null
@@ -44,19 +45,21 @@ class PatchView(context: Context) : View(context) {
     private val origin = IntArray(2)
     private val shape = Path()
 
-    fun moveTo(now: Shift, ahead: Shift) {
+    /** Everything is [now] there, and will soon have gone [ahead]. */
+    fun moveTo(now: Whereabouts, ahead: Whereabouts) {
         moved = now
         this.ahead = ahead
         if (shown.isNotEmpty() || leaving.isNotEmpty()) invalidate()
     }
 
-    /** Shows only [patches], made when the page was [at] there. New ones appear at once. */
-    fun draw(patches: List<BlurPatch>, at: Shift, gently: Boolean = false) {
+    /** Shows only [patches], made when everything was [at] there. New ones appear at once. */
+    fun draw(patches: List<BlurPatch>, at: Whereabouts, gently: Boolean = false) {
         val old = if (gently) shown.map { it.patch } else emptyList()
-        val way = at - madeAt
-        fun BlurPatch.isStill(other: BlurPatch) = stays == other.stays && region.isAbout(other.region + way)
+        val oldMadeAt = madeAt
+        fun Region.now() = this + at.wayOf(this, oldMadeAt)
+        fun BlurPatch.isStill(other: BlurPatch) = stays == other.stays && region.isAbout(other.region.now())
         shown = patches.map { new ->
-            Shown(new, old.firstOrNull { it.isStill(new) }?.let { it.region + way } ?: new.region)
+            Shown(new, old.firstOrNull { it.isStill(new) }?.region?.now() ?: new.region)
         }
         leaving = old.filter { gone -> patches.none { gone.isStill(it) } }
         leavingMadeAt = madeAt
@@ -74,14 +77,16 @@ class PatchView(context: Context) : View(context) {
         keyboard?.let(canvas::clipOutRect)
         val part = ((SystemClock.uptimeMillis() - drawnSince) / SETTLE_MS).coerceAtMost(1f)
         paint.alpha = ((1 - part) * 255).toInt()
-        for (patch in leaving) canvas.drawPatch(patch, patch.region, moved - leavingMadeAt)
+        for (patch in leaving) canvas.drawPatch(patch, patch.region, leavingMadeAt)
         paint.alpha = 255
-        for (it in shown) canvas.drawPatch(it.patch, it.patch.region.settlingFrom(it.before, part), moved - madeAt)
+        for (it in shown) canvas.drawPatch(it.patch, it.patch.region.settlingFrom(it.before, part), madeAt)
         if (part < 1) postInvalidateOnAnimation() else leaving = emptyList()
     }
 
-    private fun Canvas.drawPatch(patch: BlurPatch, region: Region, way: Shift) {
-        val area = (if (patch.stays) region else region.after(way, ahead, resources.displayMetrics.heightPixels)).toRectF()
+    private fun Canvas.drawPatch(patch: BlurPatch, region: Region, madeAt: Whereabouts) {
+        val way = moved.wayOf(patch.region, madeAt)
+        val next = ahead.wayOf(patch.region, madeAt)
+        val area = (if (patch.stays) region else region.after(way, next - way, resources.displayMetrics.heightPixels)).toRectF()
         val corner = minOf(area.width(), area.height()) / CORNER
         shape.rewind()
         shape.addRoundRect(area, corner, corner, Path.Direction.CW)

@@ -8,6 +8,7 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.VisibleForTesting
 import com.kvrae.hisn.blocking.PeopleBlur
+import com.kvrae.hisn.blocking.StripScroll
 import com.kvrae.hisn.data.detection.FrameFingerprint
 import com.kvrae.hisn.data.detection.ScanEngine
 import com.kvrae.hisn.data.detection.ScanLog
@@ -67,10 +68,10 @@ class ScreenWatcher(
         changes.trySend(Unit)
     }
 
-    /** Call when a page in [app] moves. */
-    fun onScroll(app: String) {
+    /** Call when a page in [app] moves, or only a [strip] in it, sideways. */
+    fun onScroll(app: String, strip: StripScroll?) {
         lastScroll = SystemClock.elapsedRealtime()
-        if (blur.onScroll(app)) scrolls.trySend(Unit)
+        if (blur.onScroll(app, strip)) scrolls.trySend(Unit)
     }
 
     /** Call when a window opens, moves or closes. */

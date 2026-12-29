@@ -2,8 +2,10 @@ package com.kvrae.hisn.capture
 
 import android.accessibilityservice.AccessibilityService
 import android.content.Intent
+import android.os.Build
 import android.view.accessibility.AccessibilityEvent
 import com.kvrae.hisn.MainActivity
+import com.kvrae.hisn.blocking.StripScroll
 import com.kvrae.hisn.data.settings.SettingsStore
 import com.kvrae.hisn.domain.detection.WarningLabels
 import com.kvrae.hisn.sites.SiteBlocking
@@ -66,8 +68,14 @@ class ProtectionService : AccessibilityService() {
         // Text fields also report scrolling, while the user types.
         val scrolled = event?.eventType == AccessibilityEvent.TYPE_VIEW_SCROLLED &&
             event.className?.contains("EditText") != true
-        if (scrolled && app != null) watcher?.onScroll(app)
+        if (scrolled && app != null) watcher?.onScroll(app, event.stripScroll())
         watcher?.onScreenChanged()
+    }
+
+    /** Set if this is about something that scrolls sideways. */
+    private fun AccessibilityEvent.stripScroll(): StripScroll? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return null
+        return if (scrollDeltaX != 0 && scrollDeltaY == 0) StripScroll(scrollDeltaX) { getSource(0) } else null
     }
 
     override fun onInterrupt() = Unit
