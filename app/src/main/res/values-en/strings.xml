@@ -254,4 +254,5 @@
     <string name="wait_save_text">Once protection is on, these settings are locked. Turning protection off or down will then take a wait of %1$s, or %2$s to end the wait.</string>
     <string name="wait_out_prayers">five prayers</string>
     <string name="wait_out_istighfar">100 istighfar</string>
+    <string name="wait_skip">Continue without a waiting time</string>
 </resources>

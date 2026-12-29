@@ -28,9 +28,15 @@ import com.kvrae.hisn.ui.common.Page
 import com.kvrae.hisn.ui.common.Point
 import com.kvrae.hisn.ui.common.ToggleRow
 
-/** Lets the user decide in a calm moment how long a weak moment has to wait. Locked while protection is on. */
+/**
+ * Lets the user decide in a calm moment how long a weak moment has to wait. Locked while protection is on, so
+ * the setup shows it before protection starts, with a way to go on without it ([onSkip]).
+ */
 @Composable
-fun WaitPage(settings: Settings, update: ((Settings) -> Settings) -> Unit, onBack: () -> Unit) = Page(
+fun WaitPage(
+    settings: Settings, update: ((Settings) -> Settings) -> Unit, onBack: () -> Unit,
+    onSaved: () -> Unit = onBack, onSkip: (() -> Unit)? = null,
+) = Page(
     stringResource(R.string.wait_title), stringResource(R.string.wait_explanation), onBack = onBack
 ) {
     val on = settings.waitHours != 0
@@ -53,10 +59,11 @@ fun WaitPage(settings: Settings, update: ((Settings) -> Settings) -> Unit, onBac
     if (on) OutlinedButton({ update { it.copy(waitHours = 0) } }, Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.wait_stop))
     }
+    if (onSkip != null) TextButton(onSkip, Modifier.fillMaxWidth()) { Text(stringResource(R.string.wait_skip)) }
     if (asking) Confirm(planned, prayers, { asking = false }) {
         asking = false
         update { it.copy(waitHours = planned, prayersEndWait = prayers) }
-        onBack()
+        onSaved()
     }
 }
 
