@@ -9,7 +9,10 @@ class AppGallery
   class Error < StandardError; end
 
   URL = "https://connect-api.cloud.huawei.com".freeze
+  ICON = 0
+  SCREENSHOTS = 2
   APP_PACKAGE = 5
+  PORTRAIT = 0
   STILL_PARSING = [204_144_727, 204_144_660].freeze
 
   def initialize(client_id:, client_secret:, base: URL, log: method(:puts), wait: method(:sleep))
@@ -22,16 +25,15 @@ class AppGallery
     @wait = wait
   end
 
-  # Puts the APK into the draft of the next version. Nothing is published, unless submit is true.
-  def upload(apk, package:, app_id: nil, mainland_china: false, submit: false)
+  # Puts the APK, and the store page if given, into the draft of the next version. Nothing is published,
+  # unless submit is true.
+  def upload(apk, package:, app_id: nil, listing: nil, mainland_china: false, submit: false)
     log_in
     app_id = find_app(package) if app_id.to_s.empty?
-    name = File.basename(apk)
-    place = upload_place(app_id, apk, name, mainland_china)
-    @log.call("Uploading #{name} (#{File.size(apk) / 1_000_000} MB)")
-    send_file(place, apk)
-    call(:put, "app-file-info", { appId: app_id },
-         { fileType: APP_PACKAGE, files: [{ fileName: name, fileDestUrl: place.fetch("objectId") }] })
+    @mainland_china = mainland_china
+    send_listing(app_id, listing) if listing
+    @log.call("Uploading #{File.basename(apk)} (#{File.size(apk) / 1_000_000} MB)")
+    attach(app_id, [apk], fileType: APP_PACKAGE)
     @log.call("The package is in the draft in AppGallery Connect")
     submit_for_review(app_id) if submit
   end
@@ -51,21 +53,42 @@ class AppGallery
     apps.first.fetch("value")
   end
 
-  def upload_place(app_id, apk, name, mainland_china)
+  # Each language is added if the draft doesn't have it yet. Pictures take the place of those before them.
+  def send_listing(app_id, listing)
+    call(:put, "app-info", { appId: app_id }, { privacyPolicy: listing.privacy_policy })
+    listing.pages.each do |page|
+      call(:put, "app-language-info", { appId: app_id }, { lang: page.lang, **page.texts })
+      attach(app_id, [page.icon], lang: page.lang, fileType: ICON)
+      attach(app_id, page.screenshots, lang: page.lang, fileType: SCREENSHOTS, imgShowType: PORTRAIT)
+      @log.call("#{page.lang}: the texts, the icon and #{page.screenshots.size} screenshots are in the draft")
+    end
+  end
+
+  # Uploads the files, then tells Huawei what they are for.
+  def attach(app_id, paths, **purpose)
+    files = paths.map do |path|
+      place = upload_place(app_id, path)
+      send_file(place, path)
+      { fileName: File.basename(path), fileDestUrl: place.fetch("objectId") }
+    end
+    call(:put, "app-file-info", { appId: app_id }, { **purpose, files: files })
+  end
+
+  def upload_place(app_id, path)
     call(:get, "upload-url/for-obs", {
            appId: app_id,
-           fileName: name,
-           contentLength: File.size(apk),
-           sha256: Digest::SHA256.file(apk).hexdigest,
-           chineseMainlandFlag: mainland_china ? 1 : 0
+           fileName: File.basename(path),
+           contentLength: File.size(path),
+           sha256: Digest::SHA256.file(path).hexdigest,
+           chineseMainlandFlag: @mainland_china ? 1 : 0
          }).fetch("urlInfo")
   end
 
-  def send_file(place, apk)
+  def send_file(place, path)
     uri = URI(place.fetch("url"))
     raise Error, "Huawei gave an upload address without encryption" unless uri.scheme == URI(@base).scheme
 
-    File.open(apk, "rb") { |file| request(:put, uri, headers: place["headers"].to_h, file: file) }
+    File.open(path, "rb") { |file| request(:put, uri, headers: place["headers"].to_h, file: file) }
   end
 
   # Huawei reads a new package for a few minutes and refuses to submit it until then.

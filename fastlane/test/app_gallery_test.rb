@@ -2,6 +2,7 @@ require "minitest/autorun"
 require "socket"
 require "tempfile"
 require_relative "../lib/app_gallery"
+require_relative "../lib/store_listing"
 
 # Talks to a stand-in on this computer that answers as Huawei's documentation says.
 class AppGalleryTest < Minitest::Test
@@ -19,6 +20,8 @@ class AppGalleryTest < Minitest::Test
       ),
       "/file" => {},
       "/api/publish/v2/app-file-info" => OK,
+      "/api/publish/v2/app-info" => OK,
+      "/api/publish/v2/app-language-info" => OK,
       "/api/publish/v2/app-submit" => OK
     }
     @thread = Thread.new { loop { serve(@server.accept) } }
@@ -74,6 +77,16 @@ class AppGalleryTest < Minitest::Test
     @answers["/api/publish/v2/app-submit"] = [{ ret: { code: 204_144_727, msg: "being compiled" } }, OK]
     upload(submit: true)
     assert_equal %w[app-submit app-submit], paths.last(2)
+  end
+
+  def test_sends_the_store_page_before_the_package
+    page = StoreListing::Page.new(lang: "ar", texts: { appName: "حصن" }, icon: @apk.path, screenshots: [@apk.path] * 3)
+    upload(listing: Struct.new(:pages, :privacy_policy).new([page], "https://example.org/privacy"))
+    sent = @requests.select { _1[:method] == "PUT" && _1[:path] != "/file" }.map { JSON.parse(_1[:body]) }
+    assert_equal({ "privacyPolicy" => "https://example.org/privacy" }, sent[0])
+    assert_equal({ "lang" => "ar", "appName" => "حصن" }, sent[1])
+    assert_equal [["ar", 0, nil, 1], ["ar", 2, 0, 3], [nil, 5, nil, 1]],
+                 (sent.drop(2).map { [*_1.values_at("lang", "fileType", "imgShowType"), _1["files"].size] })
   end
 
   def test_a_refused_login_stops_everything

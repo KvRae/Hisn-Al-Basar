@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Checks the store texts. Usage: python3 store/check_store.py [merged AndroidManifest.xml]"""
 import re
+import struct
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -49,6 +50,21 @@ def check_listings():
             check(f"{language}/{file}", text, limit, BRANDS + NOT_GENTLE + ONLY_DIRECT)
 
 
+def check_pictures():
+    """Huawei takes 3 to 8 screenshots of up to 2 MB, Google up to 8. Sizes are in SCREENSHOTS.md."""
+    for language in ("ar", "en-US"):
+        images = LISTING / language / "images"
+        shots = sorted((images / "phoneScreenshots").glob("*.png"))
+        if not 3 <= len(shots) <= 8:
+            problems.append(f"{language} has {len(shots)} screenshots, not 3 to 8")
+        for path, size in [*((shot, (1080, 1920)) for shot in shots), (images / "featureGraphic.png", (1024, 500))]:
+            data = path.read_bytes() if path.exists() else b""
+            # Width, height, depth and kind of colour from the header of the PNG; 2 is without transparency.
+            if data[16:26] != struct.pack(">IIBB", *size, 8, 2) or len(data) > 2_000_000:
+                problems.append(f"{path.relative_to(ROOT)} isn't a PNG of {size[0]} x {size[1]} without transparency, up to 2 MB")
+        print(f"{len(shots)} screenshots  {language}")
+
+
 def check_blocks():
     """Every text to paste says its limit, as in ```text max=500."""
     for path in sorted((ROOT / "store").rglob("*.md")):
@@ -90,6 +106,7 @@ def check_permissions(manifests):
 
 
 check_listings()
+check_pictures()
 check_blocks()
 check_buttons()
 check_permissions(sys.argv[1:2] or [ROOT / "app/src/main/AndroidManifest.xml", ROOT / "sites/src/main/AndroidManifest.xml"])
