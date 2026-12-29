@@ -1,6 +1,16 @@
-# Screenshot plan
+# Screenshots
 
-No screenshots have been taken yet. They need the final store build on a phone.
+Numbers 1 to 6 are done, in both languages: the store build of 29 December 2026 on an emulator with Android 15, in frames with
+the captions below. Huawei gets them by itself with the draft, see [RELEASING.md](../docs/RELEASING.md). Google's feature
+graphic is next to them. Numbers 7 and 8 are still missing; no store needs them.
+
+When the app looks different, take them again and run:
+
+```sh
+python3 store/frame_screenshots.py SHOTS Amiri-Bold.ttf ArefRuqaa-Bold.ttf
+```
+
+`SHOTS` has the folders `ar` and `en-US` with the plain screenshots. The captions are in the script.
 
 ## Sizes
 
@@ -12,7 +22,7 @@ No screenshots have been taken yet. They need the final store build on a phone.
 | Extra | | Feature graphic, 1024 x 500, JPEG or 24-bit PNG |
 
 **Make them all 1080 x 1920, PNG without transparency, under 2 MB.** That has the 9:16 shape Huawei names and fits
-Google's limits. Most phones are taller. Then put the picture smaller onto a plain 1080 x 1920 background in the app's dark green (`#0F2E33`), without stretching it or cutting off text.
+Google's limits. The script does that, and leaves out the status bar.
 
 ## Which ones, in this order
 
@@ -23,7 +33,7 @@ Take each once with the app in Arabic and once in English.
 | 1 | Home, with **“You’re protected”** | A calmer phone | هاتف أهدأ | Protection really on, no open setup step |
 | 2 | Welcome page | What is on your screen stays on your phone | ما على شاشتك يبقى على هاتفك | |
 | 3 | **“How strict should Hisn Al-Basar be?”** | You choose how strict it is | أنت تختار درجة التشدد | |
-| 4 | **“Block inappropriate sites in every app”** | Blocks sites on the built-in list | يحجب المواقع الموجودة في القائمة | Scroll so that the line with the names of search engines isn't visible |
+| 4 | **“Block inappropriate sites in every app”** | Blocks sites on the built-in list | يحجب المواقع الموجودة في القائمة | The names of search engines must not be visible. The script ends the picture before them |
 | 5 | Waiting time | Time to think in a weak moment | وقت للتفكير في لحظة الضعف | Show the verse whole or not at all. Never cut it |
 | 6 | **“What you’ve allowed”** | See every permission and why | كل إذن وسببه | |
 | 7 | **“Test a photo”** with a landscape | Try it on your own photo | جرّبه على صورة من عندك | Your own photo, without people |
@@ -38,4 +48,4 @@ Captions are optional. The app's own pages also explain themselves.
 - No real names, messages, other apps' names or logos. The **“Activity”** page lists other apps, so leave it out or show it empty.
 - No inappropriate picture, not even blurred.
 - Clean status bar: full battery, no notifications.
-- Put them in `fastlane/metadata/android/<ar or en-US>/images/phoneScreenshots/1.png`, `2.png` and so on. Number 8 only for Google Play.
+- Put them in `fastlane/metadata/android/<ar or en-US>/images/phoneScreenshots/1.png`, `2.png` and so on. Number 8 only for Google Play: Huawei's draft takes every picture in that folder.

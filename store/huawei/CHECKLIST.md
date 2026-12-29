@@ -78,6 +78,10 @@ AppGallery Connect > **Apps and atomic services** > **Android** > **Release**.
 
 ## 4. Page "App information"
 
+**The workflow fills in most of this.** Choose the countries in step 5 first, then run **Actions > Release** with the mode
+`huawei`. It sends the names, introductions, new features, icon and screenshots in both languages, the privacy policy, and
+the package. Check them here; paste only what is missing. The **[CHOOSE]** rows stay yours.
+
 | Field | Limit | English (US) | Arabic |
 | --- | --- | --- | --- |
 | App name | 30 | **[PASTE]** `fastlane/metadata/android/en-US/title.txt` | **[PASTE]** `…/ar/title.txt` |
@@ -85,7 +89,7 @@ AppGallery Connect > **Apps and atomic services** > **Android** > **Release**.
 | Brief introduction | 80 | **[PASTE]** `…/en-US/short_description.txt` | **[PASTE]** `…/ar/short_description.txt` |
 | New features | 500 | **[PASTE]** `…/en-US/changelogs/1.txt` | **[PASTE]** `…/ar/changelogs/1.txt` |
 | Icon | PNG up to 2 MB, 216 or 512 px square | **[PASTE]** `store/icon/icon-216.png` | the same |
-| Screenshots | 3 to 8 | **[YOU]** see [SCREENSHOTS.md](../SCREENSHOTS.md) | with the app in Arabic |
+| Screenshots | 3 to 8 | `fastlane/metadata/android/en-US/images/phoneScreenshots/` | `…/ar/images/phoneScreenshots/` |
 | Introduction video | optional | leave empty at first | |
 
 Add Arabic with **Manage languages**. Each language needs a green check mark.
