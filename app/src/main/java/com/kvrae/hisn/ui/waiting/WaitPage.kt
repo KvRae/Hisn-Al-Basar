@@ -1,15 +1,19 @@
 package com.kvrae.hisn.ui.waiting
 
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -24,26 +28,50 @@ import com.kvrae.hisn.ui.common.Page
 import com.kvrae.hisn.ui.common.Point
 import com.kvrae.hisn.ui.common.ToggleRow
 
-/** Lets the user decide in a calm moment how long a weak moment has to wait. */
+/** Lets the user decide in a calm moment how long a weak moment has to wait. Locked while protection is on. */
 @Composable
 fun WaitPage(settings: Settings, update: ((Settings) -> Settings) -> Unit, onBack: () -> Unit) = Page(
     stringResource(R.string.wait_title), stringResource(R.string.wait_explanation), onBack = onBack
 ) {
     val on = settings.waitHours != 0
-    var planned by rememberSaveable { mutableIntStateOf(WaitingTime.SUGGESTED_HOURS) }
+    val locked = WaitingTime.isLocked(settings)
+    var planned by rememberSaveable { mutableIntStateOf(if (on) settings.waitHours else WaitingTime.SUGGESTED_HOURS) }
+    var prayers by rememberSaveable { mutableStateOf(settings.prayersEndWait) }
+    var asking by rememberSaveable { mutableStateOf(false) }
     if (on) Note(stringResource(R.string.wait_is_on, hours(settings.waitHours)))
-    Text(stringResource(R.string.wait_how_long), style = MaterialTheme.typography.titleSmall)
-    Hours(if (on) settings.waitHours else planned) { chosen ->
-        if (on) update { it.copy(waitHours = chosen) } else planned = chosen
+    Note(stringResource(if (locked) R.string.wait_locked else R.string.wait_will_lock), problem = true)
+    if (!locked || on) {
+        Text(stringResource(R.string.wait_how_long), style = MaterialTheme.typography.titleSmall)
+        Hours(planned, !locked) { planned = it }
     }
     Facts()
     ToggleRow(
-        stringResource(R.string.prayers_title), settings.prayersEndWait, stringResource(R.string.prayers_text)
-    ) { allowed -> update { it.copy(prayersEndWait = allowed) } }
+        stringResource(R.string.prayers_title), prayers, stringResource(R.string.prayers_text), !locked
+    ) { prayers = it }
+    if (locked) return@Page
+    MainButton(stringResource(if (on) R.string.wait_save else R.string.wait_start)) { asking = true }
     if (on) OutlinedButton({ update { it.copy(waitHours = 0) } }, Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.wait_stop))
-    } else MainButton(stringResource(R.string.wait_start)) { update { it.copy(waitHours = planned) } }
+    }
+    if (asking) Confirm(planned, prayers, { asking = false }) {
+        asking = false
+        update { it.copy(waitHours = planned, prayersEndWait = prayers) }
+        onBack()
+    }
 }
+
+/** What saving means, before it is too late to change it easily. */
+@Composable
+private fun Confirm(hours: Int, prayers: Boolean, onDismiss: () -> Unit, onSave: () -> Unit) = AlertDialog(
+    onDismissRequest = onDismiss,
+    title = { Text(stringResource(R.string.wait_save_question)) },
+    text = {
+        val wayOut = stringResource(if (prayers) R.string.wait_out_prayers else R.string.wait_out_istighfar)
+        Text(stringResource(R.string.wait_save_text, hours(hours), wayOut))
+    },
+    confirmButton = { Button(onSave) { Text(stringResource(R.string.wait_save)) } },
+    dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.back)) } }
+)
 
 /** Says openly what the wait can't do. */
 @Composable
@@ -54,12 +82,13 @@ private fun Facts() {
 }
 
 @Composable
-private fun Hours(chosen: Int, onChoose: (Int) -> Unit) =
+private fun Hours(chosen: Int, enabled: Boolean, onChoose: (Int) -> Unit) =
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
         WaitingTime.HOURS.forEachIndexed { i, choice ->
             SegmentedButton(
                 selected = choice == chosen,
                 onClick = { onChoose(choice) },
+                enabled = enabled,
                 shape = SegmentedButtonDefaults.itemShape(i, WaitingTime.HOURS.size),
                 icon = {},
                 label = {

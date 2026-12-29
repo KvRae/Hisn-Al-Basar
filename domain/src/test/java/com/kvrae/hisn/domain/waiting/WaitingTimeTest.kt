@@ -42,13 +42,12 @@ class WaitingTimeTest {
         val stronger = day.copy(blurTarget = BlurTarget.MEN).change {
             it.copy(
                 strictness = Strictness.STRICT, blurTarget = BlurTarget.EVERYONE,
-                trustedApps = emptySet(), waitHours = 72
+                trustedApps = emptySet()
             )
         }
         assertEquals(Strictness.STRICT, stronger.strictness)
         assertEquals(BlurTarget.EVERYONE, stronger.blurTarget)
         assertTrue(stronger.trustedApps.isEmpty())
-        assertEquals(72, stronger.waitHours)
         assertTrue(stronger.waiting.isEmpty())
     }
 
@@ -56,25 +55,36 @@ class WaitingTimeTest {
         val asked = day.change {
             it.copy(
                 enabled = false, strictness = Strictness.RELAXED, thorough = false, blurPeople = false,
-                trustedApps = setOf("bank", "other"), waitHours = 1, prayersEndWait = true,
-                readText = false
+                trustedApps = setOf("bank", "other"), readText = false
             )
         }
         assertEquals(day, asked.copy(waiting = emptyList()))
-        assertEquals(Choice.entries - Choice.SITES, asked.waiting.map { it.choice }.sorted())
+        assertEquals(Choice.entries - setOf(Choice.SITES, Choice.WAIT, Choice.PRAYERS), asked.waiting.map { it.choice }.sorted())
         val done = asked.later(24)
         assertFalse(done.enabled || done.thorough || done.blurPeople)
         assertEquals(Strictness.RELAXED, done.strictness)
         assertEquals(setOf("bank", "other"), done.trustedApps)
-        assertEquals(1, done.waitHours)
-        assertTrue(done.prayersEndWait)
         assertEquals(false, done.readText)
     }
 
-    @Test fun givingUpTheShortcutHappensAtOnce() {
-        val stricter = day.copy(prayersEndWait = true).change { it.copy(prayersEndWait = false) }
-        assertFalse(stricter.prayersEndWait)
-        assertTrue(stricter.waiting.isEmpty())
+    @Test fun theWaitIsLockedWhileProtectionIsOn() {
+        for (hours in listOf(0, 1, 72)) {
+            val tried = day.change { it.copy(waitHours = hours, prayersEndWait = true) }
+            assertEquals(day, tried)
+        }
+        val none = day.copy(waitHours = 0)
+        assertEquals(none, none.change { it.copy(waitHours = 24) })
+        assertEquals("not while turning off either", 24, day.change { it.copy(enabled = false, waitHours = 0) }.waitHours)
+    }
+
+    @Test fun theWaitCanBeChangedAtOnceWhileProtectionIsOff() {
+        val off = day.copy(enabled = false)
+        for (hours in listOf(0, 1, 72)) {
+            val changed = off.change { it.copy(waitHours = hours, prayersEndWait = true) }
+            assertEquals(hours, changed.waitHours)
+            assertTrue(changed.prayersEndWait)
+            assertTrue(changed.waiting.isEmpty())
+        }
     }
 
     @Test fun blurringOthersInsteadIsWeakerToo() {
@@ -107,7 +117,9 @@ class WaitingTimeTest {
     }
 
     @Test fun endingTheWaitEndsItForEverything() {
-        val asked = day.change { it.copy(waitHours = 0) }.change(now + 5 * hour) { it.copy(enabled = false) }
+        // Asked for in an older version, when the wait could still be changed with protection on.
+        val asked = day.copy(waiting = listOf(WaitingChange(Choice.WAIT, "0", now + 24 * hour)))
+            .change(now + 5 * hour) { it.copy(enabled = false) }
         val done = asked.later(24)
         assertEquals(0, done.waitHours)
         assertFalse(done.enabled)
