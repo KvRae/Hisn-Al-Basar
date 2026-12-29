@@ -11,11 +11,12 @@ data class BlurRule(val target: BlurTarget, val small: Boolean = false, val wide
     /** What to cover of [person]. */
     fun areaOf(person: Person): Box = person.area.run {
         if (!wide) return this
-        Box(score, left - width * MORE, top - height * MORE, right + width * MORE, bottom + height * MORE)
+        val more = minOf(width, height) * MORE
+        Box(score, left - more, top - more, right + more, bottom + more)
     }
 
     private companion object {
-        /** Part of the size that is added on each side. */
-        const val MORE = 0.12f
+        /** Part of the shorter side that is added all around. */
+        const val MORE = 0.15f
     }
 }

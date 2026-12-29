@@ -25,11 +25,11 @@ class BlurRuleTest {
 
     @Test fun coversMoreAroundPeopleIfWanted() {
         assertEquals(area, BlurRule(BlurTarget.WOMEN).areaOf(someone(1f)))
-        assertEquals(Box(1f, 88f, 176f, 212f, 424f), BlurRule(BlurTarget.WOMEN, wide = true).areaOf(someone(1f)))
+        assertEquals(Box(1f, 85f, 185f, 215f, 415f), BlurRule(BlurTarget.WOMEN, wide = true).areaOf(someone(1f)))
     }
 
     @Test fun nothingIsBlurredLessThanTheLightestStrength() {
-        assertTrue(BlurStrength.entries.all { it.cells <= 8 && it.veilDp >= 8 })
+        assertTrue(BlurStrength.entries.all { it.cells <= 6 && it.veilDp >= 8 })
         assertEquals(BlurStrength.entries, BlurStrength.entries.sortedByDescending { it.cells })
     }
 }
