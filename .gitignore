@@ -39,3 +39,10 @@ __pycache__/
 # Operating systems
 .DS_Store
 Thumbs.db
+
+# Release tools (fastlane)
+/.bundle/
+/vendor/bundle/
+/fastlane/report.xml
+/fastlane/README.md
+/dist/
