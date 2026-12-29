@@ -50,7 +50,7 @@ fun FirstStart(settings: Settings, viewModel: DashboardViewModel) {
                 )
             }
             Step.LEVEL -> Choices { StrictnessPage(settings, update, back, next) }
-            Step.PEOPLE -> Choices { PeoplePage(settings, update, back, next) }
+            Step.PEOPLE -> Choices { PeoplePage(settings, update, back, onNext = next) }
             Step.WAIT -> Choices {
                 WaitPage(
                     settings, update, back,

@@ -12,6 +12,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.dp
@@ -34,12 +35,17 @@ fun Portrait(woman: Boolean, blurred: Boolean, modifier: Modifier = Modifier) {
             .blur(radius)
     ) {
         drawRect(if (woman) Color(0xFFF3D9C4) else Mist)
-        scale(size.width / 140f, size.height / 150f, Offset.Zero) {
-            if (woman) drawPath(scarf, Color(0xFFC4576A)) else drawPath(shortHair, Color(0xFF2B2B33))
-            drawPath(shoulders, if (woman) Color(0xFFA94559) else Color(0xFF3F6F8F))
-            if (!woman) drawPath(neck, Color(0xFFCB8F6C))
-            drawOval(skin, Offset(if (woman) 50f else 49f, 40f), Size(if (woman) 40f else 42f, 52f))
-            if (!woman) drawPath(fringe, Color(0xFF2B2B33))
-        }
+        scale(size.width / PORTRAIT.width, size.height / PORTRAIT.height, Offset.Zero) { drawSomeone(woman) }
     }
+}
+
+val PORTRAIT = Size(140f, 150f)
+
+/** Fills an area as large as [PORTRAIT]. */
+fun DrawScope.drawSomeone(woman: Boolean) {
+    if (woman) drawPath(scarf, Color(0xFFC4576A)) else drawPath(shortHair, Color(0xFF2B2B33))
+    drawPath(shoulders, if (woman) Color(0xFFA94559) else Color(0xFF3F6F8F))
+    if (!woman) drawPath(neck, Color(0xFFCB8F6C))
+    drawOval(skin, Offset(if (woman) 50f else 49f, 40f), Size(if (woman) 40f else 42f, 52f))
+    if (!woman) drawPath(fringe, Color(0xFF2B2B33))
 }

@@ -3,10 +3,12 @@ package com.kvrae.hisn.ui.people
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -20,6 +22,7 @@ import com.kvrae.hisn.blocking.PeopleBlur
 import com.kvrae.hisn.domain.detection.BlurTarget
 import com.kvrae.hisn.domain.settings.Settings
 import com.kvrae.hisn.domain.waiting.WaitingTime
+import com.kvrae.hisn.ui.common.InfoRow
 import com.kvrae.hisn.ui.common.LockNote
 import com.kvrae.hisn.ui.common.MainButton
 import com.kvrae.hisn.ui.common.Note
@@ -30,11 +33,12 @@ import com.kvrae.hisn.ui.common.TwoWays
 
 /**
  * Whether to blur people, and whom. The two pictures are the choice and show at once what it does. The setup shows it
- * too, and goes on with [onNext].
+ * too, and goes on with [onNext]. [onLook] opens the page about how the blur looks.
  */
 @Composable
 fun PeoplePage(
-    settings: Settings, update: ((Settings) -> Settings) -> Unit, onBack: () -> Unit, onNext: (() -> Unit)? = null,
+    settings: Settings, update: ((Settings) -> Settings) -> Unit, onBack: () -> Unit,
+    onLook: (() -> Unit)? = null, onNext: (() -> Unit)? = null,
 ) =
     Page(
         stringResource(R.string.people_title), stringResource(R.string.people_explanation),
@@ -60,6 +64,16 @@ fun PeoplePage(
         }
         ToggleRow(stringResource(R.string.blur_people), on, enabled = !locked) { wanted ->
             update { it.copy(blurPeople = wanted) }
+        }
+        if (on && onLook != null) Surface(
+            onLook, Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large,
+            color = MaterialTheme.colorScheme.surfaceVariant, contentColor = MaterialTheme.colorScheme.onSurface
+        ) {
+            InfoRow(
+                R.drawable.ic_eye, stringResource(R.string.blur_look), stringResource(R.string.blur_look_text),
+                stringResource(settings.blurStrength.label), MaterialTheme.colorScheme.primary,
+                Modifier.padding(horizontal = 16.dp)
+            )
         }
         if (on && target != BlurTarget.EVERYONE) Note(stringResource(R.string.blur_unsure))
         TwoWays(blocking = false)

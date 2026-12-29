@@ -12,6 +12,7 @@ import android.view.View
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityWindowInfo
 import androidx.annotation.RequiresApi
+import com.kvrae.hisn.domain.detection.BlurStrength
 import com.kvrae.hisn.domain.protection.Whereabouts
 
 /**
@@ -29,6 +30,9 @@ class BlurOverlay(private val service: AccessibilityService) {
 
     /** How strong the live blur is right now. It fades in and out instead of jumping. */
     private var veilRadius = 0
+
+    /** How strong the live blur gets, in dp. */
+    var veilGoal = BlurStrength.MEDIUM.veilDp
 
     /** Where the page is, and a strip in it. */
     private var moved = Whereabouts.START
@@ -118,8 +122,8 @@ class BlurOverlay(private val service: AccessibilityService) {
      * pixel, which is almost transparent either way.
      */
     private fun setBlur(window: View, blurred: Boolean, nudges: Int = NUDGES) {
-        val goal = if (blurred) VEIL_RADIUS_DP else 0
-        veilRadius += (goal - veilRadius).coerceIn(-VEIL_STEP_DP, VEIL_STEP_DP)
+        val goal = if (blurred) veilGoal else 0
+        veilRadius += (goal - veilRadius).coerceIn(-veilGoal / VEIL_STEPS, veilGoal / VEIL_STEPS)
         val fading = veilRadius != goal
         val size = if (window.layoutParams.width == 1) 2 else 1
         windowManager.updateViewLayout(window, veilParams(veilRadius, size))
@@ -181,12 +185,8 @@ class BlurOverlay(private val service: AccessibilityService) {
     }
 
     private companion object {
-        /**
-         * Soft, so that scrolling stays pleasant: shapes and headlines can be followed, details of a
-         * person can't. Once the page stops, the people on it get their much stronger patches.
-         */
-        const val VEIL_RADIUS_DP = 8
-        const val VEIL_STEP_DP = 1
+        /** At most the lightest radius, so that every step changes something. */
+        const val VEIL_STEPS = 8
 
         /** One step for each frame that the phone draws. */
         const val FADE_MS = 16L

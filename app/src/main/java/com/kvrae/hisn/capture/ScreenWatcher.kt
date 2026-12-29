@@ -184,7 +184,7 @@ class ScreenWatcher(
     private suspend fun updateBlur(frame: Frame, app: String, settings: Settings) {
         if (!settings.blurPeople) blur.clear()
         else if (frame.showsOurBlur) blur.clearOnceStill(lastCapture)
-        else blur.update(frame.bitmap, lastCapture, app, settings.blurTarget) { isShowing(app) }
+        else blur.update(frame.bitmap, lastCapture, app, settings.blurRule, settings.blurStrength) { isShowing(app) }
     }
 
     /** Blurs who has come onto the screen since the last capture, while a scan pauses. False if nothing was done. */

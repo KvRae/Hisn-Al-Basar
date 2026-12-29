@@ -7,7 +7,8 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.ChecksSdkIntAtLeast
 import com.kvrae.hisn.data.detection.ScanEngine
-import com.kvrae.hisn.domain.detection.BlurTarget
+import com.kvrae.hisn.domain.detection.BlurRule
+import com.kvrae.hisn.domain.detection.BlurStrength
 import com.kvrae.hisn.domain.detection.Region
 import com.kvrae.hisn.domain.protection.ScrollTracker
 import com.kvrae.hisn.domain.protection.Whereabouts
@@ -111,18 +112,20 @@ class PeopleBlur(service: AccessibilityService) {
         isHidden = true
     }
 
-    /** Finds the [target] people in [frame] and covers them, if [app] is still showing by then. */
+    /** Finds the people in [frame] that [rule] includes and covers them, if [app] is still showing by then. */
     suspend fun update(
-        frame: Bitmap, capturedAt: Long, app: String, target: BlurTarget, isStillShowing: suspend () -> Boolean
+        frame: Bitmap, capturedAt: Long, app: String, rule: BlurRule, strength: BlurStrength,
+        isStillShowing: suspend () -> Boolean
     ) {
         if (isVeiled && isPageMoving(app, capturedAt) && !page.knowsTheWaySince(capturedAt)) return
         lastLook = capturedAt
+        if (isSupported) overlay?.veilGoal = strength.veilDp
         isHidden = false
         val start = SystemClock.elapsedRealtime()
-        val people = ScanEngine.findPeople(frame, target) ?: return clear()
+        val people = ScanEngine.findPeople(frame, rule) ?: return clear()
         val whole = Region(0, 0, frame.width, frame.height)
         val (patches, picture) = withContext(Dispatchers.Default) {
-            people.map { BlurPatch.of(frame, it) } to BlurPatch.of(frame, whole, stays = true)
+            people.map { BlurPatch.of(frame, it, strength) } to BlurPatch.of(frame, whole, stays = true)
         }
         if (!isStillShowing()) return clear()
         val isMoving = isMoving(app, capturedAt)

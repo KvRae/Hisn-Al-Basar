@@ -50,6 +50,7 @@ import com.kvrae.hisn.ui.home.Home
 import com.kvrae.hisn.ui.home.Status
 import com.kvrae.hisn.ui.opening.Dua
 import com.kvrae.hisn.ui.opening.WrittenPage
+import com.kvrae.hisn.ui.people.BlurLookPage
 import com.kvrae.hisn.ui.people.PeoplePage
 import com.kvrae.hisn.ui.permissions.PermissionsPage
 import com.kvrae.hisn.ui.setup.SetupFlow
@@ -77,7 +78,7 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel, start: Pla
         onTurnedOn = { place = Place.DUA },
     )
     val home = { place = Place.HOME }
-    BackHandler(place != Place.HOME, home)
+    BackHandler(place != Place.HOME) { place = if (place == Place.BLUR_LOOK) Place.PEOPLE else Place.HOME }
 
     var canNotify by remember { mutableStateOf(ProtectionAlerts.canNotify(context)) }
     LifecycleResumeEffect(Unit) {
@@ -141,7 +142,8 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel, start: Pla
                     Place.PERMISSIONS ->
                         PermissionsPage(state, steps, canNotify, sites.wanted, onLeave) { place = Place.SITES }
                     Place.STRICTNESS -> StrictnessPage(state.settings, update, home)
-                    Place.PEOPLE -> PeoplePage(state.settings, update, home)
+                    Place.PEOPLE -> PeoplePage(state.settings, update, home, onLook = { place = Place.BLUR_LOOK })
+                    Place.BLUR_LOOK -> BlurLookPage(state.settings, update) { place = Place.PEOPLE }
                     Place.SITES -> SitesPage(sites, locked, onTurnOff = { place = Place.SITES_OFF }, onBack = home)
                     Place.SITES_OFF -> SitesOffPage(
                         onTurnOff = {

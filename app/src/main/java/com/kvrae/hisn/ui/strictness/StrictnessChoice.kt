@@ -1,27 +1,16 @@
 package com.kvrae.hisn.ui.strictness
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.kvrae.hisn.R
 import com.kvrae.hisn.domain.detection.Strictness
+import com.kvrae.hisn.ui.common.Option
 import com.kvrae.hisn.ui.theme.HisnTheme
 
 /** Explains what each level blocks and what it costs, the most protective one first. */
@@ -29,38 +18,10 @@ import com.kvrae.hisn.ui.theme.HisnTheme
 fun StrictnessChoice(selected: Strictness, enabled: Boolean = true, onSelect: (Strictness) -> Unit) {
     Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Strictness.entries.reversed().forEach { level ->
-            StrictnessOption(level, level == selected, enabled) { onSelect(level) }
-        }
-    }
-}
-
-@Composable
-private fun StrictnessOption(level: Strictness, selected: Boolean, enabled: Boolean, onSelect: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    Surface(
-        Modifier.alpha(if (enabled || selected) 1f else 0.6f),
-        shape = MaterialTheme.shapes.medium,
-        color = if (selected) colors.secondaryContainer else colors.surface,
-        border = BorderStroke(1.dp, if (selected) colors.primary else colors.outlineVariant)
-    ) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .selectable(selected, enabled, Role.RadioButton, onClick = onSelect)
-                .padding(12.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            RadioButton(selected, onClick = null, enabled = enabled) // the whole row can be tapped
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(stringResource(level.label), style = MaterialTheme.typography.titleSmall)
-                Text(stringResource(level.blocks), style = MaterialTheme.typography.bodyMedium)
-                Text(
-                    stringResource(level.cost),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant
-                )
-            }
+            Option(
+                stringResource(level.label), stringResource(level.blocks), level == selected, enabled,
+                stringResource(level.cost)
+            ) { onSelect(level) }
         }
     }
 }
