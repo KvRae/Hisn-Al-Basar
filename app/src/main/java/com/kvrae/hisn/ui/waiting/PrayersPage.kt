@@ -2,62 +2,81 @@ package com.kvrae.hisn.ui.waiting
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import com.kvrae.hisn.R
 import com.kvrae.hisn.ui.opening.Dua
 import com.kvrae.hisn.ui.opening.WrittenText
 import com.kvrae.hisn.ui.theme.Dawn
-import kotlinx.coroutines.delay
+import com.kvrae.hisn.ui.theme.OnDeep
 
 private const val PRAYERS = 5
-private const val SHORTEST_MS = 3_000L
-private const val LONGEST_MS = 5_000L
+private const val SHORTEST_MS = 1_800L
+private const val LONGEST_MS = 3_000L
 
-/** This part of the time goes into writing a prayer, the rest into reading it. */
-private const val WRITING = .6f
-
-/** A few prayers, one after another, before protection is turned off. */
+/** A few prayers, one after another at the user's own pace, before protection becomes weaker. */
 @Composable
 fun PrayersPage(confirm: String, onConfirm: () -> Unit, onKeep: () -> Unit) {
     // Not saved: whoever leaves the page starts again.
     val prayers = remember { Dua.entries.shuffled().take(PRAYERS) }
     var prayed by remember { mutableIntStateOf(0) }
-    StepsPage(prayed, PRAYERS, confirm, onConfirm, onKeep) {
-        prayers.getOrNull(prayed)?.let { prayer -> Prayer(prayer) { prayed++ } }
-    }
+    var written by remember(prayed) { mutableStateOf(false) }
+    StepsPage(
+        prayed, PRAYERS, confirm, onConfirm, onKeep,
+        next = { Next(written, last = prayed == PRAYERS - 1) { prayed++ } }
+    ) { prayers.getOrNull(prayed)?.let { prayer -> Prayer(prayer) { written = true } } }
+}
+
+/** Keeps its place while the prayer is still being written. */
+@Composable
+private fun Next(written: Boolean, last: Boolean, onNext: () -> Unit) {
+    val alpha by animateFloatAsState(if (written) 1f else 0f, label = "next")
+    OutlinedButton(
+        onNext, Modifier.fillMaxWidth().alpha(alpha).then(if (written) Modifier else Modifier.clearAndSetSemantics {}),
+        enabled = written, border = BorderStroke(1.dp, OnDeep.copy(alpha = .5f)),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White, disabledContentColor = Color.White)
+    ) { Text(stringResource(if (last) R.string.prayers_finish else R.string.prayers_next)) }
 }
 
 @Composable
-private fun Prayer(dua: Dua, onDone: () -> Unit) {
+private fun Prayer(dua: Dua, onWritten: () -> Unit) {
     val text = stringResource(dua.text)
     val written = remember(dua) { Animatable(0f) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(dua) {
-        // Time only counts while the prayer can be seen.
+        // Only written while it can be seen.
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-            val time = timeFor(text)
-            val writing = (time * WRITING).toLong()
-            written.snapTo(0f)
-            written.animateTo(1f, tween(writing.toInt(), easing = LinearEasing))
-            delay(time - writing)
-            onDone()
+            if (written.value < 1f) {
+                written.snapTo(0f)
+                written.animateTo(1f, tween(timeFor(text), easing = LinearEasing))
+            }
+            onWritten()
         }
     }
     WrittenText(text, { written.value }, Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite })
@@ -65,4 +84,4 @@ private fun Prayer(dua: Dua, onDone: () -> Unit) {
 }
 
 private fun timeFor(text: String) =
-    (1_500L + 50L * text.count(Char::isLetter)).coerceIn(SHORTEST_MS, LONGEST_MS)
+    (900L + 30L * text.count(Char::isLetter)).coerceIn(SHORTEST_MS, LONGEST_MS).toInt()

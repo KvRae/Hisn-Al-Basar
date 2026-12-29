@@ -198,7 +198,7 @@
     <string name="wait_stop">Turn waiting time off</string>
     <string name="stop_text">This moment will pass, and you’re still protected. Five prayers come before protection turns off. Site blocking stays as it is.</string>
     <string name="prayers_title">End the wait after five prayers</string>
-    <string name="prayers_text">For when you need a way out. It takes less than half a minute: a chance to think again. If you turn this off, ending the wait takes 100 istighfar.</string>
+    <string name="prayers_text">For when you need a way out. Read them at your own pace: a chance to think again. If you turn this off, ending the wait takes 100 istighfar.</string>
     <string name="wait_end_now">End the wait now</string>
     <string name="prayers_done_title">It’s your choice</string>
     <string name="prayers_done_text">This moment will pass, and you’re still protected. Do you still really want this?</string>
@@ -245,4 +245,6 @@
     <string name="istighfar_how">Say it from your heart, and tap once each time.</string>
     <string name="wait_end_istighfar">End the wait now with 100 istighfar</string>
     <string name="istighfar_count">%1$d / %2$d</string>
+    <string name="prayers_next">Next</string>
+    <string name="prayers_finish">Finish</string>
 </resources>
