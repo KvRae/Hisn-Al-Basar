@@ -61,6 +61,7 @@ object WaitingTime {
         if (old.enabled && !new.enabled) add(Choice.PROTECTION to "")
         if (new.strictness < old.strictness) add(Choice.STRICTNESS to new.strictness.name)
         if (old.thorough && !new.thorough) add(Choice.THOROUGH to "")
+        if (old.readText == true && new.readText != true) add(Choice.TEXT to "")
         if (old.blurPeople) {
             if (!new.blurPeople) add(Choice.BLUR to BLUR_OFF)
             else if (new.blurTarget != old.blurTarget && new.blurTarget != BlurTarget.EVERYONE) {
@@ -81,6 +82,7 @@ object WaitingTime {
         Choice.SITES -> this
         Choice.WAIT -> copy(waitHours = old.waitHours)
         Choice.PRAYERS -> copy(prayersEndWait = false)
+        Choice.TEXT -> copy(readText = true)
     }
 
     private fun Settings.with(change: WaitingChange): Settings = when (change.choice) {
@@ -96,6 +98,7 @@ object WaitingTime {
         Choice.SITES -> this
         Choice.WAIT -> copy(waitHours = change.value.toIntOrNull() ?: waitHours)
         Choice.PRAYERS -> copy(prayersEndWait = true)
+        Choice.TEXT -> copy(readText = false)
     }
 
     private fun Settings.valueOf(choice: Choice): Any? = when (choice) {
@@ -105,6 +108,7 @@ object WaitingTime {
         Choice.BLUR -> blurPeople to blurTarget
         Choice.WAIT -> waitHours
         Choice.PRAYERS -> prayersEndWait
+        Choice.TEXT -> readText
         Choice.TRUSTED_APP, Choice.SITES -> null
     }
 }

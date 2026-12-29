@@ -34,6 +34,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 class ScreenWatcher(
     private val service: AccessibilityService,
     private val repository: SettingsRepository,
+    private val reader: ScreenReader,
 ) {
     private val apps = VisibleApps(service)
     private val closer = AppCloser(service, apps)
@@ -41,6 +42,8 @@ class ScreenWatcher(
     private val strikes = StrikeTracker()
     private val changes = Channel<Unit>(Channel.CONFLATED)
     private val scrolls = Channel<Unit>(Channel.CONFLATED)
+    private val words = Channel<Unit>(Channel.CONFLATED)
+    private var lastScroll = 0L
     private var lastCapture = 0L
     private var restUntil = 0L
 
@@ -54,11 +57,17 @@ class ScreenWatcher(
 
     /** Call when something on the screen may have changed. */
     fun onScreenChanged() {
+        lookAgain()
+        words.trySend(Unit)
+    }
+
+    private fun lookAgain() {
         changes.trySend(Unit)
     }
 
     /** Call when a page in [app] moves. */
     fun onScroll(app: String) {
+        lastScroll = SystemClock.elapsedRealtime()
         if (blur.onScroll(app)) scrolls.trySend(Unit)
     }
 
@@ -71,10 +80,28 @@ class ScreenWatcher(
             // No event tells us that a page has stopped, so look again once it should have.
             scrolls.receiveAsFlow().collectLatest {
                 delay(ScrollTracker.SETTLE_MS)
-                onScreenChanged()
+                lookAgain()
             }
         }
+        launch { watchWords() }
         watchChanges()
+    }
+
+    /** Reads at most once a second, less often if the app is slow to answer, and never while a page moves. */
+    private suspend fun watchWords() {
+        for (change in words) {
+            while (SystemClock.elapsedRealtime() - lastScroll < ScrollTracker.SETTLE_MS) delay(ScrollTracker.SETTLE_MS)
+            val start = SystemClock.elapsedRealtime()
+            val settings = repository.settings.value
+            val app = if (settings.readText == true) apps.toScan(settings.trustedApps) else null
+            if (app != null) {
+                val hasLabel = reader.findsWarning(app)
+                val now = SystemClock.elapsedRealtime()
+                if (isShowing(app) && suspicion.onRead(app, hasLabel, now)) lookAgain()
+            }
+            val took = SystemClock.elapsedRealtime() - start
+            delay((took * READ_REST).coerceIn(READ_INTERVAL_MS, LONGEST_READ_INTERVAL_MS))
+        }
     }
 
     private suspend fun watchChanges() {
@@ -123,16 +150,19 @@ class ScreenWatcher(
         val changed =
             if (before == null) whole
             else fingerprint.changedArea(before, frame.bitmap.width, frame.bitmap.height)
+        if (changed == null) suspicion.sawNothingNew()
         val mustHide = suspicion.mustHide(lastCapture)
         // Behind our cover nothing can be judged, so try again.
         if (mustHide && frame.showsOurBlur) return frame.bitmap.recycle()
         // Closing the app matters more than keeping the blur up to date.
+        if (mustHide && changed != null && !blur.isHidden) blur.hideAll(frame.bitmap, app)
         val scanFirst = suspicion.isUrgent && changed != null
         val isCovered = blur.isVeiled || blur.isHidden
         if (!scanFirst && !mustHide && (changed != null || isCovered)) updateBlur(frame, app, settings)
         if (changed == null) quietLooks++ else quietLooks = 0
         if (changed == null && !simulateDetection) {
             frame.bitmap.recycle()
+            if (mustHide) lookAgain()
             return
         }
         val seen = before?.let(fingerprint::keepingUnchanged) ?: fingerprint
@@ -175,7 +205,7 @@ class ScreenWatcher(
         if (verdict != Verdict.CLOSE) {
             ScanLog.add(app, if (result.blocked) Outcome.LOOKED_AGAIN else Outcome.CLEAR)
             // Videos seldom report a change, so don't wait for one.
-            if (verdict == Verdict.LOOK_AGAIN) onScreenChanged()
+            if (verdict == Verdict.LOOK_AGAIN) lookAgain()
             return false
         }
 
@@ -223,6 +253,11 @@ class ScreenWatcher(
         /** The model uses the GPU that the open app draws with, so leave it as much time as we took. */
         private const val MAX_REST_MS = 350L
         private const val IDLE_INTERVAL_MS = 1_000L
+        private const val READ_INTERVAL_MS = 1_000L
+        private const val LONGEST_READ_INTERVAL_MS = 3_000L
+
+        /** Rest so many times as long as reading took. */
+        private const val READ_REST = 15
         private const val QUIET_INTERVAL_MS = 2_000L
         private const val MAX_QUIET_LOOKS = 10
         private const val RETRY_LOAD_MS = 15_000L

@@ -68,4 +68,40 @@ class SuspicionTest {
         look(.95f, 0)
         assertEquals(LOOK_AGAIN, look(.75f, 500))
     }
+
+    @Test fun aLabelHidesTheAppUntilTwoSafeLooks() {
+        assertTrue(suspicion.onRead("a", true, 0))
+        assertTrue(suspicion.mustHide(0))
+        assertEquals(LOOK_AGAIN, look(.1f, 500))
+        assertEquals(ALLOW, look(.1f, 1_000))
+        assertFalse(suspicion.mustHide(1_000))
+        // The same label is still there: the page was checked and stays visible.
+        assertFalse(suspicion.onRead("a", true, 1_500))
+        assertFalse(suspicion.mustHide(1_500))
+    }
+
+    @Test fun aLabelledPageThatStaysTheSameIsShownAgain() {
+        suspicion.onRead("a", true, 0)
+        repeat(2) { suspicion.sawNothingNew() }
+        assertFalse(suspicion.isUrgent)
+    }
+
+    @Test fun nextToALabelOneHitIsEnough() {
+        suspicion.onRead("a", true, 0)
+        assertEquals(CLOSE, look(.75f, 500))
+    }
+
+    @Test fun withoutTheLabelTwoHitsAreNeededAgain() {
+        suspicion.onRead("a", true, 0)
+        suspicion.onRead("a", false, 1_000)
+        assertEquals(LOOK_AGAIN, look(.75f, 1_500))
+    }
+
+    @Test fun aDoubtfulLabelledPageIsNotHiddenForever() {
+        suspicion.onRead("a", true, 0)
+        look(.6f, 5_000)
+        assertTrue(suspicion.mustHide(5_000))
+        look(.6f, 10_001)
+        assertFalse(suspicion.mustHide(10_001))
+    }
 }

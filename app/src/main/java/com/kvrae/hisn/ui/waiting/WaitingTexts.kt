@@ -24,6 +24,7 @@ fun WaitingChange.describe(): String = when (choice) {
         stringResource(R.string.waiting_value, stringResource(R.string.sexual_images), stringResource(it.label))
     }.orEmpty()
     Choice.THOROUGH -> stringResource(R.string.waiting_off, stringResource(R.string.thorough))
+    Choice.TEXT -> stringResource(R.string.waiting_off, stringResource(R.string.read_text))
     Choice.BLUR -> BlurTarget.entries.find { it.name == value }
         ?.let { stringResource(R.string.blurred, stringResource(it.label)) }
         ?: stringResource(R.string.waiting_off, stringResource(R.string.blur_people))

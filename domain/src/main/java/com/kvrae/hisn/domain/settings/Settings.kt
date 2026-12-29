@@ -8,6 +8,8 @@ data class Settings(
     val language: Language = Language.ARABIC,
     val consented: Boolean = false,
     val enabled: Boolean = false,
+    /** Whether Hisn may read the words on the screen. Null: not asked yet, so it may not. */
+    val readText: Boolean? = null,
     val strictness: Strictness = Strictness.STRICT,
     val thorough: Boolean = false,
     /** Blur pictures of people, but leave the app open. */

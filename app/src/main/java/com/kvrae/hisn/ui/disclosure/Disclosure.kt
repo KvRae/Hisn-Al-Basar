@@ -2,6 +2,7 @@ package com.kvrae.hisn.ui.disclosure
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -22,15 +23,30 @@ import com.kvrae.hisn.ui.common.Point
 
 /** What Hisn sees, does and keeps. Google Play requires this before the accessibility service. */
 @Composable
-fun Disclosure(onAccept: () -> Unit, onDecline: () -> Unit, onBack: () -> Unit) = Column {
-    Page(
-        stringResource(R.string.disclosure_title), stringResource(R.string.disclosure_service),
-        Modifier.weight(1f), onBack
-    ) {
-        Point(stringResource(R.string.disclosure_app))
-        Point(stringResource(R.string.disclosure_pictures))
-        Point(stringResource(R.string.disclosure_cover))
-        Point(stringResource(R.string.disclosure_blur))
+fun Disclosure(onAccept: () -> Unit, onDecline: () -> Unit, onBack: () -> Unit) = DisclosurePage(
+    title = stringResource(R.string.disclosure_title),
+    explanation = stringResource(R.string.disclosure_service),
+    off = stringResource(R.string.disclosure_off),
+    decline = stringResource(R.string.decline),
+    onAccept = onAccept, onDecline = onDecline, onBack = onBack,
+) {
+    Point(stringResource(R.string.disclosure_app))
+    Point(stringResource(R.string.disclosure_pictures))
+    Point(stringResource(R.string.disclosure_text))
+    Point(stringResource(R.string.disclosure_not_read))
+    Point(stringResource(R.string.disclosure_cover))
+    Point(stringResource(R.string.disclosure_blur))
+}
+
+/** The [points] say what Hisn does. What happens to the data and the question are always the same. */
+@Composable
+internal fun DisclosurePage(
+    title: String, explanation: String, off: String, decline: String,
+    onAccept: () -> Unit, onDecline: () -> Unit, onBack: (() -> Unit)?,
+    points: @Composable ColumnScope.() -> Unit,
+) = Column {
+    Page(title, explanation, Modifier.weight(1f), onBack) {
+        points()
         Surface(
             shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceVariant,
             contentColor = MaterialTheme.colorScheme.onSurface
@@ -52,7 +68,7 @@ fun Disclosure(onAccept: () -> Unit, onDecline: () -> Unit, onBack: () -> Unit) 
             }
         }
         Text(
-            stringResource(R.string.disclosure_off),
+            off,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -70,7 +86,7 @@ fun Disclosure(onAccept: () -> Unit, onDecline: () -> Unit, onBack: () -> Unit) 
                 OutlinedButton(
                     onDecline, Modifier.weight(1f).heightIn(min = 54.dp),
                     shape = MaterialTheme.shapes.medium
-                ) { Text(stringResource(R.string.decline)) }
+                ) { Text(decline) }
                 MainButton(stringResource(R.string.accept), Modifier.weight(1.3f), onClick = onAccept)
             }
         }

@@ -5,6 +5,7 @@ import android.content.Intent
 import android.view.accessibility.AccessibilityEvent
 import com.kvrae.hisn.MainActivity
 import com.kvrae.hisn.data.settings.SettingsStore
+import com.kvrae.hisn.domain.detection.WarningLabels
 import com.kvrae.hisn.sites.SiteBlocking
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -41,7 +42,9 @@ class ProtectionService : AccessibilityService() {
         // Phone cleaners end the whole app, but Android only restarts this service by itself.
         SiteBlocking.resume(this)
 
-        val newWatcher = ScreenWatcher(this, settings)
+        val newWatcher = ScreenWatcher(
+            this, settings, ScreenReader(this, WarningLabels(SiteBlocking.adultSites(this))::matches)
+        )
         watcher = newWatcher
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).also {
             it.launch {

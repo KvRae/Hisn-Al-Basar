@@ -24,6 +24,12 @@ object SiteBlocking {
     /** The one app that is online while [holdOthers] really keeps the others offline, or null. */
     val onlineApp: StateFlow<String?> = mutableOnlineApp.asStateFlow()
 
+    /** Knows adult sites by their host name, also while site blocking is off. Loads the list when first asked. */
+    fun adultSites(context: Context): (String) -> Boolean {
+        val list by lazy { BlockList.read(context.applicationContext.assets.open("blocklist.bin")) }
+        return { host -> list.blocks(host) }
+    }
+
     /** Android's own VPN question, or null if the user already allowed it. */
     fun permissionIntent(context: Context): Intent? = VpnService.prepare(context)
 

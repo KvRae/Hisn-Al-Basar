@@ -14,7 +14,8 @@ class WaitingTimeTest {
     private val now = 1_000 * hour
     private val day = Settings(
         consented = true, enabled = true, strictness = Strictness.BALANCED, thorough = true,
-        blurPeople = true, trustedApps = setOf("bank"), waitHours = 24, prayersEndWait = false
+        blurPeople = true, trustedApps = setOf("bank"), waitHours = 24, prayersEndWait = false,
+        readText = true
     )
 
     private fun Settings.change(at: Long = now, change: (Settings) -> Settings) =
@@ -55,7 +56,8 @@ class WaitingTimeTest {
         val asked = day.change {
             it.copy(
                 enabled = false, strictness = Strictness.RELAXED, thorough = false, blurPeople = false,
-                trustedApps = setOf("bank", "other"), waitHours = 1, prayersEndWait = true
+                trustedApps = setOf("bank", "other"), waitHours = 1, prayersEndWait = true,
+                readText = false
             )
         }
         assertEquals(day, asked.copy(waiting = emptyList()))
@@ -66,6 +68,7 @@ class WaitingTimeTest {
         assertEquals(setOf("bank", "other"), done.trustedApps)
         assertEquals(1, done.waitHours)
         assertTrue(done.prayersEndWait)
+        assertEquals(false, done.readText)
     }
 
     @Test fun givingUpTheShortcutHappensAtOnce() {
@@ -131,5 +134,12 @@ class WaitingTimeTest {
         assertEquals(change, WaitingChange.decode(change.encode()))
         assertNull(WaitingChange.decode("SOMETHING||5"))
         assertNull(WaitingChange.decode("broken"))
+    }
+
+    @Test fun readingWordsStopsAfterTheWaitToo() {
+        val asked = day.change { it.copy(readText = false) }
+        assertEquals(true, asked.readText)
+        assertEquals(false, asked.later(24).readText)
+        assertEquals(true, day.copy(readText = null).change { it.copy(readText = true) }.readText)
     }
 }

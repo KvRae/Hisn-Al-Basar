@@ -53,6 +53,9 @@ instead. It was called Faraj until December 2026.
    the scores of a video rise and fall.
 7. From the first such detection on, Hisn looks again without a pause. On Android 14 and later the whole
    app is hidden behind a strong blur until that is settled.
+8. If the user agreed to it, Hisn also reads the words on the screen, at most once a second and never while a
+   page moves. Labels such as "NSFW" or "18+" and the names and addresses of porn sites hide the app until two
+   looks were safe, and make one detection enough. Words alone never close an app.
 
 ### Site blocking
 
@@ -90,6 +93,7 @@ Cloudflare for Families over encrypted DNS (DoH), which filters again.
 - During a banking break, pictures and videos that are already on the phone aren't checked. The other apps stay
   offline until screen checking is back on, unless the VPN is switched off in Android's settings.
 - Screens that an app protects from screenshots can't be scanned.
+- Some apps don't tell Android what words they show, so their labels are missed. The hiding needs Android 14.
 - On Android 7 to 10, screen capture must be allowed again after every restart.
 - Some phones stop background apps. Setup links to the battery and, on Xiaomi phones, autostart settings.
 - Another VPN can't run at the same time as site blocking. A Private DNS server chosen in
@@ -99,6 +103,8 @@ Cloudflare for Families over encrypted DNS (DoH), which filters again.
 
 - Screen images are checked on the phone and kept in memory only while being checked. They are
   never saved or sent.
+- Words on the screen are only read with a separate consent. They are compared with a short list on the phone and
+  forgotten: never saved, logged or sent. Password fields and the field being typed in are not read.
 - Recent scan results (app name, time and result, no images) are kept in memory only.
 - When site blocking is on, the names of the sites and services that the phone contacts are sent, encrypted, to
   Cloudflare, except those blocked on the phone. Hisn doesn't log them and can't see page contents.

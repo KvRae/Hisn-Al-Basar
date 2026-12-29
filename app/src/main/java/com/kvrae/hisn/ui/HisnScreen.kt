@@ -17,6 +17,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kvrae.hisn.R
 import com.kvrae.hisn.ui.dashboard.DashboardViewModel
 import com.kvrae.hisn.ui.disclosure.Disclosure
+import com.kvrae.hisn.ui.disclosure.TextDisclosure
 import com.kvrae.hisn.ui.opening.WrittenPage
 import com.kvrae.hisn.ui.welcome.Welcome
 
@@ -38,7 +39,12 @@ private fun AppOrWelcome(viewModel: DashboardViewModel) {
     val context = LocalContext.current
     val state by viewModel.state.collectAsStateWithLifecycle()
     var welcomed by rememberSaveable { mutableStateOf(false) }
-    if (state.settings.consented) MainScreens(state, viewModel)
+    if (state.settings.consented && state.settings.readText == null) {
+        StatusBarIcons(onDark = false)
+        Surface {
+            TextDisclosure({ viewModel.answerTextDisclosure(true) }, { viewModel.answerTextDisclosure(false) })
+        }
+    } else if (state.settings.consented) MainScreens(state, viewModel)
     else {
         StatusBarIcons(onDark = !welcomed)
         BackHandler(welcomed) { welcomed = false }
