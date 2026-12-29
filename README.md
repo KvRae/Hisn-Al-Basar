@@ -154,7 +154,8 @@ There are two builds of the app, and one replaces the other on a phone:
 ./gradlew :app:assembleDirectRelease                       # app/build/outputs/apk/direct/release/
 ```
 
-The version is in `version.properties`.
+The version is in `version.properties`. A release is signed if `HISN_KEYSTORE_FILE`, `HISN_KEYSTORE_PASSWORD`,
+`HISN_KEY_ALIAS` and `HISN_KEY_PASSWORD` are set in the environment, and stays unsigned otherwise.
 
 To try the cover without explicit content, turn protection on in a debug build, open an app that is scanned and
 run:

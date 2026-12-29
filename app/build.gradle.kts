@@ -7,6 +7,9 @@ plugins {
 
 val version = Properties().apply { rootProject.file("version.properties").inputStream().use(::load) }
 
+// Only the machine that makes a release has the key. Without it, release builds stay unsigned.
+val keystore = providers.environmentVariable("HISN_KEYSTORE_FILE").orNull?.takeIf { it.isNotBlank() }
+
 android {
     namespace = "com.kvrae.hisn"
     compileSdk {
@@ -26,6 +29,15 @@ android {
     // Google Play would otherwise install only the phone's language, and the choice needs both.
     bundle { language { enableSplit = false } }
 
+    signingConfigs {
+        if (keystore != null) create("release") {
+            storeFile = rootProject.file(keystore)
+            storePassword = providers.environmentVariable("HISN_KEYSTORE_PASSWORD").orNull
+            keyAlias = providers.environmentVariable("HISN_KEY_ALIAS").orNull
+            keyPassword = providers.environmentVariable("HISN_KEY_PASSWORD").orNull
+        }
+    }
+
     flavorDimensions += "channel"
     productFlavors {
         // For Huawei AppGallery and Google Play, which forbid getting in the way of uninstalling.
@@ -43,6 +55,7 @@ android {
 
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             // All of it: with only some packages optimised, the app crashed at the start.
             optimization { enable = true }
             proguardFiles("proguard-rules.pro")
