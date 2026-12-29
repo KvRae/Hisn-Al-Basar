@@ -89,7 +89,7 @@ fun PermissionsPage(
     TextButton(onLeave, Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.leave_shortcut), color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
-    AboutLinks(state.settings.language, onLicences)
+    AboutLinks(onLicences)
 }
 
 private fun onOff(on: Boolean) = if (on) R.string.on else R.string.off

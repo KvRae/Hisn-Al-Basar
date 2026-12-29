@@ -1,12 +1,14 @@
 package com.kvrae.hisn.ui.disclosure
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -21,6 +23,7 @@ import com.kvrae.hisn.capture.ScreenCaptureService
 import com.kvrae.hisn.ui.common.MainButton
 import com.kvrae.hisn.ui.common.Page
 import com.kvrae.hisn.ui.common.Point
+import com.kvrae.hisn.ui.common.PrivacyLink
 
 /** What Hisn sees, does and keeps. Google Play requires this before the accessibility service. */
 @Composable
@@ -80,12 +83,14 @@ internal fun DisclosurePage(
     Surface(shadowElevation = 8.dp) {
         Column(
             Modifier.navigationBarsPadding().padding(horizontal = 24.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             Text(
                 stringResource(R.string.disclosure_question),
                 style = MaterialTheme.typography.titleSmall
             )
+            // Always in sight, because nobody should have to agree before they can read it.
+            Box(Modifier.offset(x = (-12).dp)) { PrivacyLink() }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedButton(
                     onDecline, Modifier.weight(1f).heightIn(min = 54.dp),

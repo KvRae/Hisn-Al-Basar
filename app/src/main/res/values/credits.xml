@@ -1,6 +1,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ar">
     <string name="licences">التراخيص</string>
-    <string name="privacy">الخصوصية</string>
+    <string name="privacy">سياسة الخصوصية</string>
+    <string name="privacy_address">https://kvrae.tech/hisn-website/privacy/</string>
     <string name="licences_title">ما صنعه الآخرون</string>
     <string name="licences_explanation">بُني «حصن» بهذه الأجزاء. شكرًا لكل من صنعها وشاركها. نصوص التراخيص بالإنجليزية كما كتبها أصحابها.</string>
     <string name="licence_read">قراءة الترخيص: %1$s</string>
