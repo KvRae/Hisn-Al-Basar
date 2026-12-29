@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gets the pictures for train_body_model.py: people cut out of Open Images V7, at most 256 pixels large.
+"""Gets the pictures for train_person_model.py: people cut out of Open Images V7, at most 256 pixels large.
 
 Usage: tools/get_body_pictures.py validation|test how_many_pictures folder
 

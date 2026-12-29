@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Trains the model that tells whether a body is a woman's or a man's when no face can tell.
+"""Trains the model that looks at a whole person: is this somebody at all, and if so, a woman or a man?
 
-Data: people cut out of Open Images V7 (boxes CC BY 4.0, pictures listed as CC BY 2.0),
+Data: people and things cut out of Open Images V7 (boxes CC BY 4.0, pictures listed as CC BY 2.0),
       https://storage.googleapis.com/openimages/web/index.html
+      collected with get_person_pictures.py, get_body_pictures.py and find_mistakes.py
 Start: mobilenetv3_large_100.ra_in1k from timm, trained on ImageNet (Apache License 2.0)
 
-Usage: train_body_model.py body.pt epochs held_back.pkl train.pkl
+Usage: train_person_model.py person.pt epochs data.pkl...
 
-The .pkl files hold (picture id, label, truncated, JPEG) for each person. The model takes 160x160 RGB
-pixels in 0..255, the body in the top left corner on grey, and gives the probability of a woman or girl. Many heads
-are cut off in training, as in shop photos, so that it learns bodies and clothes and not faces.
+The .pkl files hold (picture id, label, ..., JPEG). The model takes 160x160 RGB pixels in 0..255, the person in
+the top left corner on grey, and gives two probabilities: somebody, and a woman or girl. Many heads are cut off
+in training, as in shop photos, and some pictures show only head and shoulders, as around a found face.
 """
 import io, math, os, pickle, random, sys, time
 import numpy as np, timm, torch
@@ -21,16 +22,16 @@ BACKBONE = os.environ.get("BACKBONE", "mobilenetv3_large_100.ra_in1k")
 WORKERS = 6 if DEVICE == "cuda" else 3
 
 
-class BodyModel(torch.nn.Module):
+class PersonModel(torch.nn.Module):
     def __init__(self, pretrained=False):
         super().__init__()
-        self.net = timm.create_model(BACKBONE, pretrained=pretrained, num_classes=1, drop_rate=0.2)
+        self.net = timm.create_model(BACKBONE, pretrained=pretrained, num_classes=2, drop_rate=0.2)
         torch.nn.init.zeros_(self.net.classifier.weight); torch.nn.init.zeros_(self.net.classifier.bias)
         self.register_buffer("mean", torch.tensor([0.485, 0.456, 0.406]).view(1, 3, 1, 1) * 255)
         self.register_buffer("std", torch.tensor([0.229, 0.224, 0.225]).view(1, 3, 1, 1) * 255)
 
     def logits(self, pixels):
-        return self.net((pixels - self.mean) / self.std)[:, 0]
+        return self.net((pixels - self.mean) / self.std)
 
     def forward(self, pixels):
         return torch.sigmoid(self.logits(pixels))
@@ -51,7 +52,8 @@ def fit(im):
 
 
 def load(data, headless):
-    im = Image.open(io.BytesIO(data)).convert("RGB")
+    at, size = data
+    im = Image.open(io.BytesIO(PICTURES[at:at + size].tobytes())).convert("RGB")
     if headless: im = im.crop((0, int(im.height * head_height(im)), im.width, im.height))
     return im
 
@@ -60,6 +62,7 @@ def augment(data, r):
     im = load(data, False)
     # A portrait without its head would show nothing.
     body = im.height > 1.3 * im.width
+    if r.random() < 0.2: im = im.crop((0, 0, im.width, int(im.height * min(1, r.uniform(.5, .9) * im.width / im.height)) or 1)) if im.height > im.width else im; body = False
     top = head_height(im) * r.uniform(0.7, 1.4) if body and r.random() < 0.65 else r.uniform(0, 0.04)
     bottom = r.uniform(0, 0.45) if r.random() < 0.4 else r.uniform(0, 0.04)
     if top + bottom > 0.75: bottom = 0
@@ -74,50 +77,56 @@ def augment(data, r):
     return fit(im)
 
 
+def nobody(row): return row[1].startswith("Nobody")
+
+
 class People(torch.utils.data.Dataset):
     def __init__(self, rows, mode): self.rows, self.mode = rows, mode
     def __len__(self): return len(self.rows)
     def __getitem__(self, i):
-        _, name, _, data = self.rows[i]
-        x = augment(data, random) if self.mode == "train" else fit(load(data, self.mode == "headless"))
-        return torch.from_numpy(x.copy()).permute(2, 0, 1).float(), float(name in ("Woman", "Girl"))
+        row = self.rows[i]
+        x = augment(row[-1], random) if self.mode == "train" else fit(load(row[-1], self.mode == "headless" and not nobody(row)))
+        return torch.from_numpy(x.copy()).permute(2, 0, 1).float(), float(not nobody(row)), float(row[1] in ("Woman", "Girl"))
 
 
-def predict(model, rows, mode):
+def report(model, rows, mode):
     model.eval(); out = []
     with torch.inference_mode():
-        for x, _ in torch.utils.data.DataLoader(People(rows, mode), 128, num_workers=WORKERS): out.append(model(x.to(DEVICE)).cpu())
-    return torch.cat(out).numpy()
-
-
-def report(p, rows):
-    w = np.array([r[1] in ("Woman", "Girl") for r in rows])
-    s = f"right {((p > .5) == w).mean():.3f} (women {(p[w] > .5).mean():.3f} men {(p[~w] < .5).mean():.3f})"
-    for t in (.1, .2, .3): s += f" | <{t}: women left clear {(p[w] < t).mean():.3f}, men left clear {(p[~w] < t).mean():.3f}"
-    return s
+        for x, *_ in torch.utils.data.DataLoader(People(rows, mode), 128, num_workers=WORKERS): out.append(model(x.to(DEVICE)).cpu())
+    p = torch.cat(out).numpy(); someone = np.array([not nobody(r) for r in rows]); w = np.array([r[1] in ("Woman", "Girl") for r in rows]); m = someone & ~w
+    return f"people kept {(p[someone, 0] > .5).mean():.3f}, nobody seen {(p[~someone, 0] < .5).mean():.3f} | women right {(p[w, 1] > .5).mean():.3f} men right {(p[m, 1] < .5).mean():.3f}"
 
 
 if __name__ == "__main__":
     out, epochs = sys.argv[1], int(sys.argv[2])
-    held = [r for r in pickle.load(open(sys.argv[3], "rb")) if (lambda z: z[1] > 1.5 * z[0])(Image.open(io.BytesIO(r[3])).size)]
-    rows = [r for f in sys.argv[4:] for r in pickle.load(open(f, "rb"))]
+    # The pictures stay in one file on disk: copies in every worker would need too much memory.
+    rows = []
+    with open(out + ".pictures", "wb") as f:
+        for name in sys.argv[3:]:
+            for r in pickle.load(open(name, "rb")):
+                rows.append((r[0], r[1], (f.tell(), len(r[-1])))); f.write(r[-1])
+    PICTURES = np.memmap(out + ".pictures", mode="r")
     torch.set_num_threads(5); random.seed(1); torch.manual_seed(1)
-    woman = np.array([r[1] in ("Woman", "Girl") for r in rows])
-    print(len(rows), "people,", int(woman.sum()), "women; held back", len(held), flush=True)
-    weight = np.where(woman, .5 / woman.mean(), .5 / (1 - woman.mean()))
-    model = BodyModel(True).to(DEVICE); ema = BodyModel().to(DEVICE); ema.load_state_dict(model.state_dict())
+    # Whole pictures are held back, so that nobody is in both parts.
+    late = lambda r: int(r[0][-2:], 16) < 8
+    held = [r for r in rows if late(r)]; rows = [r for r in rows if not late(r)]
+    kind = np.array([2 if nobody(r) else int(r[1] in ("Woman", "Girl")) for r in rows]); share = np.array([.35, .37, .28]) / np.bincount(kind)
+    print(len(rows), "examples: men, women, nobody", np.bincount(kind), "held back", len(held), flush=True)
+    weight = share[kind]
+    model = PersonModel(True).to(DEVICE); ema = PersonModel().to(DEVICE); ema.load_state_dict(model.state_dict())
     n = len(rows); steps = epochs * (n // BATCH); opt = torch.optim.AdamW(model.parameters(), 1e-3, weight_decay=0.02); k = 0; t0 = time.time()
     for e in range(epochs):
         model.train(); total = 0.
         sampler = torch.utils.data.WeightedRandomSampler(weight, n)
-        for x, y in torch.utils.data.DataLoader(People(rows, "train"), BATCH, sampler=sampler, num_workers=WORKERS, drop_last=True):
-            x, y = x.to(DEVICE), y.to(DEVICE)
+        for x, s, y in torch.utils.data.DataLoader(People(rows, "train"), BATCH, sampler=sampler, num_workers=WORKERS, drop_last=True):
+            x, s, y = x.to(DEVICE, non_blocking=True), s.to(DEVICE).float(), y.to(DEVICE).float()
             for g in opt.param_groups: g["lr"] = 1e-3 * min(1, (k + 1) / 200) * (0.02 + 0.98 * (1 + math.cos(math.pi * k / steps)) / 2)
-            loss = torch.nn.functional.binary_cross_entropy_with_logits(model.logits(x), y.float() * .94 + .03)
+            bce = torch.nn.functional.binary_cross_entropy_with_logits; o = model.logits(x)
+            loss = bce(o[:, 0], s * .96 + .02) + (bce(o[:, 1], y * .94 + .03, reduction='none') * s).sum() / s.sum()
             opt.zero_grad(); loss.backward(); torch.nn.utils.clip_grad_norm_(model.parameters(), 2.); opt.step(); k += 1; total += loss.item()
             d = min(.998, (k + 1) / (k + 20))
             with torch.no_grad():
                 for a, b in zip(ema.state_dict().values(), model.state_dict().values()):
                     a.copy_(a * d + b * (1 - d) if a.is_floating_point() else b)
         torch.save(ema.state_dict(), out)
-        print(f"epoch {e+1} loss {total / (n // BATCH):.3f} {time.time()-t0:.0f}s\n  headless {report(predict(ema, held, 'headless'), held)}\n  whole    {report(predict(ema, held, 'whole'), held)}", flush=True)
+        print(f"epoch {e+1} loss {total / (n // BATCH):.3f} {time.time()-t0:.0f}s\n  headless {report(ema, held, 'headless')}\n  whole    {report(ema, held, 'whole')}", flush=True)

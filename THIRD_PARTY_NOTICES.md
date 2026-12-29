@@ -45,10 +45,10 @@ The upstream licence notes that the project also contains third-party material u
   from timm, Apache License 2.0, changed by further training
 - Full text: [`app/src/main/assets/licenses/timm.txt`](app/src/main/assets/licenses/timm.txt)
 
-### Body model
+### Person model
 
-- File: `app/src/main/assets/body_gender.tflite`, trained for Hisn with `tools/train_body_model.py`
-- Training pictures: people cut out of [Open Images V7](https://storage.googleapis.com/openimages/web/index.html).
+- File: `app/src/main/assets/person.tflite`, trained for Hisn with `tools/train_person_model.py`
+- Training pictures: people, clothes and things cut out of [Open Images V7](https://storage.googleapis.com/openimages/web/index.html).
   Its boxes and labels by Google LLC are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
   and its pictures are listed as [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). They were
   cropped, resized and altered at random for training, and are not included.
