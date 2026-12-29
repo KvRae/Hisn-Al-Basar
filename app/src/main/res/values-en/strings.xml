@@ -165,7 +165,7 @@
     <string name="text_disclosure_title">New: a warning before the picture</string>
     <string name="text_disclosure_explanation">Hisn can now also use Android’s Accessibility Service to read words. While protection is on, Hisn:</string>
     <string name="text_disclosure_hide">hides the screen when it finds such a label, until the pictures have been checked</string>
-    <string name="text_disclosure_off">If you don’t agree, everything else keeps working as before. You can change this at any time under “How strict should Hisn be?”.</string>
+    <string name="text_disclosure_off">If you don’t agree, everything else keeps working as before. You can change this at any time on Home, under “Sexual images”.</string>
     <string name="text_disclosure_decline">No, thanks</string>
     <string name="read_text">Watch for warning labels</string>
     <string name="read_text_text">Reads the words on your screen, on this phone only, and hides pages marked as adult until they are checked.</string>
