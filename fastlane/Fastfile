@@ -3,7 +3,7 @@ opt_out_usage
 skip_docs
 
 ROOT = File.expand_path("..", FastlaneCore::FastlaneFolder.path)
-%w[version_file changelog app_gallery].each { |file| require File.join(ROOT, "fastlane", "lib", file) }
+%w[version_file changelog store_notes app_gallery].each { |file| require File.join(ROOT, "fastlane", "lib", file) }
 
 default_platform(:android)
 
@@ -11,12 +11,15 @@ platform :android do
   desc "Raise the version and commit it: bump type:patch|minor|major ar:\"...; ...\" en:\"...; ...\""
   lane :bump do |options|
     ensure_git_status_clean
+    store_notes = StoreNotes.new(arabic: options[:ar], english: options[:en])
     changelog = Changelog.new(File.join(ROOT, "fastlane", "CHANGELOG.md"))
     version = VersionFile.new(File.join(ROOT, "version.properties")).bump(options[:type] || "patch")
     changelog.add(version, arabic: options[:ar], english: options[:en])
-    git_commit(path: ["version.properties", "fastlane/CHANGELOG.md"], message: "Raise the version to #{version.name}")
+    files = ["version.properties", "fastlane/CHANGELOG.md", *store_notes.write(ROOT, version.code)]
+    git_add(path: files.map { File.join(ROOT, _1) })
+    git_commit(path: files, message: "Raise the version to #{version.name}")
     UI.success("#{version.name} (#{version.code}) is committed, not pushed")
-    UI.important("Fill in the notes in fastlane/CHANGELOG.md and commit them") unless options[:ar] && options[:en]
+    UI.important("Write the notes in #{files.drop(1).join(', ')} and commit them") unless options[:ar] && options[:en]
   end
 
   desc "Build and check the signed APK for GitHub, with the strong lock"

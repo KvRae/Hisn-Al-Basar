@@ -1,4 +1,4 @@
-# What is new in each version, in Arabic and English. The GitHub release shows the entry of its version.
+# What is new in each version, in Arabic and English. The public release shows the entry of its version.
 class Changelog
   TODO = "TODO".freeze
 
@@ -7,7 +7,13 @@ class Changelog
     @text = File.read(path, encoding: "UTF-8")
   end
 
-  # Puts a new entry above the older ones. Notes are separated by semicolons.
+  # Notes are separated by semicolons. Missing ones become a TODO, which is never published.
+  def self.lines(notes)
+    lines = notes.to_s.split(/[;؛\n]/).map(&:strip).reject(&:empty?)
+    lines.empty? ? [TODO] : lines
+  end
+
+  # Puts a new entry above the older ones.
   def add(version, arabic: nil, english: nil, date: Time.now.strftime("%Y-%m-%d"))
     raise "The changelog already has #{version.name}" if entry(version.name)
 
@@ -44,9 +50,5 @@ class Changelog
 
   private
 
-  def list(notes)
-    lines = notes.to_s.split(/[;؛\n]/).map(&:strip).reject(&:empty?)
-    lines = [TODO] if lines.empty?
-    lines.map { |line| "- #{line}" }.join("\n")
-  end
+  def list(notes) = Changelog.lines(notes).map { |line| "- #{line}" }.join("\n")
 end

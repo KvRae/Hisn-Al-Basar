@@ -1,6 +1,7 @@
 require "minitest/autorun"
 require "tmpdir"
 require_relative "../lib/changelog"
+require_relative "../lib/store_notes"
 require_relative "../lib/version_file"
 
 class VersionTest < Minitest::Test
@@ -45,6 +46,22 @@ class VersionTest < Minitest::Test
     assert_equal "### العربية\n\n- أول\n- ثان\n\n### English\n\n- One\n- two", log.notes("1.2.4")
     assert_match(/\A# Changelog\n\n## 1\.2\.4 \(8\) - 2027-02-01\n.*## 1\.2\.3 /m, File.read(@changelog))
     assert_equal "### English\n\n- Old", Changelog.new(@changelog).notes("1.2.3")
+  end
+
+  def test_store_notes
+    StoreNotes.check(@dir, 8) # no store listing, nothing to check
+    paths = StoreNotes.new(arabic: "أول؛ ثان", english: "One; two").write(@dir, 8)
+    assert_equal %w[ar en-US].map { "fastlane/metadata/android/#{_1}/changelogs/8.txt" }, paths
+    assert_equal ["• أول\n• ثان\n", "• One\n• two\n"], paths.map { File.read(File.join(@dir, _1), encoding: "UTF-8") }
+    StoreNotes.check(@dir, 8)
+    assert_raises(RuntimeError) { StoreNotes.check(@dir, 9) }
+  end
+
+  def test_unfinished_or_long_store_notes
+    StoreNotes.new(english: "Only English").write(@dir, 8)
+    assert_match(/ar.*TODO/, assert_raises(RuntimeError) { StoreNotes.check(@dir, 8) }.message)
+    StoreNotes.new(arabic: "أ" * 498, english: "a")
+    assert_raises(RuntimeError) { StoreNotes.new(arabic: "أ" * 499, english: "a") }
   end
 
   def test_unfinished_notes_are_not_published
