@@ -1,31 +1,31 @@
-# Will Huawei accept Hisn?
+# Will Huawei accept Hisn Al-Basar?
 
-**There is a real risk of rejection, at least the first time.** Nobody can give a serious percentage. Hisn does things that harmful apps also do: it watches the
+**There is a real risk of rejection, at least the first time.** Nobody can give a serious percentage. Hisn Al-Basar does things that harmful apps also do: it watches the
 screen, covers other apps, sends the user back to the home screen, runs a VPN and stays active in the background. A
-reviewer has to understand that the user wants this. I found **no** Huawei rule that forbids apps like Hisn, and none that
+reviewer has to understand that the user wants this. I found **no** Huawei rule that forbids apps like Hisn Al-Basar, and none that
 clearly allows them. I also found no rule that names accessibility services or VPN apps.
 
 ## Must be fixed before submitting
 
-| Rule | What it says, in short | Hisn on 29 December 2026 |
+| Rule | What it says, in short | Hisn Al-Basar on 29 December 2026 |
 | --- | --- | --- |
 | 7.1, 7.5 | An easy-to-find link to the privacy policy inside the app, available before asking for consent | In the app: on the page where the user agrees, and at the bottom of “Permissions”. The policy itself must be online first |
 | 3.1, 3.3 | Works on common Huawei devices | **Never tested on one** |
 
 ## Likely questions
 
-| Rule | What it says, in short | Why it could hit Hisn | What helps |
+| Rule | What it says, in short | Why it could hit Hisn Al-Basar | What helps |
 | --- | --- | --- | --- |
 | Malicious App Policy 4.4 | Don't delay closing the app or do it only after a countdown | The waiting time, and the five prayers before protection turns off | It is off until the user chooses it. System settings always work at once. The notes say so. **This is the function most likely to be misunderstood** |
-| Malicious App Policy 1.3; 2.9, 2.17 | Don't block or disturb other apps | Hisn closes apps for a while and filters sites | It does so by the user's wish. Show the consent page in the video |
+| Malicious App Policy 1.3; 2.9, 2.17 | Don't block or disturb other apps | Hisn Al-Basar closes apps for a while and filters sites | It does so by the user's wish. Show the consent page in the video |
 | 2.11 | Don't abuse app locks | An app stays closed for 30 seconds or 5 minutes | Explain it, as the notes do |
 | 2.10 | Don't trick users into turning on "auxiliary functions" | The setup leads to the accessibility switch | A full explanation comes first |
 | 7.16; Malicious App Policy 1.5 | Don't refuse the app, or close it, when the user says no | **“No thanks”** closes the whole app, although site blocking works without that permission | Better to change the app |
 | Malicious App Policy 5 | Don't keep running in the background without need | It has to run all the time | The user turns it on, and can turn it off |
-| 2.11; Malicious App Policy 2 | Don't disturb the phone with pop-ups | After the system switch is turned off, a notification comes back every 5 minutes until protection is also turned off in Hisn | The notes explain it. Fewer reminders would be safer |
+| 2.11; Malicious App Policy 2 | Don't disturb the phone with pop-ups | After the system switch is turned off, a notification comes back every 5 minutes until protection is also turned off in Hisn Al-Basar | The notes explain it. Fewer reminders would be safer |
 | 7.8, 7.9, 7.18 | Clear consent and as little data as possible | It sees the whole screen | Everything stays on the phone, with separate consent for sites |
 | 4.9 | No names or links of adult sites in the app | A few such names are in the code as plain words, to recognise them. An automatic scan could find them. The long list is stored only as numbers (hashes) | Could be stored as hashes too |
-| 1.2, 1.3 | The name must be unique, not a common word | “حصن” is an ordinary Arabic word (fort), and well-known prayer apps have names that begin with it | Search AppGallery for the name first. If needed, a longer name in the app **and** the listing |
+| 1.2, 1.3 | The name must be unique, not a common word | “حصن” (fort) alone is the name of other apps, and well-known prayer apps begin with it. No app named “حصن البصر” was found on Google Play or the App Store on 29 December 2026; AppGallery wasn't searched | Search AppGallery for the name first. If needed, a longer name in the app **and** the listing |
 | 1.4, 1.16 | No special characters, no other platforms or brands in the listing | | The listing names no brand except Android, where a version is needed. Leave the site blocking page's line with search engine names out of the screenshots |
 | 4.3 | Avoid full categories | "Tools" is crowded | Say what is special: on the phone, in Arabic, private |
 | 4.14 and local rules | Respect religions. Huawei checks each country | Quran verses and prayers | They must be exact and have a source. Some countries may be removed from your list |

@@ -228,9 +228,9 @@ jobs:
           fastlane/check_build.sh store "$bundle" "${allow[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
 
           mkdir -p dist/direct dist/store
-          cp "$direct" "dist/direct/Hisn-$NAME$suffix.apk"
-          cp "$store" "dist/store/Hisn-$NAME-store$suffix.apk"
-          cp "$bundle" "dist/store/Hisn-$NAME-store$suffix.aab"
+          cp "$direct" "dist/direct/Hisn-Al-Basar-$NAME$suffix.apk"
+          cp "$store" "dist/store/Hisn-Al-Basar-$NAME-store$suffix.apk"
+          cp "$bundle" "dist/store/Hisn-Al-Basar-$NAME-store$suffix.aab"
           (cd dist/direct && sha256sum -- *.apk | tee SHA256SUMS)
           (cd dist/store && sha256sum -- *.apk *.aab | tee SHA256SUMS)
           ruby fastlane/release_info.rb notes > dist/direct/notes.md
@@ -288,9 +288,9 @@ jobs:
           for channel in direct store; do
             gzip -c "mapping/${channel}Release/mapping.txt" > "mapping-$channel.txt.gz"
           done
-          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Hisn $NAME, internal files" \
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Hisn Al-Basar $NAME, internal files" \
             --notes "The store build and the mappings. The app for GitHub is at $GITHUB_SERVER_URL/$PUBLIC_REPO/releases" \
-            "store/Hisn-$NAME-store.apk" "store/Hisn-$NAME-store.aab" store/SHA256SUMS mapping-*.txt.gz
+            "store/Hisn-Al-Basar-$NAME-store.apk" "store/Hisn-Al-Basar-$NAME-store.aab" store/SHA256SUMS mapping-*.txt.gz
 
   publish:
     name: Public release
@@ -313,8 +313,8 @@ jobs:
           NAME: ${{ needs.check.outputs.name }}
         run: |
           (cd files && sha256sum --check SHA256SUMS)
-          gh release create "$GITHUB_REF_NAME" --repo "$PUBLIC_REPO" --target main --title "Hisn $NAME · حصن" \
-            --notes-file files/notes.md "files/Hisn-$NAME.apk" files/SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$PUBLIC_REPO" --target main --title "Hisn Al-Basar $NAME · حصن البصر" \
+            --notes-file files/notes.md "files/Hisn-Al-Basar-$NAME.apk" files/SHA256SUMS
           echo "[The public release]($GITHUB_SERVER_URL/$PUBLIC_REPO/releases/tag/$GITHUB_REF_NAME)" >> "$GITHUB_STEP_SUMMARY"
 
   huawei:
@@ -362,7 +362,7 @@ jobs:
           NAME: ${{ needs.check.outputs.name }}
         run: |
           (cd files && sha256sum --check SHA256SUMS)
-          ruby fastlane/upload_huawei.rb "files/Hisn-$NAME-store.apk"
+          ruby fastlane/upload_huawei.rb "files/Hisn-Al-Basar-$NAME-store.apk"
           echo "The draft is in AppGallery Connect. Look at it there and submit it by hand." >> "$GITHUB_STEP_SUMMARY"
 
   google-play:
@@ -412,5 +412,5 @@ jobs:
           NAME: ${{ needs.check.outputs.name }}
         run: |
           (cd files && sha256sum --check SHA256SUMS)
-          bundle exec fastlane google_play aab:"files/Hisn-$NAME-store.aab"
+          bundle exec fastlane google_play aab:"files/Hisn-Al-Basar-$NAME-store.aab"
           echo "The draft is in the Play Console, under internal testing. Look at it there and release it by hand." >> "$GITHUB_STEP_SUMMARY"

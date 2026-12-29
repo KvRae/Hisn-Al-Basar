@@ -1,5 +1,5 @@
 <resources>
-    <string name="sites_name">Hisn site blocking</string>
+    <string name="sites_name">Hisn Al-Basar site blocking</string>
     <string name="sites_channel">Site blocking</string>
     <string name="sites_notification">Site protection is on</string>
     <string name="hold_notification">Only your bank app is online until protection is back on</string>

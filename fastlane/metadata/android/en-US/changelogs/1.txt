@@ -1,4 +1,4 @@
-The first version of Hisn:
+The first version of Hisn Al-Basar:
 • covers inappropriate images and closes the app that shows them
 • blocks inappropriate sites, if you turn that on
 • blurs pictures of people, on phones with Android 14 or later
