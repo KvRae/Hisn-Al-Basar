@@ -7,8 +7,8 @@ remove an app for false answers.
 
 | Question or field | Answer | Why this is true |
 | --- | --- | --- |
-| Privacy policy URL, Arabic listing | `https://kvrae.github.io/hisn-website/privacy/` | |
-| Privacy policy URL, English listing or if there is only one field | `https://kvrae.github.io/hisn-website/en/privacy/` | |
+| Privacy policy URL, Arabic listing | `https://kvrae.tech/hisn-website/privacy/` | |
+| Privacy policy URL, English listing or if there is only one field | `https://kvrae.tech/hisn-website/en/privacy/` | |
 | Data subject right URL (optional) | Leave empty, or use the privacy policy if it has such a section | There is no account and no stored user data outside the phone |
 | Collect personal data? | **No** | See below |
 | Service scenarios and data items | Not shown after "No" | |

@@ -15,7 +15,7 @@ this repository. They belong only in the console.
 | | What | Why |
 | --- | --- | --- |
 | ☐ | **Put a link to the privacy policy in the app**, easy to find, and also on the page where the user agrees | Huawei rules 7.1 and 7.5. On 29 December 2026 the app had no such link. This alone can get it rejected |
-| ☐ | **Privacy policy is online** in both languages, and says what the app really does | Huawei opens the link |
+| ☐ **[YOU]** | **Privacy policy is online** in both languages, and says what the app really does. Open <https://kvrae.tech/hisn-website/privacy/> and <https://kvrae.tech/hisn-website/en/privacy/>. Turn on "Enforce HTTPS" in the Pages settings of the site that owns `kvrae.tech` | Huawei opens the link. On 29 December 2026 the pages were not online yet, and the domain also answered without encryption |
 | ☐ **[YOU]** | **Test the store build on a real Huawei phone**, all the steps in [REVIEWER_NOTES.md](REVIEWER_NOTES.md) | Hisn has only been tested on one phone, with Android 15. Reviews say that Huawei's current phones outside China are based on Android 12, and older ones can have Android 10. The Android 7 to 10 way of checking the screen has never been tried on a phone |
 | ☐ | **Decide what happens after “No thanks”** | Now the app closes. Huawei's rules are against apps that shut out or close on people who refuse. It is safer to let them stay and use site blocking alone |
 
@@ -102,7 +102,7 @@ Your screen, kept decent
 | Compatible devices | **[CHOOSE]** Mobile phone only |
 | Category | **[CHOOSE]** Apps > Tools > Security. If it is not offered or Huawei changes it: Tools > Tools. **Not** Kids |
 | Developer and provider name | Filled in from your verification |
-| Website | Huawei offers this field only to companies outside mainland China. If you see it: `https://kvrae.github.io/hisn-website/` |
+| Website | Huawei offers this field only to companies outside mainland China. If you see it: `https://kvrae.tech/hisn-website/` |
 | Contact information | **[YOU]** Only in the console. Public support: `https://github.com/KvRae/hisn-website/issues` |
 
 **Keywords.** The guides I read have no such field. If the console shows one:
@@ -127,7 +127,7 @@ digital wellbeing, self-control, screen filter, family, focus, safe search, site
 | Content rating | Answers in [PRIVACY_ANSWERS.md](PRIVACY_ANSWERS.md) |
 | Privacy description (if shown) | **[PASTE]** from [PERMISSIONS.md](PERMISSIONS.md) |
 | Highly sensitive permissions (if shown) | **[CHOOSE]** the use closest to "main function of the app", paste the reason, add the demo video |
-| Privacy policy URL | **[PASTE]** `https://kvrae.github.io/hisn-website/en/privacy/` (Arabic: `https://kvrae.github.io/hisn-website/privacy/`) |
+| Privacy policy URL | **[PASTE]** `https://kvrae.tech/hisn-website/en/privacy/` (Arabic: `https://kvrae.tech/hisn-website/privacy/`) |
 | Data subject right URL | Optional, leave empty |
 | Privacy tags: collect personal data | **[CHOOSE]** No. Reasons in [PRIVACY_ANSWERS.md](PRIVACY_ANSWERS.md) |
 | Generative AI service | **[CHOOSE]** Not involved |
