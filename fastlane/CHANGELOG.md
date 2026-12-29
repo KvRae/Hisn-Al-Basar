@@ -7,8 +7,8 @@ words gentle: a child may read them.
 
 ### العربية
 
-- الإصدار الأول من حصن.
+- الإصدار الأول من حصن البصر.
 
 ### English
 
-- First release of Hisn.
+- First release of Hisn Al-Basar.

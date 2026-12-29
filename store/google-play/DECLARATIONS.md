@@ -1,13 +1,13 @@
 # Google Play: answers for later
 
-Hisn goes to AppGallery first. This file keeps the answers for Google Play, read from Google's help pages on 29 December 2026. I had
+Hisn Al-Basar goes to AppGallery first. This file keeps the answers for Google Play, read from Google's help pages on 29 December 2026. I had
 no access to the Play Console. Read the rules again before submitting, because Google changes them often.
 
 ## Before you start **[YOU]**
 
 - A developer account with an identity check and a one-time fee.
 - A **personal** account made after 13 November 2023 needs a closed test first: at least **12 testers, for 14 days in a row**. Start early.
-- New apps must target at least Android 16 (API 36). Hisn targets 37.
+- New apps must target at least Android 16 (API 36). Hisn Al-Basar targets 37.
 - Upload the AAB: `app/build/outputs/bundle/storeRelease/`. Decide about the signing key before the first upload. If people should be able to
   move between the versions, the key must be the same everywhere.
 
@@ -31,7 +31,7 @@ screenshots: see [SCREENSHOTS.md](../SCREENSHOTS.md).
 
 ## Accessibility API declaration
 
-Hisn is **not** an accessibility tool. Say so.
+Hisn Al-Basar is **not** an accessibility tool. Say so.
 
 | Question | Answer |
 | --- | --- |
@@ -39,10 +39,10 @@ Hisn is **not** an accessibility tool. Say so.
 | Does it collect or share personal or sensitive data through it? | No. It is processed on the phone and never sent |
 | Video | **[YOU]** Link to the demo video, unlisted. It must show the whole explanation, refusing, agreeing and the function |
 
-Rules that matter for Hisn:
+Rules that matter for Hisn Al-Basar:
 
-- The service must not keep users from turning off or uninstalling an app. The store build doesn't. The waiting time only delays the button **inside** Hisn.
-- Apps must not "autonomously initiate, plan, and execute actions" with it. Hisn follows one fixed rule: after a detection it
+- The service must not keep users from turning off or uninstalling an app. The store build doesn't. The waiting time only delays the button **inside** Hisn Al-Basar.
+- Apps must not "autonomously initiate, plan, and execute actions" with it. Hisn Al-Basar follows one fixed rule: after a detection it
   covers the screen and presses Back and Home. If asked:
 
 ```text max=500
@@ -52,10 +52,10 @@ The app follows one fixed rule that the user agreed to: when the on-device check
 ## VpnService declaration
 
 ```text max=1000
-Hisn uses VpnService for one of its main functions, blocking inappropriate sites on the phone. The VPN is local: the app itself is the end point, there is no remote server, and no user traffic leaves the phone through a tunnel. It receives DNS lookups only. Blocked names get the answer that they don't exist, search engines get the address of their own safe search version, and all other lookups go to the DNS server of the phone's network. Page contents are never seen and names are not logged. During a 5-minute break that the user starts for a bank app, it takes in the traffic of other apps and drops it unread, so that they are offline while the screen isn't checked. No traffic is redirected for advertising or money. A separate page explains this and asks for consent before the system's VPN question.
+Hisn Al-Basar uses VpnService for one of its main functions, blocking inappropriate sites on the phone. The VPN is local: the app itself is the end point, there is no remote server, and no user traffic leaves the phone through a tunnel. It receives DNS lookups only. Blocked names get the answer that they don't exist, search engines get the address of their own safe search version, and all other lookups go to the DNS server of the phone's network. Page contents are never seen and names are not logged. During a 5-minute break that the user starts for a bank app, it takes in the traffic of other apps and drops it unread, so that they are offline while the screen isn't checked. No traffic is redirected for advertising or money. A separate page explains this and asks for consent before the system's VPN question.
 ```
 
-**Risk:** Google allows VPN tunnels to a server only for certain kinds of app. Hisn has no server, so that part should not apply,
+**Risk:** Google allows VPN tunnels to a server only for certain kinds of app. Hisn Al-Basar has no server, so that part should not apply,
 but a reviewer can ask. Google also wants data encrypted up to the tunnel's end. Here, that end is on the phone. Lookups that go
 on from there are encrypted on Android 10 and later where the network allows it, as Android does itself.
 
@@ -88,8 +88,8 @@ Keeps the local VPN for site blocking active after the user turned it on. A noti
 Google counts data as collected when the app sends it off the phone. Screen images, words, app names, photos picked for the test
 and settings never leave it, so they don't have to be declared.
 
-**One point to decide [YOU]:** with site blocking on, Hisn passes allowed site names to the DNS server of the phone's own network, as the phone does without
-Hisn. The developer never gets them. I would answer No and describe it in the privacy policy. The strictest
+**One point to decide [YOU]:** with site blocking on, Hisn Al-Basar passes allowed site names to the DNS server of the phone's own network, as the phone does without
+Hisn Al-Basar. The developer never gets them. I would answer No and describe it in the privacy policy. The strictest
 reading would be **Yes: Web browsing history, processed ephemerally, optional, for app functionality**. Google's page has no rule for this
 exact case.
 

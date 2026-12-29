@@ -1,5 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ar">
-    <string name="sites_name">حجب المواقع من «حصن»</string>
+    <string name="sites_name">حجب المواقع من «حصن البصر»</string>
     <string name="sites_channel">حجب المواقع</string>
     <string name="sites_notification">حماية المواقع مفعّلة</string>
     <string name="hold_notification">الإنترنت لتطبيق البنك فقط، حتى تعود الحماية</string>

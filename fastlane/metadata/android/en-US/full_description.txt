@@ -1,8 +1,8 @@
-Hisn (Arabic for “fort”) helps you keep inappropriate images off your phone. It is made for adults who want help with self-control, and for parents.
+Hisn Al-Basar (Arabic for “fort”) helps you keep inappropriate images off your phone. It is made for adults who want help with self-control, and for parents.
 
 WHAT IT DOES
 
-• Watches the screen. While protection is on, Hisn checks what is on your screen. When it finds an inappropriate image, it covers the screen, leaves the page and takes you back to your home screen. The app that showed it stays closed for 30 seconds, or for 5 minutes if it happens again and again.
+• Watches the screen. While protection is on, Hisn Al-Basar checks what is on your screen. When it finds an inappropriate image, it covers the screen, leaves the page and takes you back to your home screen. The app that showed it stays closed for 30 seconds, or for 5 minutes if it happens again and again.
 • Blocks inappropriate sites. If you turn this on, sites on a built-in list don’t open in your browser or other apps, and well-known search engines switch to their safe search.
 • Blurs pictures of people, if you want that. You choose women, men or both, and how strong the blur is. This needs Android 14 or later.
 • Three levels: strict, balanced and relaxed.
@@ -12,31 +12,31 @@ HELP FOR WEAK MOMENTS
 • While protection is on, its settings are locked.
 • Before protection turns off in the app, five short prayers appear, to be read at your own pace.
 • You can also choose a waiting time in a calm moment, from one hour to three days. Protection then turns off only when it is over, or after the prayers.
-• You always stay in control: you can switch Hisn off or uninstall it in your phone’s settings at any time.
+• You always stay in control: you can switch Hisn Al-Basar off or uninstall it in your phone’s settings at any time.
 
 YOUR PRIVACY
 
-• Images are checked on your phone. They are only in memory, never saved and never sent. On Android 11 or later, each one is dropped after its check. On Android 7 to 10, while Hisn checks the open app, the newest one stays in memory until the next check takes or replaces it.
+• Images are checked on your phone. They are only in memory, never saved and never sent. On Android 11 or later, each one is dropped after its check. On Android 7 to 10, while Hisn Al-Basar checks the open app, the newest one stays in memory until the next check takes or replaces it.
 • No account, no ads, no usage tracking.
 • No access to your contacts, location, camera or microphone.
 
 THE PERMISSIONS IT NEEDS
 
-• Accessibility Service: Hisn uses it to see which app is open, take pictures of the screen, read the words on it to spot warning labels and the names of inappropriate sites, cover the screen, and press Back and Home for you. It doesn’t read passwords or the field you are typing in. Hisn explains this and asks for your consent first.
-• VPN (VpnService): only for blocking sites, and for keeping other apps offline during a break for your bank app. Hisn uses it on the phone itself, to look at the names of sites. There is no VPN server. Your browsing doesn’t pass through us, and Hisn can’t see the pages you open. It is off until you agree.
+• Accessibility Service: Hisn Al-Basar uses it to see which app is open, take pictures of the screen, read the words on it to spot warning labels and the names of inappropriate sites, cover the screen, and press Back and Home for you. It doesn’t read passwords or the field you are typing in. Hisn Al-Basar explains this and asks for your consent first.
+• VPN (VpnService): only for blocking sites, and for keeping other apps offline during a break for your bank app. Hisn Al-Basar uses it on the phone itself, to look at the names of sites. There is no VPN server. Your browsing doesn’t pass through us, and Hisn Al-Basar can’t see the pages you open. It is off until you agree.
 • Notifications: to tell you when protection has stopped.
 
 BANK APPS
 
-Some bank apps don’t run beside an accessibility service. For these, Hisn offers a 5-minute break, twice in 24 hours. You can also choose up to five bank or payment apps that are never checked.
+Some bank apps don’t run beside an accessibility service. For these, Hisn Al-Basar offers a 5-minute break, twice in 24 hours. You can also choose up to five bank or payment apps that are never checked.
 
 PLEASE KNOW
 
-• Hisn makes mistakes. It can miss an inappropriate image, and it can close an app because of a harmless one. Don’t rely on it as your only protection.
+• Hisn Al-Basar makes mistakes. It can miss an inappropriate image, and it can close an app because of a harmless one. Don’t rely on it as your only protection.
 • An image can be visible for a moment before it is covered.
 • Some apps don’t allow their screen to be checked.
 • Site blocking doesn’t know every site, and it can’t run together with another VPN.
-• For parents: Hisn has no parent password, so a child can switch it off.
+• For parents: Hisn Al-Basar has no parent password, so a child can switch it off.
 • On Android 7 to 10, you have to allow screen capture again after each restart.
 
-Hisn is free and works in Arabic and English.
+Hisn Al-Basar is free and works in Arabic and English.

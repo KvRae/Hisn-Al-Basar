@@ -1,4 +1,4 @@
-# Releasing Hisn
+# Releasing Hisn Al-Basar
 
 A release starts with a tag such as `v1.0.1`. GitHub then tests and builds the app, releases one version publicly at
 <https://github.com/KvRae/hisn-website/releases/latest>, and can put the other into Huawei AppGallery and Google Play as a draft.
@@ -62,7 +62,7 @@ notice if `HISN_WEBSITE_TOKEN` is. It can't tell whether that token still works.
 
 ```sh
 git switch main && git pull
-git tag -a v1.0.1 -m "Hisn 1.0.1"
+git tag -a v1.0.1 -m "Hisn Al-Basar 1.0.1"
 git push origin v1.0.1
 ```
 
@@ -91,11 +91,11 @@ under **Internal testing** in the Play Console. Try it there, then promote it to
 ### 1. Make the signing key
 
 Android only installs an update that has the same key as the app before it. **If you lose this key or its password,
-you can't update Hisn for anybody who has it.** Make it once:
+you can't update Hisn Al-Basar for anybody who has it.** Make it once:
 
 ```sh
 keytool -genkeypair -keystore ~/hisn-release.jks -storetype PKCS12 -alias hisn \
-  -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Hisn"
+  -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Hisn Al-Basar"
 ```
 
 It asks for a new password. Take a long one from a password manager. The key has the same password as its file.
@@ -122,7 +122,7 @@ The workflow needs a token that may write to `KvRae/hisn-website` and to nothing
 1. The repository `KvRae/hisn-website` must exist, be public, and have a branch `main`.
 2. On GitHub, click your picture and open **Settings > Developer settings > Personal access tokens > Fine-grained tokens**, and
    choose **Generate new token**.
-3. **Token name:** `Hisn releases`. **Resource owner:** `KvRae`. **Expiration:** choose a date within a year, and put it into your calendar.
+3. **Token name:** `Hisn Al-Basar releases`. **Resource owner:** `KvRae`. **Expiration:** choose a date within a year, and put it into your calendar.
 4. **Repository access:** **Only select repositories**, and select only `KvRae/hisn-website`.
 5. **Permissions**, for repositories: add **Contents** and set it to **Read and write**. GitHub adds **Metadata: Read-only** by itself.
    Add nothing else.
@@ -155,7 +155,7 @@ Sign in to AppGallery Connect as the account holder. Open **Users and permission
 **Operations**: by Huawei's documentation it can upload a package but not submit it, so a stolen secret can't publish anything.
 
 Huawei recommends a Service Account there and says that these will replace API clients. In December 2026 its
-documentation named them for only one of the calls that Hisn needs, so the upload uses an API client. If Huawei
+documentation named them for only one of the calls that Hisn Al-Basar needs, so the upload uses an API client. If Huawei
 ends those, the login in `fastlane/lib/app_gallery.rb` has to change.
 
 ### 6. Give it to GitHub
@@ -164,7 +164,7 @@ ends those, the login in `fastlane/lib/app_gallery.rb` has to change.
 | --- | --- | --- |
 | `HUAWEI_CLIENT_ID` | Secret | Client ID |
 | `HUAWEI_CLIENT_SECRET` | Secret | Key of the client |
-| `HUAWEI_APP_ID` | Variable, optional | Only if Hisn's app ID can't be found by its package name |
+| `HUAWEI_APP_ID` | Variable, optional | Only if Hisn Al-Basar's app ID can't be found by its package name |
 
 **Private repository on the free plan:** set them for the repository, with `gh secret set HUAWEI_CLIENT_ID` and
 `gh secret set HUAWEI_CLIENT_SECRET`.
@@ -191,7 +191,7 @@ Do this when you want to publish there; until then, the upload is skipped with a
 4. Fill in the forms with the texts in `store/google-play/DECLARATIONS.md`. The use of the accessibility service needs Google's approval.
 5. In the Google Cloud console, create a project, turn on the **Google Play Android Developer API**, create a service account
    without any role, and make a key for it in the format JSON.
-6. In the Play Console, open **Users and permissions**, invite the address of the service account, and give it, only for Hisn, the
+6. In the Play Console, open **Users and permissions**, invite the address of the service account, and give it, only for Hisn Al-Basar, the
    right to release to testing tracks. It doesn't need the right to release to production.
 7. Give the key to GitHub and then delete the file from your computer:
 

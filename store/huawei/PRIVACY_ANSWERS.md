@@ -19,17 +19,17 @@ remove an app for false answers.
 
 ### Why "No" is the honest answer, and its one weak spot
 
-Hisn **looks at** very private things: the screen and its words. It checks them in memory and forgets them.
-On Android 7 to 10, screen capture delivers pictures only while Hisn may check the app in front, and the newest one stays in
-memory until the next check takes it or a newer one replaces it. As soon as Hisn notices an app the user excluded, the home
-screen, the settings or Hisn itself in front, during a bank break and while the accessibility service is off, capture is
+Hisn Al-Basar **looks at** very private things: the screen and its words. It checks them in memory and forgets them.
+On Android 7 to 10, screen capture delivers pictures only while Hisn Al-Basar may check the app in front, and the newest one stays in
+memory until the next check takes it or a newer one replaces it. As soon as Hisn Al-Basar notices an app the user excluded, the home
+screen, the settings or Hisn Al-Basar itself in front, during a bank break and while the accessibility service is off, capture is
 detached and a picture still held is dropped. This has not been tried on a phone with these versions yet.
 Nothing is sent to the developer or to anybody the developer works with. In Huawei's form, "collect" is about
 personal data that the app or its components gather, so the answer is **No**.
 
-The weak spot is site blocking. When it is on, Hisn passes the names of allowed sites to the DNS server of the
+The weak spot is site blocking. When it is on, Hisn Al-Basar passes the names of allowed sites to the DNS server of the
 phone's own network, and for safe search it asks for the search engine's safe address. The same lookups would go
-to the same network without Hisn, but it is now Hisn that sends them. The developer never receives them. The text
+to the same network without Hisn Al-Basar, but it is now Hisn Al-Basar that sends them. The developer never receives them. The text
 below says so openly. If Huawei sees it differently, answer **Yes > App functionality > App information > Browsing
 history**.
 
@@ -49,7 +49,7 @@ recognition features".
 
 Useful if a reviewer asks: the language, consent and settings, the chosen strictness, blur and waiting time, the apps
 the user excluded, the times of recent bank breaks, and whether site blocking is on. The list on the
-**“Activity”** page (app name, time, result) is only in memory and disappears when Hisn restarts.
+**“Activity”** page (app name, time, result) is only in memory and disappears when Hisn Al-Basar restarts.
 
 ## Content rating questionnaire
 
@@ -75,5 +75,5 @@ kids, choose **No**.
 
 ## AI declaration
 
-**Generative AI service: Not involved.** Hisn's models only judge pictures. They don't create text, images, audio or
+**Generative AI service: Not involved.** Hisn Al-Basar's models only judge pictures. They don't create text, images, audio or
 video.

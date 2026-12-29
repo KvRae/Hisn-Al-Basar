@@ -1,4 +1,4 @@
-# Putting Hisn on Huawei AppGallery, step by step
+# Putting Hisn Al-Basar on Huawei AppGallery, step by step
 
 For somebody who has never published an app. Work from top to bottom.
 
@@ -16,10 +16,10 @@ this repository. They belong only in the console.
 | --- | --- | --- |
 | ☐ **[YOU]** | **Try the privacy links in the final build**: one on the page where the user agrees, one at the bottom of “Permissions”. Try both in Arabic and in English | Huawei rules 7.1 and 7.5 want the policy to be easy to find, and within reach before the user agrees. If a link is missing or leads nowhere, don't submit |
 | ☐ **[YOU]** | **Privacy policy is online** in both languages, and says what the app really does. Open <https://kvrae.tech/hisn-website/privacy/> and <https://kvrae.tech/hisn-website/en/privacy/>. Turn on "Enforce HTTPS" in the Pages settings of the site that owns `kvrae.tech` | Huawei opens the link. On 29 December 2026 the pages were not online yet, and the domain also answered without encryption |
-| ☐ **[YOU]** | **Test the store build on a real Huawei phone**, all the steps in [REVIEWER_NOTES.md](REVIEWER_NOTES.md) | Hisn has only been tested on one phone, with Android 15. Reviews say that Huawei's current phones outside China are based on Android 12, and older ones can have Android 10. The Android 7 to 10 way of checking the screen has never been tried on a phone |
+| ☐ **[YOU]** | **Test the store build on a real Huawei phone**, all the steps in [REVIEWER_NOTES.md](REVIEWER_NOTES.md) | Hisn Al-Basar has only been tested on one phone, with Android 15. Reviews say that Huawei's current phones outside China are based on Android 12, and older ones can have Android 10. The Android 7 to 10 way of checking the screen has never been tried on a phone |
 | ☐ | **Decide what happens after “No thanks”** | Now the app closes. Huawei's rules are against apps that shut out or close on people who refuse. It is safer to let them stay and use site blocking alone |
 
-**No Huawei phone?** Huawei offers Cloud Debugging (a remote phone) in AppGallery Connect. It may not allow every setting that Hisn needs.
+**No Huawei phone?** Huawei offers Cloud Debugging (a remote phone) in AppGallery Connect. It may not allow every setting that Hisn Al-Basar needs.
 
 **Blurring people needs Android 14.** So it will probably not work on most Huawei phones. The listing says so, and
 the Huawei screenshots don't show it.
@@ -54,14 +54,14 @@ The developer name you verify is shown to users. As an individual you can't choo
 **APK or AAB? Take the APK for Huawei.** Both are accepted. An AAB needs Huawei's App Signing service, where Huawei holds the
 key. With the APK, you keep your own key and have one step less.
 
-| Huawei's rule | Hisn |
+| Huawei's rule | Hisn Al-Basar |
 | --- | --- |
 | Package under 4 GB | **[YOU]** Read the size of the final signed APK (`ls -lh` on the file). It is far below: a few dozen MB |
 | Phone packages must be 64-bit | That APK has `arm64-v8a` libraries |
 | Package name not used by a released app | `com.kvrae.hisn`. The console tells you if it is taken |
-| Target Android version | The package must name one. I found no minimum in Huawei's guides. Hisn targets 37 |
+| Target Android version | The package must name one. I found no minimum in Huawei's guides. Hisn Al-Basar targets 37 |
 | Not debuggable | Use only the `release` build |
-| Same name in package and listing | “حصن” in Arabic, “Hisn” in English |
+| Same name in package and listing | “حصن البصر” in Arabic, “Hisn Al-Basar” in English |
 
 ## 3. Create the app
 
@@ -71,10 +71,10 @@ AppGallery Connect > **Apps and atomic services** > **Android** > **Release**.
 | --- | --- |
 | Package type | **[CHOOSE]** APK (Android app) |
 | Device | **[CHOOSE]** Mobile phone (includes tablets) |
-| App name | **[PASTE]** `Hisn` |
+| App name | **[PASTE]** `Hisn Al-Basar` |
 | App category | **[CHOOSE]** App. It can't be changed later |
 | Default language | **[CHOOSE]** English (US). Huawei requires it for releases outside mainland China |
-| Add to project | **[CHOOSE]** No. That is for Huawei's own services, and Hisn uses none |
+| Add to project | **[CHOOSE]** No. That is for Huawei's own services, and Hisn Al-Basar uses none |
 
 ## 4. Page "App information"
 
@@ -142,7 +142,7 @@ digital wellbeing, self-control, screen filter, family, focus, safe search, site
 ### Why not mainland China
 
 It needs more than the other countries: registration of the app with the authorities, Simplified Chinese in the app and
-the listing, and, for religious information services online, a special licence. Hisn shows Quran verses and prayers, so
+the listing, and, for religious information services online, a special licence. Hisn Al-Basar shows Quran verses and prayers, so
 that licence may apply. Phones sold there may also run a newer HarmonyOS that can't install Android apps. If you ever want it, ask a specialist
 there first.
 
@@ -166,4 +166,4 @@ Huawei can close an account for that (rule 4.4).
 Same key, same package name, a higher `VERSION_CODE`, a new `changelogs/<code>.txt` in both languages. If permissions or
 data use changed, update the privacy policy, the permission reasons and the rating first.
 
-If Hisn is on Google Play by then, Huawei may ask you to prove that both are yours, by e-mail from the same contact.
+If Hisn Al-Basar is on Google Play by then, Huawei may ask you to prove that both are yours, by e-mail from the same contact.

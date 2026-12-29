@@ -14,7 +14,7 @@ both together.
 
 The upstream licence notes that the project also contains third-party material under other licences. Its
 [history](https://github.com/GantMan/nsfw_model/commit/b5ac1ed) says what is meant: training code copied from
-TensorFlow. Hisn contains only the trained model, not that code.
+TensorFlow. Hisn Al-Basar contains only the trained model, not that code.
 
 ### Second opinion model
 
@@ -42,7 +42,7 @@ TensorFlow. Hisn contains only the trained model, not that code.
 
 ### Women and men model
 
-- File: `app/src/main/assets/gender.tflite`, trained for Hisn with `tools/train_gender_model.py`
+- File: `app/src/main/assets/gender.tflite`, trained for Hisn Al-Basar with `tools/train_gender_model.py`
 - Training pictures: [FairFace](https://github.com/joojs/fairface) by Kimmo Kärkkäinen and Jungseock
   Joo, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). They were cropped,
   resized and altered at random for training, and are not included.
@@ -53,7 +53,7 @@ TensorFlow. Hisn contains only the trained model, not that code.
 
 ### Person model
 
-- File: `app/src/main/assets/person.tflite`, trained for Hisn with `tools/train_person_model.py`
+- File: `app/src/main/assets/person.tflite`, trained for Hisn Al-Basar with `tools/train_person_model.py`
 - Training pictures: people, clothes and things cut out of [Open Images V7](https://storage.googleapis.com/openimages/web/index.html).
   Its boxes and labels by Google LLC are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
   and its pictures are listed as [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). They were

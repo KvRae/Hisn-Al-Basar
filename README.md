@@ -1,11 +1,11 @@
-# Hisn
+# Hisn Al-Basar
 
 [![CI](https://github.com/KvRae/Hisn/actions/workflows/ci.yml/badge.svg)](https://github.com/KvRae/Hisn/actions/workflows/ci.yml)
 
 An Android app that blocks porn, nudity and other NSFW content on the phone. It is meant for
 adults who want help with self-control, and for parents.
 
-> **Early prototype.** Hisn is not on Google Play yet, and its detection accuracy on real
+> **Early prototype.** Hisn Al-Basar is not on Google Play yet, and its detection accuracy on real
 > content has not been measured. Don't rely on it as your only protection.
 
 ## What it does
@@ -30,19 +30,19 @@ adults who want help with self-control, and for parents.
   and can be cancelled until then. Five prayers end a wait early. Whoever switched that off can still end it with
   100 istighfar, one tap each.
 
-- **Strong lock**, only in the release on GitHub and off unless chosen. Android refuses to uninstall Hisn as soon as
-  the lock is on. While protection is also on, Hisn goes back from Android's own pages about Hisn (App info,
+- **Strong lock**, only in the release on GitHub and off unless chosen. Android refuses to uninstall Hisn Al-Basar as soon as
+  the lock is on. While protection is also on, Hisn Al-Basar goes back from Android's own pages about Hisn Al-Basar (App info,
   uninstalling, accessibility, device admin). It is a device admin without any rights. The lock ends
   together with protection, and while protection is off, its own switch ends it.
 
 Three strictness levels and an optional, slower check for small images are available in the app.
 
 Home shows at a glance whether you are protected. Each choice has its own page, and the Permissions tab
-lists what Hisn may do, why, and what stops without it.
+lists what Hisn Al-Basar may do, why, and what stops without it.
 
-The app opens in Arabic on every phone, and the user can switch it to English. Its name is حصن (Hisn,
-a fort). Android's own settings and the launcher follow the phone's language, so they may show "Hisn"
-instead. It was called Faraj until December 2026.
+The app opens in Arabic on every phone, and the user can switch it to English. Its name is حصن البصر
+(Hisn Al-Basar, "fortress of the gaze"). Android's own settings and the launcher follow the phone's language, so
+they may show "Hisn Al-Basar" instead. In December 2026 it was called Faraj and then Hisn, which the code still uses.
 
 ## How it works
 
@@ -60,9 +60,9 @@ instead. It was called Faraj until December 2026.
 6. A clear detection acts at once. A less certain one needs a second frame within 10 seconds, because
    half-drawn frames of an opening app can look unsafe. The frames in between don't have to agree, since
    the scores of a video rise and fall.
-7. From the first such detection on, Hisn looks again without a pause. On Android 14 and later the whole
+7. From the first such detection on, Hisn Al-Basar looks again without a pause. On Android 14 and later the whole
    app is hidden behind a strong blur until that is settled.
-8. If the user agreed to it, Hisn also reads the words on the screen, at most once a second and never while a
+8. If the user agreed to it, Hisn Al-Basar also reads the words on the screen, at most once a second and never while a
    page moves. Labels such as "NSFW" or "18+" and the names and addresses of porn sites hide the app until two
    looks were safe, and make one detection enough. Words alone never close an app.
 
@@ -71,7 +71,7 @@ instead. It was called Faraj until December 2026.
 The VPN receives DNS lookups only; other traffic goes out directly. During a banking break it takes in
 the traffic of every app except the chosen one and Google Play services, and drops it unread. Lookups are checked against
 a bundled list of hashed domain names and a few adult endings and keywords. The rest are
-looked up in the phone's own network, as they would be without Hisn. Safe search works by answering with the address of the
+looked up in the phone's own network, as they would be without Hisn Al-Basar. Safe search works by answering with the address of the
 search engine's own safe version.
 
 ## Status
@@ -83,26 +83,26 @@ search engine's own safe version.
 | Cover, back-out and app lock | Work on the same phone with a **simulated** detection |
 | Harmless pages closed by mistake | On 440 made-up feed pages with an ordinary photo of a person, 2.0% on Strict and 1.4% on Balanced. With the quick model alone it was 33% and 23%. 0 of 160 pages without people |
 | Finding explicit content | Not measured. On 160 pages with swimwear, which is a borderline case, Strict closes 40% |
-| Blurring only women or only men (Android 14+) | Hisn goes by the face, the body and the clothes together, and by what is more likely. On made-up feed pages with pictures the models never saw, "women" still blurs something on 43% of 287 pages with a man, and nothing on 5.6% of 304 with a woman. Weaker for babies, people over 60 and sports clothes; long black robes of women can be taken for a man's. Faces behind a veil were not measured |
-| Site blocking | Works on the test phone. After a phone cleaner ends Hisn, sites were unfiltered for 2 to 18 seconds |
+| Blurring only women or only men (Android 14+) | Hisn Al-Basar goes by the face, the body and the clothes together, and by what is more likely. On made-up feed pages with pictures the models never saw, "women" still blurs something on 43% of 287 pages with a man, and nothing on 5.6% of 304 with a woman. Weaker for babies, people over 60 and sports clothes; long black robes of women can be taken for a man's. Faces behind a veil were not measured |
+| Site blocking | Works on the test phone. After a phone cleaner ends Hisn Al-Basar, sites were unfiltered for 2 to 18 seconds |
 | Strong lock (`direct` only) | Its rules are unit tested. Not yet tried on a phone |
 | Banking break and stopped-protection alerts | Built, not yet verified on a phone |
 | Behaviour after a restart | Built, not yet verified on a phone |
 | Screen capture on Android 7 to 10 | Built, not yet verified on a phone. That nothing is taken or kept while capture is paused is unit tested. When it pauses and resumes is not, and neither is what Android itself does |
-| Blurring pictures of people (Android 14+) | Works on test pictures, for whole bodies and also from behind. Of 600 made-up feed pages that show clothes, 22% still get a blur with "everyone", and 9% of 321 with "women"; of pages without anybody, 13% and 3%. Tiny people in the background can be missed. While a page moves, the blur follows the people on it; where that fails, the whole page is softly blurred. It trails a little, most in Chrome, so part of someone can show when a scroll starts. People who scroll into view show until Hisn has looked again, and pictures cut off by the screen edge can be missed |
+| Blurring pictures of people (Android 14+) | Works on test pictures, for whole bodies and also from behind. Of 600 made-up feed pages that show clothes, 22% still get a blur with "everyone", and 9% of 321 with "women"; of pages without anybody, 13% and 3%. Tiny people in the background can be missed. While a page moves, the blur follows the people on it; where that fails, the whole page is softly blurred. It trails a little, most in Chrome, so part of someone can show when a scroll starts. People who scroll into view show until Hisn Al-Basar has looked again, and pictures cut off by the screen edge can be missed |
 
 ### Known limitations
 
 - Detection makes mistakes in both directions: it can miss explicit content and block harmless images.
-- Content can be visible briefly before it is scanned and covered. Between scans, Hisn rests for up to
+- Content can be visible briefly before it is scanned and covered. Between scans, Hisn Al-Basar rests for up to
   350 ms so that the open app stays smooth. When nothing has changed for a while, it looks every 2 seconds
   instead of every second, so something that starts without any notice from the app can show a second longer.
-- Without the strong lock, Hisn can always be turned off or uninstalled in Android's settings, also during a
+- Without the strong lock, Hisn Al-Basar can always be turned off or uninstalled in Android's settings, also during a
   waiting time. Google Play [forbids](https://support.google.com/googleplay/android-developer/answer/9888170) preventing that, except
   in parental control or company apps. Changing the phone's clock ends a wait early, and banking breaks
   don't have to wait.
 - The strong lock recognises Android's pages by their names and words, which differ between phones, so it can miss
-  some. It holds nothing back while Hisn isn't running, and does nothing if another app has the same name as Hisn.
+  some. It holds nothing back while Hisn Al-Basar isn't running, and does nothing if another app has the same name as Hisn Al-Basar.
 - During a banking break, pictures and videos that are already on the phone aren't checked. The other apps stay
   offline until screen checking is back on, unless the VPN is switched off in Android's settings.
 - Screens that an app protects from screenshots can't be scanned.
@@ -117,20 +117,20 @@ search engine's own safe version.
 
 - Screen images are checked on the phone and are only ever in memory, never saved or sent. On Android 11 and later,
   each one is dropped after its check.
-- On Android 7 to 10, Android delivers the images through screen capture, and only while Hisn may check the app in
+- On Android 7 to 10, Android delivers the images through screen capture, and only while Hisn Al-Basar may check the app in
   front. While an app is being checked, the newest image stays in memory until the next check takes it or a newer one
-  replaces it. As soon as Hisn notices the home screen, the settings, Hisn itself or a never-scanned app in front, it
+  replaces it. As soon as Hisn Al-Basar notices the home screen, the settings, Hisn Al-Basar itself or a never-scanned app in front, it
   detaches the capture and drops that image. The same happens during a break and when the accessibility service is off.
-- Reading the words on the screen is part of the first consent. Only people who agreed before Hisn could do this, or
+- Reading the words on the screen is part of the first consent. Only people who agreed before Hisn Al-Basar could do this, or
   who switch it back on, are asked about it separately. The words are compared with a short list on the phone and
   forgotten: never saved, logged or sent. Password fields and the field being typed in are not read.
-- While the strong lock and protection are on, Hisn compares the words on the pages of Android's settings, its package
+- While the strong lock and protection are on, Hisn Al-Basar compares the words on the pages of Android's settings, its package
   installer and Xiaomi's security app with its own name and a few labels, also without that consent. The page of the
   lock says so. Nothing of it is kept.
 - Recent scan results (app name, time and result, no images) are kept in memory only.
 - When site blocking is on, site names are checked on the phone. Those that aren't blocked are looked up by the
-  phone's own network, as without Hisn. Hisn sends them to nobody else, doesn't log them and can't see page contents.
-- Hisn has no account, ads, analytics or server of its own.
+  phone's own network, as without Hisn Al-Basar. Hisn Al-Basar sends them to nobody else, doesn't log them and can't see page contents.
+- Hisn Al-Basar has no account, ads, analytics or server of its own.
 - The models and what they run on are part of the app. Nothing about their use is sent to Google or anybody else.
 - Settings, including the list of never-scanned apps, are stored on the phone only and are left out of backups.
 - The store version writes nothing to the phone's log. The test versions write times and scores, but no words,
@@ -148,7 +148,7 @@ Screen protection and site blocking each ask for consent before they start.
 
 ```sh
 git clone https://github.com/KvRae/Hisn.git
-cd Hisn
+cd Hisn Al-Basar
 
 ./gradlew :app:assembleStoreDebug                          # build
 ./gradlew :app:assembleStoreFast                           # optimised like the release, to judge speed
@@ -229,5 +229,5 @@ See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for details, and
 
 ## Licence
 
-No licence has been chosen for Hisn yet. Until one is added, no permission is given to use, copy or distribute
+No licence has been chosen for Hisn Al-Basar yet. Until one is added, no permission is given to use, copy or distribute
 the project's own code. Third-party parts keep their own licences.
