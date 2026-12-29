@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -27,7 +28,7 @@ import com.kvrae.hisn.ui.theme.OnDeep
 @Composable
 fun PermissionsPage(
     state: DashboardState, steps: List<SetupStep>, canNotify: Boolean, sitesWanted: Boolean,
-    onSites: () -> Unit,
+    onLeave: () -> Unit, onSites: () -> Unit,
 ) = Page(
     stringResource(R.string.permissions_title), stringResource(R.string.permissions_explanation)
 ) {
@@ -73,6 +74,9 @@ fun PermissionsPage(
                 style = MaterialTheme.typography.bodyMedium, color = OnDeep
             )
         }
+    }
+    TextButton(onLeave, Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.leave_shortcut), color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

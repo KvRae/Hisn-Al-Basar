@@ -31,4 +31,7 @@
     <string name="sites_off_hope" translatable="false">إِلَّا مَنْ تَابَ وَآمَنَ وَعَمِلَ صَالِحًا فَأُولَٰئِكَ يَدْخُلُونَ الْجَنَّةَ وَلَا يُظْلَمُونَ شَيْئًا</string>
     <string name="sites_off_hope_source">سورة مريم · الآية 60</string>
     <string name="sites_off_hope_meaning">من تاب من ذنبه وآمن بربه وعمل صالحًا، قبل الله توبته وأدخله الجنة، ولا يُنقَص شيئًا من أعماله الصالحة.</string>
+    <!-- Quran 39:53, before uninstalling. Copied from quran.com (imlaei), letters compared with alquran.cloud. -->
+    <string name="leave_verse" translatable="false">قُلْ يَا عِبَادِيَ الَّذِينَ أَسْرَفُوا عَلَىٰ أَنفُسِهِمْ لَا تَقْنَطُوا مِن رَّحْمَةِ اللَّهِ ۚ إِنَّ اللَّهَ يَغْفِرُ الذُّنُوبَ جَمِيعًا ۚ إِنَّهُ هُوَ الْغَفُورُ الرَّحِيمُ</string>
+    <string name="leave_verse_source">سورة الزمر · الآية 53</string>
 </resources>

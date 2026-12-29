@@ -224,4 +224,21 @@
     </plurals>
     <string name="verse_source">Surah An-Nur · Ayah 30</string>
     <string name="dua_skip">Continue</string>
+    <string name="leave_verse_source">Surah Az-Zumar · Ayah 53</string>
+    <string name="leave_shortcut">Before you uninstall</string>
+    <string name="leave_text">Whatever has happened, the door of repentance is open, and you can start again right now.</string>
+    <string name="leave_question">Why do you want to uninstall Hisn?</string>
+    <string name="leave_private">Your answer is not saved or sent.</string>
+    <string name="leave_weak">I’m going through a weak moment</string>
+    <string name="leave_weak_advice">A weak moment passes, and what you decide in it may not be what you want tomorrow. Put the phone away for ten minutes, make wudu or talk to someone you trust, then decide.</string>
+    <string name="leave_blocks">It blocks ordinary things</string>
+    <string name="leave_blocks_advice">You can choose a less strict level. Fewer ordinary pictures are blocked then, and you stay protected.</string>
+    <string name="leave_slow">It slows the phone down or uses battery</string>
+    <string name="leave_slow_advice">Blurring pictures of people is extra work for the phone. Try turning that off first. Sexual images are still blocked without it.</string>
+    <string name="leave_bank">I have a problem with my banking app</string>
+    <string name="leave_bank_advice">Take a short break to use your banking app, then protection comes back. There is no need to uninstall Hisn.</string>
+    <string name="leave_done">I don’t need it any more</string>
+    <string name="leave_done_advice">We are glad you came this far, and pray that you stay firm. You can install Hisn again whenever you want.</string>
+    <string name="leave_keep">Stay with Hisn</string>
+    <string name="leave_uninstall">Uninstall Hisn</string>
 </resources>

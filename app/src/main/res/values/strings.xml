@@ -239,4 +239,20 @@
     <string name="verse" translatable="false">قُل لِّلْمُؤْمِنِينَ يَغُضُّوا مِنْ أَبْصَارِهِمْ وَيَحْفَظُوا فُرُوجَهُمْ ۚ ذَٰلِكَ أَزْكَىٰ لَهُمْ ۗ إِنَّ اللَّهَ خَبِيرٌ بِمَا يَصْنَعُونَ</string>
     <string name="verse_source">سورة النور · الآية 30</string>
     <string name="dua_skip">متابعة</string>
+    <string name="leave_shortcut">قبل أن تحذف «حصن»</string>
+    <string name="leave_text">مهما حدث، باب التوبة مفتوح، ويمكنك أن تبدأ من جديد الآن.</string>
+    <string name="leave_question">ما سبب رغبتك في حذف «حصن»؟</string>
+    <string name="leave_private">لا نحفظ إجابتك ولا نرسلها.</string>
+    <string name="leave_weak">أمرّ بلحظة ضعف</string>
+    <string name="leave_weak_advice">لحظة الضعف تمر، وما تقرره فيها قد لا يكون ما تريده غدًا. ضع الهاتف جانبًا عشر دقائق، وتوضأ أو تحدّث مع شخص تثق به، ثم قرّر.</string>
+    <string name="leave_blocks">يحجب أشياء عادية</string>
+    <string name="leave_blocks_advice">يمكنك اختيار درجة أقل تشددًا، فيقل حجب الصور العادية وتبقى محميًا.</string>
+    <string name="leave_slow">يبطئ الهاتف أو يستهلك البطارية</string>
+    <string name="leave_slow_advice">تمويه صور الأشخاص يحتاج إلى عمل إضافي من الهاتف. جرّب إيقافه أولًا؛ يستمر حجب الصور الجنسية بدونه.</string>
+    <string name="leave_bank">عندي مشكلة مع تطبيق البنك</string>
+    <string name="leave_bank_advice">خذ استراحة قصيرة لتستخدم تطبيق البنك، ثم تعود الحماية. لا حاجة إلى حذف «حصن».</string>
+    <string name="leave_done">لم أعد بحاجة إليه</string>
+    <string name="leave_done_advice">الحمد لله على ما وصلت إليه. نسأل الله لك الثبات. يمكنك تثبيت «حصن» من جديد متى شئت.</string>
+    <string name="leave_keep">سأبقى مع «حصن»</string>
+    <string name="leave_uninstall">حذف «حصن»</string>
 </resources>
