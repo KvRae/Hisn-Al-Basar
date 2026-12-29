@@ -220,7 +220,7 @@ class ScreenWatcher(
 
     private suspend fun close(leavePageOf: String?) = closer.close(leavePageOf, onCovered = blur::clear)
 
-    private fun isShowing(app: String) =
+    private suspend fun isShowing(app: String) =
         apps.toScan(repository.settings.value.trustedApps) == app
 
     private suspend fun capture(settings: Settings): Frame? {
