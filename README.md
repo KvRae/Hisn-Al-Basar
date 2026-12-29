@@ -76,12 +76,12 @@ Cloudflare for Families over encrypted DNS (DoH), which filters again.
 | Cover, back-out and app lock | Work on the same phone with a **simulated** detection |
 | Harmless pages closed by mistake | On 440 made-up feed pages with an ordinary photo of a person, 2.0% on Strict and 1.4% on Balanced. With the quick model alone it was 33% and 23%. 0 of 160 pages without people |
 | Finding explicit content | Not measured. On 160 pages with swimwear, which is a borderline case, Strict closes 40% |
-| Blurring only women or only men (Android 14+) | Hisn goes by the face, or by the body and clothes without a usable face, and by what is more likely. On 170 made-up feed pages that show only men, "women" still blurs something on 26%. On 170 that show only women, it blurs nothing on 4.7%. Weaker for babies, people over 60 and sports clothes; long black robes of women can be taken for a man's. Faces behind a veil were not measured |
+| Blurring only women or only men (Android 14+) | Hisn goes by the face, the body and the clothes together, and by what is more likely. On made-up feed pages with pictures the models never saw, "women" still blurs something on 43% of 287 pages with a man, and nothing on 5.6% of 304 with a woman. Weaker for babies, people over 60 and sports clothes; long black robes of women can be taken for a man's. Faces behind a veil were not measured |
 | Site blocking | Works on the test phone. After a phone cleaner ends Hisn, sites were unfiltered for 2 to 18 seconds |
 | Banking break and stopped-protection alerts | Built, not yet verified on a phone |
 | Behaviour after a restart | Built, not yet verified on a phone |
 | Screen capture on Android 7 to 10 | Built, not yet verified on a phone |
-| Blurring pictures of people (Android 14+) | Works on test pictures, for whole bodies and also from behind. Of 180 made-up feed pages that show only clothes, 19% still get a blur, and 9% of 90 pages without anybody. Tiny people in the background can be missed. While a page moves, the blur follows the people on it; where that fails, the whole page is softly blurred. It trails a little, most in Chrome, so part of someone can show when a scroll starts. People who scroll into view show until Hisn has looked again, and pictures cut off by the screen edge can be missed |
+| Blurring pictures of people (Android 14+) | Works on test pictures, for whole bodies and also from behind. Of 600 made-up feed pages that show clothes, 22% still get a blur with "everyone", and 9% of 321 with "women"; of pages without anybody, 13% and 3%. Tiny people in the background can be missed. While a page moves, the blur follows the people on it; where that fails, the whole page is softly blurred. It trails a little, most in Chrome, so part of someone can show when a scroll starts. People who scroll into view show until Hisn has looked again, and pictures cut off by the screen edge can be missed |
 
 ### Known limitations
 

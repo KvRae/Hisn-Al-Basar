@@ -4,21 +4,25 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
+/** What a whole person, or what was taken for one, looks like: the probabilities of [somebody] at all and of a [woman]. */
+data class Look(val somebody: Float, val woman: Float)
+
 /**
- * Someone on the screen. [woman] is the probability of a woman, from the face or, without a usable
- * one, from the body and the clothes. It is null if nothing tells.
+ * Someone on the screen. [woman] is the probability of a woman, from the face, the body and the clothes
+ * together, or null if nothing tells. [somebody] is lower for clothes and things that only look like people.
  */
-data class Person(val area: Box, val woman: Float?)
+data class Person(val area: Box, val woman: Float?, val somebody: Float = 1f)
 
 /** Whose pictures to blur. */
-enum class BlurTarget {
-    WOMEN, MEN, EVERYONE;
+enum class BlurTarget(private val sureOfSomebody: Float) {
+    WOMEN(0.8f), MEN(0.5f), EVERYONE(0.5f);
 
     /**
      * Goes by what is more likely. Leaving someone out only when the models were sure blurred three
      * of four pages that show only men, and hardly found more women.
      */
     fun includes(person: Person): Boolean {
+        if (person.somebody < sureOfSomebody) return false
         val woman = person.woman ?: return true
         return when (this) {
             WOMEN -> woman >= 0.5f
@@ -30,24 +34,38 @@ enum class BlurTarget {
 
 /**
  * Gives every face its body. A face without a body gets the area around it, and a body without a
- * face, such as someone seen from behind, is still a person. [faceOfWoman] judges a face, and
- * [bodyOfWoman] a body whose face is missing or too small.
+ * face, such as someone seen from behind, is still a person. [faceOfWoman] judges a face, and [lookAt]
+ * everything that can be seen of someone. Unless women and men must be told apart ([tellApart]), a clear
+ * face needs no second look.
  */
 fun peopleFrom(
-    faces: List<Box>, bodies: List<Box>, faceOfWoman: (Box) -> Float?, bodyOfWoman: (Box) -> Float?,
+    faces: List<Box>, bodies: List<Box>, faceOfWoman: (Box) -> Float?, lookAt: (Box) -> Look?,
+    tellApart: Boolean = true,
 ): List<Person> {
     val bodyOf = faces.associateWith { face -> bodies.filter { face.isIn(it) }.minByOrNull(face::distanceToHead) }
     val withFace = faces.map { face ->
         val head = face.withHairAndShoulders()
         val body = bodyOf[face]
-        val area = body?.let { head and it.withMargin() } ?: head
-        val woman = faceOfWoman(face)
-        if (woman == null && body != null) Person(area, bodyOfWoman(body))
-        else Person(area, woman)
+        val clear = face.score >= CLEAR_FACE
+        val look = if (clear && !tellApart) null else lookAt(body ?: head)
+        Person(
+            area = body?.let { head and it.withMargin() } ?: head,
+            woman = together(faceOfWoman(face), look?.woman),
+            somebody = if (clear) 1f else look?.somebody ?: 1f
+        )
     }
     return withFace + (bodies - bodyOf.values.filterNotNull().toSet()).map {
-        Person(it.withMargin(), bodyOfWoman(it))
+        val look = lookAt(it)
+        Person(it.withMargin(), look?.woman, look?.somebody ?: 1f)
     }
+}
+
+/** Two opinions about the same person as one: the surer one weighs more. */
+private fun together(first: Float?, second: Float?): Float? {
+    if (first == null || second == null) return first ?: second
+    fun odds(p: Float) = p.coerceIn(0.01f, 0.99f).let { it / (1 - it) }
+    val both = odds(first) * odds(second)
+    return both / (1 + both)
 }
 
 /**
@@ -101,6 +119,8 @@ private fun Box.within(area: Box): Box? = Box(
     max(left, area.left), max(top, area.top), min(right, area.right), min(bottom, area.bottom)
 ).takeIf { it.width > 0 && it.height > 0 }
 
+/** A face this clear is somebody, whatever the rest looks like. */
+private const val CLEAR_FACE = 0.9f
 private const val MARGIN = 0.05f
 private const val SAME = 0.5f
 private const val INSIDE = 0.85f

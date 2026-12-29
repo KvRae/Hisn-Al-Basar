@@ -12,7 +12,7 @@ class PeopleFinder(context: Context, environment: Environment) : AutoCloseable {
     private val faces = FaceFinder(context, environment)
     private val bodies = lazy { BodyFinder(context, environment) }
     private val gender = lazy { GenderClassifier(context, environment) }
-    private val bodyGender = lazy { BodyClassifier(context, environment) }
+    private val person = lazy { PersonClassifier(context, environment) }
 
     /** The areas of [bitmap], a software bitmap, that show someone [target] includes. */
     fun find(bitmap: Bitmap, target: BlurTarget): List<Region> {
@@ -20,7 +20,8 @@ class PeopleFinder(context: Context, environment: Environment) : AutoCloseable {
         return peopleFrom(
             faces.find(bitmap), bodies.value.find(bitmap),
             faceOfWoman = { if (everyone) null else gender.value.womanAt(bitmap, it) },
-            bodyOfWoman = { if (everyone) null else bodyGender.value.womanAt(bitmap, it) },
+            lookAt = { person.value.lookAt(bitmap, it) },
+            tellApart = !everyone,
         )
             .filter(target::includes)
             .mapNotNull { it.area.regionIn(bitmap.width, bitmap.height) }
@@ -29,6 +30,6 @@ class PeopleFinder(context: Context, environment: Environment) : AutoCloseable {
 
     override fun close() {
         faces.close()
-        for (model in listOf(bodies, gender, bodyGender)) if (model.isInitialized()) model.value.close()
+        for (model in listOf(bodies, gender, person)) if (model.isInitialized()) model.value.close()
     }
 }
