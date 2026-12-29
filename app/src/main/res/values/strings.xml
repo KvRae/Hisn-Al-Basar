@@ -203,7 +203,7 @@
     <string name="wait_stop">إيقاف وقت الانتظار</string>
     <string name="stop_text">هذه اللحظة ستمرّ، وما زلت محميًا. قبل إيقاف الحماية تظهر لك خمسة أدعية، ويبقى حجب المواقع كما هو.</string>
     <string name="prayers_title">إنهاء الانتظار بعد خمسة أدعية</string>
-    <string name="prayers_text">لمن يحتاج إلى مخرج: يستغرق أقل من نصف دقيقة، وهي فرصة لتفكر من جديد. إن أوقفته، يلزم مئة استغفار لإنهاء الانتظار.</string>
+    <string name="prayers_text">لمن يحتاج إلى مخرج: تقرؤها على مهلك، وهي فرصة لتفكر من جديد. إن أوقفته، يلزم مئة استغفار لإنهاء الانتظار.</string>
     <string name="wait_end_now">إنهاء الانتظار الآن</string>
     <string name="prayers_done_title">القرار لك</string>
     <string name="prayers_done_text">هذه اللحظة ستمرّ، وما زلت محميًا. هل ما زلت تريد ذلك حقًا؟</string>
@@ -260,4 +260,6 @@
     <string name="istighfar_count">%1$d / %2$d</string>
     <string name="istighfar_how">قلها بقلبك، واضغط مرة مع كل استغفار.</string>
     <string name="wait_end_istighfar">إنهاء الانتظار الآن بمئة استغفار</string>
+    <string name="prayers_next">التالي</string>
+    <string name="prayers_finish">إنهاء الأدعية</string>
 </resources>

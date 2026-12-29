@@ -22,7 +22,7 @@ adults who want help with self-control, and for parents.
   breaks, twice in 24 hours, for one chosen app, while every other app is offline; and a list of up to five apps that are never scanned.
 - **Before uninstalling**, a page in the menu of the app's icon and under Permissions gives hope (Quran 39:53) and
   offers help with the reason. Uninstalling is always one tap away, and the answer isn't kept.
-- **Turning protection off** in the app shows five prayers first, 3 to 5 seconds each, which gives a weak moment time to pass.
+- **Turning protection off** in the app shows five prayers first, read at the user's own pace, which gives a weak moment time to pass.
 - **Waiting time** is optional. Whatever weakens protection, such as turning it off, then happens only
   after 1 hour, 12 hours, 1 day or 3 days, and can be cancelled until then. Making protection stronger
   works at once. Five prayers end a wait early. Whoever switched that

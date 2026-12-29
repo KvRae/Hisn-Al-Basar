@@ -34,7 +34,7 @@ import com.kvrae.hisn.ui.theme.OnDeep
 @Composable
 fun StepsPage(
     done: Int, of: Int, confirm: String, onConfirm: () -> Unit, onKeep: () -> Unit,
-    step: @Composable () -> Unit,
+    next: @Composable () -> Unit = {}, step: @Composable () -> Unit,
 ) = Column(
     Modifier.fillMaxSize().background(Deep).systemBarsPadding().padding(24.dp),
     verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -48,6 +48,8 @@ fun StepsPage(
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally
     ) { if (done < of) step() else Decide() }
+    // Not where the last button appears, so that a double tap can't decide anything.
+    if (done < of) next()
     MainButton(stringResource(R.string.waiting_keep), bright = true, onClick = onKeep)
     // Keeps its place from the start, so that the other button doesn't move under a finger.
     Column(Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
