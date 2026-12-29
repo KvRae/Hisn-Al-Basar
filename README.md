@@ -15,7 +15,7 @@ adults who want help with self-control, and for parents.
 - **App lock** keeps the app closed for 30 seconds after a detection, or for 5 minutes after
   three detections within 10 minutes.
 - **Site blocking** filters adult sites in every app and browser through a local, DNS-only VPN. It also
-  turns on safe search, and Restricted Mode on YouTube.
+  turns on safe search on Google, Bing and others, and Restricted Mode on YouTube.
 - **Alerts** warn you when screen protection has stopped and link to the setting that turns it
   back on.
 - **Banking support** covers apps that refuse to run beside an accessibility service: 5-minute
@@ -64,8 +64,9 @@ instead. It was called Faraj until December 2026.
 
 The VPN receives DNS lookups only; other traffic goes out directly. During a banking break it takes in
 the traffic of every app except the chosen one and Google Play services, and drops it unread. Lookups are checked against
-a bundled list of hashed domain names and a few adult endings and keywords. The rest go to
-Cloudflare for Families over encrypted DNS (DoH), which filters again.
+a bundled list of hashed domain names and a few adult endings and keywords. The rest are
+looked up in the phone's own network, as they would be without Hisn. Safe search works by answering with the address of the
+search engine's own safe version.
 
 ## Status
 
@@ -100,7 +101,8 @@ Cloudflare for Families over encrypted DNS (DoH), which filters again.
 - On Android 7 to 10, screen capture must be allowed again after every restart.
 - Some phones stop background apps. Setup links to the battery and, on Xiaomi phones, autostart settings.
 - Another VPN can't run at the same time as site blocking. A Private DNS server chosen in
-  Android's settings bypasses it, as can apps with their own encrypted DNS that isn't on the block list.
+  Android's settings bypasses it, as can browsers with their own VPN, and apps with their own encrypted DNS that isn't on the block list.
+- An adult site that isn't on the list opens. The screen check is what is left then.
 
 ## Privacy
 
@@ -109,8 +111,8 @@ Cloudflare for Families over encrypted DNS (DoH), which filters again.
 - Words on the screen are only read with a separate consent. They are compared with a short list on the phone and
   forgotten: never saved, logged or sent. Password fields and the field being typed in are not read.
 - Recent scan results (app name, time and result, no images) are kept in memory only.
-- When site blocking is on, the names of the sites and services that the phone contacts are sent, encrypted, to
-  Cloudflare, except those blocked on the phone. Hisn doesn't log them and can't see page contents.
+- When site blocking is on, site names are checked on the phone. Those that aren't blocked are looked up by the
+  phone's own network, as without Hisn. Hisn sends them to nobody else, doesn't log them and can't see page contents.
 - Hisn has no account, ads, analytics or server of its own.
 - The models and what they run on are part of the app. Nothing about their use is sent to Google or anybody else.
 - Settings, including the list of never-scanned apps, are stored on the phone only and are left out of backups.
@@ -186,7 +188,6 @@ The source list changes over time, so the result will differ from the committed 
 - Font: [Readex Pro](https://github.com/ThomasJockin/readexpro), SIL Open Font License 1.1
 - Verses (Quran 24:30 at the start and on the cover, 4:28 with the waiting time and while an app rests, 19:59 before site blocking is turned off, 39:53 before uninstalling) and prayers: set in [Amiri Quran](https://github.com/aliftype/amiri), SIL Open Font License 1.1
 - Logo lettering: [Noto Nastaliq Urdu](https://github.com/notofonts/nastaliq), SIL Open Font License 1.1
-- HTTP client: [OkHttp](https://github.com/square/okhttp), Apache 2.0
 
 See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for details, and
 [CONTRIBUTING.md](CONTRIBUTING.md) to help.

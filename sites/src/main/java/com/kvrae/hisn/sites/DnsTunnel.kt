@@ -2,7 +2,6 @@ package com.kvrae.hisn.sites
 
 import android.content.Context
 import android.net.ConnectivityManager
-import android.net.Network
 import android.os.ParcelFileDescriptor
 import android.system.ErrnoException
 import android.system.Os
@@ -15,7 +14,7 @@ import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Reads DNS queries from the VPN interface on its own thread and writes back the answers.
- * [onUnreachable] reports whether the filter can be reached; [onFailure] means the tunnel broke.
+ * [onUnreachable] reports whether names can be looked up; [onFailure] means the tunnel broke.
  */
 class DnsTunnel(
     context: Context,
@@ -23,26 +22,21 @@ class DnsTunnel(
     private val onUnreachable: (Boolean) -> Unit,
     private val onFailure: () -> Unit,
 ) {
-    private val resolver = FamilyResolver()
+    private val resolver = PhoneResolver(context.getSystemService(ConnectivityManager::class.java))
     private val answerer =
         DnsAnswerer(Rules(BlockList.read(context.assets.open("blocklist.bin"))), resolver, ::track)
     private val stopPipe = Os.pipe()
     private val failures = AtomicInteger()
     private val writeLock = Any()
     private var closed = false // guarded by writeLock
-    private val connectivity = context.getSystemService(ConnectivityManager::class.java)
-    private val networkCallback = object : ConnectivityManager.NetworkCallback() {
-        override fun onAvailable(network: Network) = resolver.onNetworkChanged()
-    }
     private val thread = Thread(::run, "hisn-dns")
 
     fun start() {
-        connectivity.registerDefaultNetworkCallback(networkCallback)
+        resolver.start()
         thread.start()
     }
 
     fun close() {
-        connectivity.unregisterNetworkCallback(networkCallback)
         // Closing a descriptor doesn't wake a waiting thread, so signal it instead.
         Os.close(stopPipe[1])
         thread.join(1_000)
@@ -88,7 +82,7 @@ class DnsTunnel(
         answerer.answer(query) { reply(packet, it) }
     }
 
-    /** Several failures in a row mean this network blocks the filter, or there is no internet. */
+    /** Several failures in a row mean that there is no internet. */
     private fun track(success: Boolean) {
         val unreachable = if (success) {
             failures.set(0)

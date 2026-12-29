@@ -48,7 +48,7 @@ fun SitesPage(sites: SiteBlockingControl, locked: Boolean, onTurnOff: () -> Unit
         Stop(stringResource(R.string.sites_step_filter), stringResource(R.string.sites_step_filter_text))
     }
     Point(stringResource(R.string.sites_private))
-    Point(stringResource(R.string.sites_youtube))
+    Point(stringResource(R.string.sites_safe_search))
     Point(stringResource(R.string.sites_one_vpn), good = false)
 
     if (!sites.wanted) {

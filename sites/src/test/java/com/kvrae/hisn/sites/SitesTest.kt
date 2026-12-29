@@ -20,7 +20,7 @@ class SitesTest {
 
     @Test fun allowsOrdinarySites() {
         for (host in listOf(
-            "example.com", "essex.gov.uk", "www.google.com", "reddit.com", "i.redd.it", "instagram.com",
+            "example.com", "essex.gov.uk", "mail.google.com", "reddit.com", "i.redd.it", "instagram.com",
             "web.whatsapp.com", "en.wikipedia.org", "x.com", "github.com", "play.googleapis.com",
             "islamqa.info", "quran.com", "aljazeera.net", "bbc.co.uk", "blogspot.com", "com",
         )) assertEquals(host, Decision.Allow, rules.decide(host))
@@ -28,6 +28,11 @@ class SitesTest {
 
     @Test fun forcesSafeVersionsAndStopsOtherResolvers() {
         assertEquals(Decision.SafeVersion("restrictmoderate.youtube.com"), rules.decide("www.youtube.com"))
+        for (host in listOf("www.google.com", "www.google.tn", "www.google.com.sa", "www.google.co.uk"))
+            assertEquals(host, Decision.SafeVersion("forcesafesearch.google.com"), rules.decide(host))
+        assertEquals(Decision.SafeVersion("strict.bing.com"), rules.decide("www.bing.com"))
+        for (host in listOf("mail.google.com", "www.google.example.com", "accounts.google.com"))
+            assertEquals(host, Decision.Allow, rules.decide(host))
         assertEquals(Decision.Block, rules.decide("chrome.cloudflare-dns.com"))
         assertEquals(Decision.Block, rules.decide("use-application-dns.net"))
     }

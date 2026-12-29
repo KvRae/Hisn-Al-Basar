@@ -44,7 +44,7 @@
     <string name="setup_finish">إكمال الإعداد</string>
     <string name="sites_stopped">حجب المواقع لا يعمل. ربما حلّ محله VPN آخر.</string>
     <string name="sites_turn_on">تفعيل من جديد</string>
-    <string name="sites_unreachable">تعذّر الوصول إلى مرشّح المواقع. تحقّق من اتصالك بالإنترنت، فبعض الشبكات تحجبه.</string>
+    <string name="sites_unreachable">تعذّر البحث عن عناوين المواقع. تحقّق من اتصالك بالإنترنت.</string>
     <string name="sites_private_dns">نظام أسماء النطاقات الخاص (Private DNS) مفعّل في إعدادات أندرويد ويتجاوز حجب المواقع. أوقفه أو اجعله تلقائيًا.</string>
     <string name="setup_notifications_title">تنبيه إذا توقفت الحماية</string>
     <string name="setup_notifications_body">اسمح بالإشعارات ليخبرك «حصن» عندما تتوقف الحماية ويساعدك على إعادتها.</string>
@@ -108,10 +108,10 @@
     <string name="sites_step_phone_text">عند فتح رابط مثلًا</string>
     <string name="sites_step_hisn">«حصن» يراجع قائمة الحجب</string>
     <string name="sites_step_hisn_text">على هذا الهاتف</string>
-    <string name="sites_step_filter">المرشّح العائلي من Cloudflare يفحص الباقي</string>
-    <string name="sites_step_filter_text">يصله اسم الموقع أو الخدمة مشفّرًا، ويفعّل البحث الآمن</string>
+    <string name="sites_step_filter">مزوّد الإنترنت يفتح بقية المواقع</string>
+    <string name="sites_step_filter_text">كما يحدث دون «حصن» تمامًا. لا يرسل «حصن» أسماء المواقع إلى أي جهة أخرى</string>
     <string name="sites_private">لا يحفظ «حصن» هذه الأسماء ولا يرى الصفحات التي تفتحها</string>
-    <string name="sites_youtube">ينتقل YouTube إلى وضع تقييد المحتوى</string>
+    <string name="sites_safe_search">يُفعَّل البحث الآمن في Google وBing، ووضع تقييد المحتوى في YouTube</string>
     <string name="sites_one_vpn">لا يمكن تشغيل VPN آخر في الوقت نفسه</string>
     <string name="sites_next">بعد موافقتك سيطلب أندرويد الإذن بإعداد اتصال VPN.</string>
     <string name="sites_accept">أوافق، احجب هذه المواقع</string>
