@@ -1,7 +1,7 @@
 # Permissions, one by one
 
-Taken from the merged release manifest of `develop` on 29 December 2026, before the store and direct builds were
-split. Check it again on the final store build (see step 2 of the checklist).
+Compared with the merged release manifest of the store build on 29 December 2026: the permissions are the same. Check
+it again on the final store build (see step 2 of the checklist).
 
 **None of these gives access to contacts, location, camera, microphone, messages, calls or files.** Only
 notifications bring up Android's ordinary permission question. AppGallery shows its "Privacy description" area only
