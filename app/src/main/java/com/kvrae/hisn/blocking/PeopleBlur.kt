@@ -35,6 +35,10 @@ class PeopleBlur(service: AccessibilityService) {
     var isVeiled = false
         private set
 
+    /** The whole app is hidden, because it may show something sexual. */
+    var isHidden = false
+        private set
+
     /** Returns true if [app] needs a new look once it stops. */
     fun onScroll(app: String): Boolean {
         if (app != blurredApp) return false
@@ -48,7 +52,7 @@ class PeopleBlur(service: AccessibilityService) {
     }
 
     private fun veil() {
-        if (isVeiled) return
+        if (isVeiled || isHidden) return
         if (isSupported) overlay?.veil()
         isVeiled = true
         Log.d(TAG, "Blurred everything")
@@ -58,12 +62,24 @@ class PeopleBlur(service: AccessibilityService) {
         if (isSupported) overlay?.onWindowsChanged()
     }
 
+    /** Hides all of [app] behind a blurred copy of [frame] until the next [update] or [clear]. */
+    suspend fun hideAll(frame: Bitmap, app: String) {
+        if (!isSupported) return
+        val whole = Region(0, 0, frame.width, frame.height)
+        val cover = withContext(Dispatchers.Default) { BlurPatch.of(frame, whole, stays = true) }
+        overlay?.cover(cover)
+        blurredApp = app
+        if (!isHidden) Log.d(TAG, "Hid everything")
+        isHidden = true
+    }
+
     /** Finds the [target] people in [frame] and covers them, if [app] is still showing by then. */
     suspend fun update(
         frame: Bitmap, capturedAt: Long, app: String, target: BlurTarget, isStillShowing: () -> Boolean
     ) {
         if (isVeiled && isMoving(app, capturedAt)) return
         lastLook = capturedAt
+        isHidden = false
         val start = SystemClock.elapsedRealtime()
         val people = ScanEngine.findPeople(frame, target) ?: return clear()
         val whole = Region(0, 0, frame.width, frame.height)
@@ -94,9 +110,9 @@ class PeopleBlur(service: AccessibilityService) {
     private fun isMoving(app: String, capturedAt: Long) =
         app == blurredApp && !scrolling.isStill(capturedAt)
 
-    /** For when the app can't be captured without our blur, so [update] can't end the veil. */
+    /** For when the app can't be captured without our blur, so [update] can't uncover it. */
     fun clearOnceStill(capturedAt: Long) {
-        if (isVeiled && scrolling.isStill(capturedAt)) clear()
+        if ((isVeiled || isHidden) && scrolling.isStill(capturedAt)) clear()
     }
 
     /** Patches must not stay behind when another app opens. */
@@ -110,6 +126,7 @@ class PeopleBlur(service: AccessibilityService) {
         blurredApp = null
         hasPeople = false
         isVeiled = false
+        isHidden = false
     }
 
     private val Region.centreX get() = (left + right) / 2
