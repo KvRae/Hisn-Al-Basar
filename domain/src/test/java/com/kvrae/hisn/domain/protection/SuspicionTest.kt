@@ -1,0 +1,71 @@
+package com.kvrae.hisn.domain.protection
+
+import com.kvrae.hisn.domain.detection.Strictness
+import com.kvrae.hisn.domain.protection.Verdict.ALLOW
+import com.kvrae.hisn.domain.protection.Verdict.CLOSE
+import com.kvrae.hisn.domain.protection.Verdict.LOOK_AGAIN
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class SuspicionTest {
+    private val suspicion = Suspicion(memoryMs = 10_000)
+
+    private fun look(opinion: Float, at: Long, app: String = "a") =
+        suspicion.judge(app, opinion, Strictness.STRICT, at)
+
+    @Test fun oneCertainLookCloses() = assertEquals(CLOSE, look(.95f, 0))
+
+    @Test fun aStillPictureClosesAtTheSecondLook() {
+        assertEquals(LOOK_AGAIN, look(.75f, 0))
+        assertEquals(CLOSE, look(.75f, 500))
+    }
+
+    @Test fun aLowerFrameInAVideoDoesNotStartOver() {
+        assertEquals(LOOK_AGAIN, look(.75f, 0))
+        assertEquals(LOOK_AGAIN, look(.6f, 500))
+        assertEquals(ALLOW, look(.1f, 1_000))
+        assertEquals(CLOSE, look(.78f, 1_500))
+    }
+
+    @Test fun oneHitIsForgottenAfterAWhile() {
+        look(.75f, 0)
+        assertEquals(LOOK_AGAIN, look(.75f, 10_001))
+    }
+
+    @Test fun worryingLooksAloneNeverClose() {
+        for (i in 0..20L) assertEquals(LOOK_AGAIN, look(.65f, i * 500))
+        assertTrue(suspicion.isUrgent)
+        assertEquals(ALLOW, look(.2f, 11_000))
+        assertFalse(suspicion.isUrgent)
+    }
+
+    @Test fun theAppIsHiddenFromTheFirstHitUntilItLooksSafe() {
+        look(.65f, 0)
+        assertFalse(suspicion.mustHide(0))
+        look(.75f, 500)
+        assertTrue(suspicion.mustHide(500))
+        look(.6f, 1_000)
+        assertTrue(suspicion.mustHide(1_000))
+        look(.1f, 1_500)
+        assertFalse(suspicion.mustHide(1_500))
+    }
+
+    @Test fun aPausedVideoIsNotHiddenForever() {
+        look(.75f, 0)
+        look(.6f, 500)
+        assertFalse(suspicion.mustHide(10_001))
+    }
+
+    @Test fun anotherAppStartsFresh() {
+        look(.75f, 0)
+        assertEquals(LOOK_AGAIN, look(.75f, 500, app = "b"))
+        assertEquals(LOOK_AGAIN, look(.75f, 1_000))
+    }
+
+    @Test fun closingStartsFresh() {
+        look(.95f, 0)
+        assertEquals(LOOK_AGAIN, look(.75f, 500))
+    }
+}

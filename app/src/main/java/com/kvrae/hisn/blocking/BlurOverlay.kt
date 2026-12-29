@@ -77,6 +77,12 @@ class BlurOverlay(private val service: AccessibilityService) {
         afterOverlap { view?.draw(emptyList(), moved) }
     }
 
+    /** Hides everything behind [cover], much more strongly than [veil], until the next [show]. */
+    fun cover(cover: BlurPatch) {
+        handler.removeCallbacksAndMessages(null)
+        draw(listOf(cover), moved)
+    }
+
     /** Moves the patches along with the page, which is [now] there and about to go [ahead]. */
     fun moveTo(now: Shift, ahead: Shift) {
         moved = now
@@ -197,7 +203,7 @@ class BlurOverlay(private val service: AccessibilityService) {
             keyboard?.let(canvas::clipOutRect)
             val way = moved - madeAt
             for (patch in patches) {
-                val area = patch.region.after(way)
+                val area = if (patch.stays) patch.region.toRectF() else patch.region.after(way)
                 val corner = minOf(area.width(), area.height()) / CORNER
                 shape.rewind()
                 shape.addRoundRect(area, corner, corner, Path.Direction.CW)
@@ -208,6 +214,8 @@ class BlurOverlay(private val service: AccessibilityService) {
             }
         }
     }
+
+    private fun Region.toRectF() = RectF(left.toFloat(), top.toFloat(), right.toFloat(), bottom.toFloat())
 
     /** Where a patch belongs after the page went [way]. It reaches ahead, to where the page is by then. */
     private fun Region.after(way: Shift): RectF {

@@ -10,6 +10,13 @@ class ScanRegionsTest {
         assertEquals(2, scanRegions(720, 1600, false).count { it.overlaps(changed) })
     }
 
+    @Test fun aVideoInAPageIsScannedByItself() {
+        val video = Region(0, 400, 720, 805)
+        assertEquals(video, movingPicture(video, 720, 1600))
+        assertEquals(null, movingPicture(Region(600, 100, 700, 200), 720, 1600))
+        assertEquals(null, movingPicture(Region(0, 0, 720, 1600), 720, 1600))
+    }
+
     @Test fun regionsCoverWholeScreen() {
         for ((w, h) in listOf(1080 to 2400, 2400 to 1080, 540 to 541, 500 to 500, 1 to 3)) {
             for (thorough in listOf(false, true)) {

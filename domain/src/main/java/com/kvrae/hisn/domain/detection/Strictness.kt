@@ -12,10 +12,16 @@ enum class Strictness(private val limit: Float) {
         /** The model rarely says more than 0.95, even about clear cases. */
         private const val CERTAIN = 0.90f
 
+        /** Too little to close an app, but in a video the next frame may show more. */
+        private const val WORRYING = 0.45f
+
         /**
          * Whether one look is enough. Half-drawn frames of an opening app can look unsafe, so a
          * less certain detection needs a second frame.
          */
         fun isCertain(opinion: Float): Boolean = opinion >= CERTAIN
+
+        /** Whether to look again at once. */
+        fun isWorrying(opinion: Float): Boolean = opinion >= WORRYING
     }
 }

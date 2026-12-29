@@ -44,12 +44,15 @@ instead. It was called Faraj until December 2026.
 2. It takes a screenshot (Android 11 and later) or reads a frame from screen capture
    (Android 7 to 10). Only the areas that changed since the last safe frame are scanned.
 3. The frame is split into overlapping areas, since shrinking a whole screen to the model's
-   224 × 224 input would hide small pictures.
+   224 × 224 input would hide small pictures. A video that plays in a page is also scanned by itself.
 4. [LiteRT](https://ai.google.dev/edge/litert), supplied by Google Play services, scores each area on the GPU, or on the CPU if the
    GPU isn't available. This quick model takes many ordinary people for porn, so it only picks what to look at.
 5. A second, slower model judges the four most suspicious areas. The app closes only if that one agrees.
-6. A clear detection acts at once. A less certain one needs a second frame, because half-drawn frames
-   of an opening app can look unsafe.
+6. A clear detection acts at once. A less certain one needs a second frame within 10 seconds, because
+   half-drawn frames of an opening app can look unsafe. The frames in between don't have to agree, since
+   the scores of a video rise and fall.
+7. From the first such detection on, Hisn looks again without a pause. On Android 14 and later the whole
+   app is hidden behind a strong blur until that is settled.
 
 ### Site blocking
 
