@@ -1,6 +1,6 @@
 package com.kvrae.hisn.domain.waiting
 
-/** What a waiting change is about. The names are stored, so don't rename them. */
+/** What a waiting change is about. The names are stored, so don't rename them. WAIT and PRAYERS only come from older versions. */
 enum class Choice { PROTECTION, STRICTNESS, THOROUGH, BLUR, TRUSTED_APP, SITES, WAIT, PRAYERS, TEXT }
 
 /**

@@ -16,8 +16,13 @@ object WaitingTime {
     private const val HOUR_MS = 60 * 60_000L
     private const val BLUR_OFF = "OFF"
 
-    /** The settings after the user changed [old] into [new]; the weaker parts are left waiting. */
-    fun guard(old: Settings, new: Settings, now: Long): Settings {
+    /** The wait itself can only be changed while protection is off, and then at once. */
+    fun isLocked(settings: Settings) = settings.enabled
+
+    /** The settings after the user changed [old] into [wanted]; the weaker parts are left waiting. */
+    fun guard(old: Settings, wanted: Settings, now: Long): Settings {
+        val new = if (!isLocked(old)) wanted
+        else wanted.copy(waitHours = old.waitHours, prayersEndWait = old.prayersEndWait)
         if (old.waitHours == 0) return new
         val weaker = weakerParts(old, new)
         val applied = weaker.fold(new) { settings, (choice, _) -> settings.keep(choice, old) }
@@ -69,8 +74,6 @@ object WaitingTime {
             }
         }
         (new.trustedApps - old.trustedApps).forEach { add(Choice.TRUSTED_APP to it) }
-        if (new.waitHours < old.waitHours) add(Choice.WAIT to new.waitHours.toString())
-        if (new.prayersEndWait && !old.prayersEndWait) add(Choice.PRAYERS to "")
     }
 
     private fun Settings.keep(choice: Choice, old: Settings) = when (choice) {

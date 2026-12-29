@@ -26,7 +26,8 @@ adults who want help with self-control, and for parents.
 - **Waiting time** is optional. Whatever weakens protection, such as turning it off, then happens only
   after 1 hour, 12 hours, 1 day or 3 days, and can be cancelled until then. Making protection stronger
   works at once. Five prayers end a wait early. Whoever switched that
-  off can still end it with 100 istighfar, one tap each.
+  off can still end it with 100 istighfar, one tap each. The waiting time itself can only be
+  changed while protection is off.
 
 Three strictness levels and an optional, slower check for small images are available in the app.
 

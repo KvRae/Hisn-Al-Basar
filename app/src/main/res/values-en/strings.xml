@@ -247,4 +247,11 @@
     <string name="istighfar_count">%1$d / %2$d</string>
     <string name="prayers_next">Next</string>
     <string name="prayers_finish">Finish</string>
+    <string name="wait_locked">Protection is on, so these settings are locked. To change them, first turn protection off on Home.</string>
+    <string name="wait_will_lock">Choose calmly before you save: while protection is on, these settings are locked, and you can only change them after turning protection off.</string>
+    <string name="wait_save">Save</string>
+    <string name="wait_save_question">Save the waiting time?</string>
+    <string name="wait_save_text">Once protection is on, these settings are locked. Turning protection off or down will then take a wait of %1$s, or %2$s to end the wait.</string>
+    <string name="wait_out_prayers">five prayers</string>
+    <string name="wait_out_istighfar">100 istighfar</string>
 </resources>

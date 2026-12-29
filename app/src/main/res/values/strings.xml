@@ -262,4 +262,11 @@
     <string name="wait_end_istighfar">إنهاء الانتظار الآن بمئة استغفار</string>
     <string name="prayers_next">التالي</string>
     <string name="prayers_finish">إنهاء الأدعية</string>
+    <string name="wait_locked">الحماية مفعّلة، لذلك هذه الإعدادات مقفلة. لتغييرها، أوقف الحماية أولًا من الصفحة الرئيسية.</string>
+    <string name="wait_will_lock">اختر بهدوء قبل الحفظ: عندما تكون الحماية مفعّلة، تُقفل هذه الإعدادات، ولا يمكنك تغييرها إلا بعد إيقاف الحماية.</string>
+    <string name="wait_save">حفظ</string>
+    <string name="wait_save_question">هل تحفظ وقت الانتظار؟</string>
+    <string name="wait_save_text">بعد تفعيل الحماية تُقفل هذه الإعدادات. إيقاف الحماية أو تخفيفها سيحتاج إلى الانتظار: %1$s، أو إلى %2$s لإنهاء الانتظار.</string>
+    <string name="wait_out_prayers">قراءة خمسة أدعية</string>
+    <string name="wait_out_istighfar">مئة استغفار</string>
 </resources>
