@@ -183,8 +183,8 @@ The source list changes over time, so the result will differ from the committed 
 
 - Detection models: [GantMan/nsfw_model](https://github.com/GantMan/nsfw_model) 1.2.0, MIT, and
   [Marqo/nsfw-image-detection-384](https://huggingface.co/Marqo/nsfw-image-detection-384), Apache 2.0
-- Blocklist: derived from [StevenBlack/hosts](https://github.com/StevenBlack/hosts), MIT. That list
-  merges other sources whose licences have not been reviewed yet.
+- Blocklist: derived from [StevenBlack/hosts](https://github.com/StevenBlack/hosts), MIT, which
+  merges lists under MIT and CC BY 4.0
 - Font: [Readex Pro](https://github.com/ThomasJockin/readexpro), SIL Open Font License 1.1
 - Verses (Quran 24:30 at the start and on the cover, 4:28 with the waiting time and while an app rests, 19:59 before site blocking is turned off, 39:53 before uninstalling) and prayers: set in [Amiri Quran](https://github.com/aliftype/amiri), SIL Open Font License 1.1
 - Logo lettering: [Noto Nastaliq Urdu](https://github.com/notofonts/nastaliq), SIL Open Font License 1.1

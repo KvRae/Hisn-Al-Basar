@@ -9,7 +9,9 @@
 - Licence: MIT, Copyright (c) 2020 The nsfw_model Developers
 - Full text: [`app/src/main/assets/licenses/nsfw_model.txt`](app/src/main/assets/licenses/nsfw_model.txt)
 
-The upstream licence notes that the project also contains third-party material under other licences.
+The upstream licence notes that the project also contains third-party material under other licences. Its
+[history](https://github.com/GantMan/nsfw_model/commit/b5ac1ed) says what is meant: training code copied from
+TensorFlow. Hisn contains only the trained model, not that code.
 
 ### Second opinion model
 
@@ -85,8 +87,16 @@ The upstream licence notes that the project also contains third-party material u
 - Licence of that repository: MIT, Copyright © 2026 Steven Black
 - Full text: [`sites/src/main/assets/licenses/stevenblack_hosts.txt`](sites/src/main/assets/licenses/stevenblack_hosts.txt)
 
-**Not yet reviewed:** the list is itself merged from other sources. Their individual
-licences have not been checked.
+That list is merged from these, checked on 2026-12-29. Only hashes of the names are included, names inside
+another listed name were dropped, and a few large shared services were taken out.
+
+| Source | Licence |
+| --- | --- |
+| [Sinfonietta/hostfiles](https://github.com/Sinfonietta/hostfiles), pornography and snuff | MIT, Copyright (c) 2016 Sinfonietta |
+| [Clefspeare13/pornhosts](https://github.com/Clefspeare13/pornhosts), as kept by StevenBlack/hosts | MIT, as the file itself says. GitHub has blocked the original project since 2021 |
+| [bigdargon/hostsVN](https://github.com/bigdargon/hostsVN), adult | MIT, Copyright (c) 2026 BigDargon |
+| [tiuxo/hosts](https://github.com/tiuxo/hosts), porn | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [brijrajparmar27/host-sources](https://github.com/brijrajparmar27/host-sources), adult | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) according to StevenBlack/hosts. The project itself names no licence |
 
 ### Test picture
 
@@ -102,7 +112,8 @@ licences have not been checked.
 ## Libraries downloaded by the build
 
 Main direct dependencies, with the licence each one declares. Versions are in
-`gradle/libs.versions.toml`. This is not a complete list of transitive dependencies.
+`gradle/libs.versions.toml`. This is not a complete list of transitive dependencies. LiteRT also asks for Google
+Play libraries, which have their own terms; the build leaves them out.
 
 | Library | Licence |
 | --- | --- |

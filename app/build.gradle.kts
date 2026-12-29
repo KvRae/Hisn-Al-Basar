@@ -47,6 +47,13 @@ android {
     }
 }
 
+// Nothing of Google may run in Hisn, also not because a library brings it along: LiteRT does, to download
+// models. A library that really needs them doesn't build.
+configurations.configureEach {
+    exclude(group = "com.google.android.gms")
+    exclude(group = "com.google.android.play")
+}
+
 dependencies {
     implementation(project(":domain"))
     implementation(project(":sites"))
