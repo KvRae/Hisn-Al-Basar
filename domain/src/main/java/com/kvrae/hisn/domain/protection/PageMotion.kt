@@ -8,6 +8,8 @@ data class Shift(val x: Int, val y: Int) {
     operator fun plus(other: Shift) = Shift(x + other.x, y + other.y)
     operator fun minus(other: Shift) = Shift(x - other.x, y - other.y)
 
+    fun halfwayTo(other: Shift) = Shift((x + other.x) / 2, (y + other.y) / 2)
+
     companion object {
         val NONE = Shift(0, 0)
 
@@ -52,6 +54,18 @@ class PageMotion {
         val (before, from) = places.lastOrNull { it.first <= time - SPEED_MS } ?: return Shift.NONE
         val way = place - from
         return Shift((way.x * ms / (time - before)).toInt(), (way.y * ms / (time - before)).toInt())
+    }
+
+    /**
+     * Lists give a thing that left the screen a new place at the other end, for something else. It then
+     * seems to leap by more than [limit] against the way the page goes.
+     */
+    @Synchronized
+    fun isLeapBack(place: Shift, limit: Int): Boolean {
+        val speed = ahead(SPEED_MS)
+        val leap = place - now
+        return leap.y * speed.y.toLong() < 0 && abs(leap.y) > limit ||
+            leap.x * speed.x.toLong() < 0 && abs(leap.x) > limit
     }
 
     /** Where the page is by [time], if it went on at the same speed since we last knew. */
