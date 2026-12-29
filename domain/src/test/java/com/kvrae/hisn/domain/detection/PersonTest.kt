@@ -101,4 +101,9 @@ class PersonTest {
         assertTrue(BlurTarget.EVERYONE.includes(someone(null)))
         for (target in listOf(BlurTarget.WOMEN, BlurTarget.MEN)) assertFalse(target.includes(someone(null)))
     }
+
+    @Test fun womenAndMenAreChosenOneByOne() {
+        for (target in BlurTarget.entries) assertEquals(target, BlurTarget.of(target.women, target.men))
+        assertEquals(null, BlurTarget.of(women = false, men = false))
+    }
 }

@@ -89,8 +89,15 @@
     <string name="sites_off">غير محجوبة</string>
     <string name="thorough_text">تشمل الصور المصغّرة، لكن الفحص أبطأ.</string>
     <string name="people_title">موّه الأشخاص وأبقِ التطبيق مفتوحًا</string>
-    <string name="people_explanation">يغطي «حصن» الأشخاص في الصور بدل أن يغلق التطبيق.</string>
-    <string name="whose_pictures">صور من؟</string>
+    <string name="people_explanation">يغطي «حصن» الأشخاص في الصور العادية ويبقى التطبيق مفتوحًا. أما الصور غير اللائقة فتُحجب دائمًا.</string>
+    <string name="blur_tap">اضغط على الصورة التي تريد تمويهها</string>
+    <string name="ways_title">ما الفرق بين الحجب والتمويه؟</string>
+    <string name="way_here">%1$s · هذه الصفحة</string>
+    <string name="way_block">الحجب</string>
+    <string name="way_block_text">عند ظهور صورة غير لائقة، يغطي «حصن» الشاشة كلها ويخرجك من التطبيق. يعمل دائمًا ما دامت الحماية مفعّلة.</string>
+    <string name="way_blur">التمويه</string>
+    <string name="way_blur_text">يخفي الأشخاص في الصور العادية، مثل صورة امرأة في منشور، ويبقى التطبيق مفتوحًا. اختياري، ولا يلغي الحجب.</string>
+    <string name="closes_app">يغلق التطبيق · %1$s</string>
     <string name="blur_whole_body">يغطي الجسم كله، لا الوجه فقط</string>
     <string name="blur_moving">يتبع التمويه الأشخاص أثناء التمرير، وقد يتأخر لحظة</string>
     <string name="blur_late">قد تظهر الصور الجديدة لحظة قبل تمويهها</string>

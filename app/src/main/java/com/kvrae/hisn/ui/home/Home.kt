@@ -67,7 +67,7 @@ fun Home(
         CardRow {
             Card(
                 R.drawable.ic_strictness, stringResource(R.string.sexual_images),
-                stringResource(settings.strictness.label), Modifier.weight(1f)
+                stringResource(R.string.closes_app, stringResource(settings.strictness.label)), Modifier.weight(1f)
             ) { onOpen(Place.STRICTNESS) }
             Card(
                 R.drawable.ic_people, stringResource(R.string.people),

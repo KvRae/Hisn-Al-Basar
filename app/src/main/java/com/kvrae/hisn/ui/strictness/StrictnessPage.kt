@@ -9,6 +9,7 @@ import com.kvrae.hisn.ui.common.LockNote
 import com.kvrae.hisn.ui.common.MainButton
 import com.kvrae.hisn.ui.common.Page
 import com.kvrae.hisn.ui.common.ToggleRow
+import com.kvrae.hisn.ui.common.TwoWays
 
 /** How sure Hisn must be before it closes an app. The setup shows it too, and goes on with [onNext]. */
 @Composable
@@ -23,10 +24,11 @@ fun StrictnessPage(
     ToggleRow(
         stringResource(R.string.thorough), settings.thorough, stringResource(R.string.thorough_text), !locked
     ) { on -> update { it.copy(thorough = on) } }
-    if (onNext != null) MainButton(stringResource(R.string.next), onClick = onNext)
     // In the setup, the user has just agreed to it. Null brings the disclosure back, because only that may
     // switch reading on.
-    else ToggleRow(
+    if (onNext == null) ToggleRow(
         stringResource(R.string.read_text), settings.readText == true, stringResource(R.string.read_text_text), !locked
     ) { on -> update { it.copy(readText = if (on) null else false) } }
+    TwoWays(blocking = true)
+    if (onNext != null) MainButton(stringResource(R.string.next), onClick = onNext)
 }
