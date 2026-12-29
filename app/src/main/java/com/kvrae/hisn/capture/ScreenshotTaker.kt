@@ -78,12 +78,17 @@ class ScreenshotTaker(private val service: AccessibilityService) {
                 // Protected windows, such as banking apps, stay black.
                 if (picture == null) canvas.drawRect(bounds, Paint())
                 else {
-                    canvas.drawBitmap(picture, bounds.left.toFloat(), bounds.top.toFloat(), null)
+                    // Sheets and dialogs are captured with their shadow, which is as wide on each side.
+                    val left = bounds.left - shadow(picture.width, bounds.width())
+                    val top = bounds.top - shadow(picture.height, bounds.height())
+                    canvas.drawBitmap(picture, left.toFloat(), top.toFloat(), null)
                     picture.recycle()
                 }
             }
             whole
         }
+
+    private fun shadow(captured: Int, window: Int) = ((captured - window) / 2).coerceAtLeast(0)
 
     private class Shot(val result: ScreenshotResult?, val error: Int = 0) {
         val failed
