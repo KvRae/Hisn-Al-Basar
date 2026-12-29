@@ -1,5 +1,6 @@
 package com.kvrae.hisn.ui.waiting
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -10,10 +11,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,8 +30,8 @@ import com.kvrae.hisn.ui.theme.Deep
 import com.kvrae.hisn.ui.theme.OnDeep
 
 /**
- * Something to do [of] times between wanting to weaken protection and doing it. Nothing happens by
- * itself at the end: the user decides again, and can stay protected at any moment.
+ * Something to do [of] times between wanting to weaken protection and doing it. The user can stay protected
+ * at any moment. If [step] leads to the end, the user decides there again, as counted taps come fast.
  */
 @Composable
 fun StepsPage(
@@ -53,7 +55,10 @@ fun StepsPage(
     MainButton(stringResource(R.string.waiting_keep), bright = true, onClick = onKeep)
     // Keeps its place from the start, so that the other button doesn't move under a finger.
     Column(Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-        if (done >= of) TextButton(onConfirm, Modifier.fillMaxWidth()) { Text(confirm, color = OnDeep) }
+        if (done >= of) OutlinedButton(
+            onConfirm, Modifier.fillMaxWidth(), border = BorderStroke(1.dp, OnDeep.copy(alpha = .5f)),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)
+        ) { Text(confirm) }
     }
 }
 

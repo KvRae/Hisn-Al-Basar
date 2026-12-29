@@ -40,28 +40,36 @@ private const val PRAYERS = 5
 private const val SHORTEST_MS = 1_800L
 private const val LONGEST_MS = 3_000L
 
-/** A few prayers, one after another at the user's own pace, before protection becomes weaker. */
+/**
+ * A few prayers, one after another at the user's own pace, before protection becomes weaker. The button after
+ * the last one says what it does and does it: with another question there, people stayed protected by mistake.
+ */
 @Composable
 fun PrayersPage(confirm: String, onConfirm: () -> Unit, onKeep: () -> Unit) {
     // Not saved: whoever leaves the page starts again.
     val prayers = remember { Dua.entries.shuffled().take(PRAYERS) }
     var prayed by remember { mutableIntStateOf(0) }
     var written by remember(prayed) { mutableStateOf(false) }
+    val last = prayed == PRAYERS - 1
     StepsPage(
         prayed, PRAYERS, confirm, onConfirm, onKeep,
-        next = { Next(written, last = prayed == PRAYERS - 1) { prayed++ } }
+        next = {
+            Next(if (last) confirm else stringResource(R.string.next), written) {
+                if (last) onConfirm() else prayed++
+            }
+        }
     ) { prayers.getOrNull(prayed)?.let { prayer -> Prayer(prayer) { written = true } } }
 }
 
 /** Keeps its place while the prayer is still being written. */
 @Composable
-private fun Next(written: Boolean, last: Boolean, onNext: () -> Unit) {
+private fun Next(label: String, written: Boolean, onNext: () -> Unit) {
     val alpha by animateFloatAsState(if (written) 1f else 0f, label = "next")
     OutlinedButton(
         onNext, Modifier.fillMaxWidth().alpha(alpha).then(if (written) Modifier else Modifier.clearAndSetSemantics {}),
         enabled = written, border = BorderStroke(1.dp, OnDeep.copy(alpha = .5f)),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White, disabledContentColor = Color.White)
-    ) { Text(stringResource(if (last) R.string.prayers_finish else R.string.prayers_next)) }
+    ) { Text(label) }
 }
 
 @Composable
