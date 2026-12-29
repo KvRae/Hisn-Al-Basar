@@ -1,3 +1,5 @@
+<img src="fastlane/metadata/android/ar/images/icon.png" alt="حصن البصر" width="120">
+
 # Hisn Al-Basar
 
 [![CI](https://github.com/KvRae/Hisn-Al-Basar/actions/workflows/ci.yml/badge.svg)](https://github.com/KvRae/Hisn-Al-Basar/actions/workflows/ci.yml)
