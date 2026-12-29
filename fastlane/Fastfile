@@ -3,7 +3,7 @@ opt_out_usage
 skip_docs
 
 ROOT = File.expand_path("..", FastlaneCore::FastlaneFolder.path)
-%w[version_file changelog store_notes app_gallery].each { |file| require File.join(ROOT, "fastlane", "lib", file) }
+%w[version_file changelog store_notes store_listing app_gallery].each { |file| require File.join(ROOT, "fastlane", "lib", file) }
 
 default_platform(:android)
 
@@ -35,12 +35,13 @@ platform :android do
     check("store", "bundle/storeRelease/app-store-release.aab")
   end
 
-  desc "Upload the built store APK to AppGallery Connect as a draft; submit:true also sends it to review"
+  desc "Upload the built store APK and the store page to AppGallery Connect as a draft; submit:true also sends it to review"
   lane :huawei do |options|
     apk = check("store", "apk/store/release/app-store-release.apk")
+    listing = StoreListing.new(ROOT, VersionFile.new(File.join(ROOT, "version.properties")).code)
     AppGallery
       .new(client_id: ENV["HUAWEI_CLIENT_ID"], client_secret: ENV["HUAWEI_CLIENT_SECRET"], log: UI.method(:message))
-      .upload(apk, package: "com.kvrae.hisn", app_id: ENV["HUAWEI_APP_ID"], submit: options[:submit] == true)
+      .upload(apk, package: "com.kvrae.hisn", app_id: ENV["HUAWEI_APP_ID"], listing: listing, submit: options[:submit] == true)
   rescue AppGallery::Error => e
     UI.user_error!(e.message)
   end

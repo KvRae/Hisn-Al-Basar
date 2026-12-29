@@ -78,7 +78,9 @@ the APK is there.
 - **Public repository, with a reviewer set up as below:** the tag's run waits at "Huawei AppGallery draft". Choose
   **Review deployments** and approve.
 
-**6. Submit it.** In AppGallery Connect, open the draft and check the package. Paste what is new from
+**6. Submit it.** In AppGallery Connect, open the draft and check the package and the store page. Texts,
+what is new, icon, screenshots and the privacy policy come from this repository and replace what was in the draft, so
+change them here and not there. What is new is in
 `fastlane/metadata/android/ar/changelogs/<code>.txt` and `fastlane/metadata/android/en-US/changelogs/<code>.txt`, where
 `<code>` is the `VERSION_CODE` in `version.properties`. Then submit it for review.
 
@@ -142,7 +144,8 @@ have leaked, delete it on the same page and make a new one. When it expires, do 
 1. Create and verify a developer account, and create the app in AppGallery Connect with the package name
    `com.kvrae.hisn`.
 2. Choose the countries for the release. Huawei accepts no package from the API before that.
-3. Fill in the store page. The privacy policy is at <https://kvrae.tech/hisn-al-basar-website/privacy/> (Arabic) and
+3. Choose the category and the other answers in [CHECKLIST.md](../store/huawei/CHECKLIST.md). The upload fills in the texts, the
+   pictures and the English privacy policy. The policy is at <https://kvrae.tech/hisn-al-basar-website/privacy/> (Arabic) and
    <https://kvrae.tech/hisn-al-basar-website/en/privacy/> (English).
 
 The upload tells Huawei that the package isn't meant for mainland China. That needs its own permits; to change it,
@@ -152,7 +155,7 @@ pass `mainland_china: true` in `fastlane/upload_huawei.rb`.
 
 Sign in to AppGallery Connect as the account holder. Open **Users and permissions > API key > Connect API**, the tab
 **API client**, and choose **Create**. Leave the project at **N/A**, or every upload fails with 403. Give it only the role
-**Operations**: by Huawei's documentation it can upload a package but not submit it, so a stolen secret can't publish anything.
+**Operations**: by Huawei's documentation it can upload a package and change the store page but not submit it, so a stolen secret can't publish anything.
 
 Huawei recommends a Service Account there and says that these will replace API clients. In December 2026 its
 documentation named them for only one of the calls that Hisn Al-Basar needs, so the upload uses an API client. If Huawei
@@ -231,7 +234,7 @@ raise the version and release again.
 | --- | --- |
 | `bundle exec fastlane build_direct` | Builds and checks the APK for GitHub |
 | `bundle exec fastlane build_store` | Builds and checks the APK and AAB for the stores |
-| `bundle exec fastlane huawei` | Uploads the built store APK as a draft. Needs the two Huawei values in the shell |
+| `bundle exec fastlane huawei` | Uploads the built store APK and the store page as a draft. Needs the two Huawei values in the shell |
 | `bundle exec fastlane google_play` | Uploads the built AAB as a draft for internal testing. Needs `SUPPLY_JSON_KEY_DATA` in the shell |
 | `bundle exec fastlane huawei submit:true` | Also submits it for review. Needs a client with the role App administrator |
 

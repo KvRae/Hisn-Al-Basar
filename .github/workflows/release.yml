@@ -363,7 +363,7 @@ jobs:
         run: |
           (cd files && sha256sum --check SHA256SUMS)
           ruby fastlane/upload_huawei.rb "files/Hisn-Al-Basar-$NAME-store.apk"
-          echo "The draft is in AppGallery Connect. Look at it there and submit it by hand." >> "$GITHUB_STEP_SUMMARY"
+          echo "The package, texts, icon and screenshots are in the draft in AppGallery Connect. Look at it there and submit it by hand." >> "$GITHUB_STEP_SUMMARY"
 
   google-play:
     name: Google Play draft
