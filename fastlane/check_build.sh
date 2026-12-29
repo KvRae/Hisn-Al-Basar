@@ -44,6 +44,8 @@ found() { grep -aqE "$1" "$work/manifest" || cat "$work"/dex/classes*.dex | grep
 if found 'com\.google\.(android\.(gms|play)|firebase)\.' 'com[/.]google[/.](android[/.](gms|play)|firebase)[/.]'; then
   fail "it holds Google libraries"
 fi
+unzip -Z1 "$file" > "$work/names"
+if grep -iE '(^|/)lib/.*(gms|firebase)[^/]*\.so$' "$work/names"; then fail "it holds native Google libraries"; fi
 
 if [[ $channel == store ]]; then
   if found 'DEVICE_ADMIN|device_admin|com\.kvrae\.hisn\.lock\.' 'android/app/admin/|com/kvrae/hisn/lock/'; then
