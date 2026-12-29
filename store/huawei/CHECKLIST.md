@@ -14,7 +14,7 @@ this repository. They belong only in the console.
 
 | | What | Why |
 | --- | --- | --- |
-| ☐ | **Put a link to the privacy policy in the app**, easy to find, and also on the page where the user agrees | Huawei rules 7.1 and 7.5. On 29 December 2026 the app had no such link. This alone can get it rejected |
+| ☐ **[YOU]** | **Try the privacy links in the final build**: one on the page where the user agrees, one at the bottom of “Permissions”. Try both in Arabic and in English | Huawei rules 7.1 and 7.5 want the policy to be easy to find, and within reach before the user agrees. If a link is missing or leads nowhere, don't submit |
 | ☐ **[YOU]** | **Privacy policy is online** in both languages, and says what the app really does. Open <https://kvrae.tech/hisn-website/privacy/> and <https://kvrae.tech/hisn-website/en/privacy/>. Turn on "Enforce HTTPS" in the Pages settings of the site that owns `kvrae.tech` | Huawei opens the link. On 29 December 2026 the pages were not online yet, and the domain also answered without encryption |
 | ☐ **[YOU]** | **Test the store build on a real Huawei phone**, all the steps in [REVIEWER_NOTES.md](REVIEWER_NOTES.md) | Hisn has only been tested on one phone, with Android 15. Reviews say that Huawei's current phones outside China are based on Android 12, and older ones can have Android 10. The Android 7 to 10 way of checking the screen has never been tried on a phone |
 | ☐ | **Decide what happens after “No thanks”** | Now the app closes. Huawei's rules are against apps that shut out or close on people who refuse. It is safer to let them stay and use site blocking alone |

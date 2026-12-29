@@ -6,6 +6,7 @@ All of this is in the code (`ui/disclosure/Disclosure.kt`, `res/values*/strings.
 
 - A full page explains the use **before** the system's switch: **“To protect you, Hisn has to look at your screen”**.
 - It says what is seen, what is read, what is not read, what Hisn does with the screen, and that nothing is saved or sent.
+- The privacy policy is linked on the same page, and later at the bottom of “Permissions”.
 - The user has to tap **“I agree”**. **“No thanks”** closes the app, and nothing is checked.
 - The system's own description of the service says the same in short.
 - The service is not marked as a tool for people with disabilities (`isAccessibilityTool` is not set). That is right:

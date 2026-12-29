@@ -23,7 +23,7 @@ PLEASE DO NOT LOOK FOR ADULT CONTENT TO TEST IT. These steps are safe.
 1. START
 - The app opens in Arabic with a short verse. Tap the screen to go on.
 - Tap "English" at the top of the welcome page, then "See how it works".
-- The next page explains what the Accessibility Service is used for. Nothing is checked before you agree. Tap "I agree".
+- The next page explains what the Accessibility Service is used for. Nothing is checked before you agree. The privacy policy is linked on this page, and later at the bottom of the "Permissions" tab. Tap "I agree".
 - Choose a level and tap "Next". On Android 14 or later there is one more page, about blurring people.
 - On the waiting time page, tap "Continue without a waiting time", so that turning protection off is quick later.
 

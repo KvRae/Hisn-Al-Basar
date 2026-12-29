@@ -9,7 +9,7 @@ clearly allows them. I also found no rule that names accessibility services or V
 
 | Rule | What it says, in short | Hisn on 29 December 2026 |
 | --- | --- | --- |
-| 7.1, 7.5 | An easy-to-find link to the privacy policy inside the app, available before asking for consent | **Missing.** The app has no link at all |
+| 7.1, 7.5 | An easy-to-find link to the privacy policy inside the app, available before asking for consent | In the app: on the page where the user agrees, and at the bottom of “Permissions”. The policy itself must be online first |
 | 3.1, 3.3 | Works on common Huawei devices | **Never tested on one** |
 
 ## Likely questions
