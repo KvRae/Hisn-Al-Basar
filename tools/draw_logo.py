@@ -2,7 +2,7 @@
 """Draws Hisn's logo from the Noto Nastaliq Urdu font: the letter for the icon, the whole name for the splash.
 
 Usage:
-  pip install fonttools uharfbuzz
+  pip install fonttools uharfbuzz skia-pathops
   draw_logo.py NotoNastaliqUrdu-Bold.ttf app/src/main/res/drawable
 
 Noto Nastaliq Urdu: https://github.com/notofonts/nastaliq, SIL Open Font License 1.1
@@ -10,6 +10,7 @@ Noto Nastaliq Urdu: https://github.com/notofonts/nastaliq, SIL Open Font License
 import sys
 from pathlib import Path
 
+import pathops
 import uharfbuzz as hb
 from fontTools.pens.areaPen import AreaPen
 from fontTools.pens.boundsPen import BoundsPen
@@ -20,7 +21,8 @@ from fontTools.ttLib import TTFont
 
 FONT, OUT = sys.argv[1], Path(sys.argv[2])
 SECOND, SIDE, RISE = 0.66, 0.68, 0.3  # the second line against the first: size, middle from the left, and overlap
-LETTER, WORDS = "\u062d", ("\u062d\u0635\u0646", "\u0627\u0644\u0628\u0635\u0631")
+# The icon is sad, the letter that both words share. Its loop has the shape of an eye.
+LETTER, WORDS = "\u0635", ("\u062d\u0635\u0646", "\u0627\u0644\u0628\u0635\u0631")
 font = TTFont(FONT)
 glyphs = font.getGlyphSet()
 
@@ -76,6 +78,17 @@ def path(shapes, size, box):
     return of
 
 
+def joined(shapes):
+    """One outline around letters that overlap. The opening screen traces it, and seams inside would show."""
+    outline = pathops.Path()
+    for shift, steps in shapes:
+        play(steps, TransformPen(outline.getPen(glyphSet=None), shift))
+    outline.simplify(fix_winding=True, keep_starting_points=False)
+    pen = DecomposingRecordingPen(None)
+    outline.draw(pen)
+    return [((1, 0, 0, 1, 0, 0), pen.value)]
+
+
 def write(name, size, dp, paths):
     body = "".join(f'    <path\n        android:fillColor="{c}"\n        android:pathData="{d}" />\n' for c, d in paths)
     (OUT / f"{name}.xml").write_text(
@@ -87,11 +100,10 @@ def write(name, size, dp, paths):
 
 DAWN, SUN = "#FFB48F", "#FFF3DC"
 letter = contours(LETTER)
-of = path(letter, 108, 44)
+of = path(letter, 108, 46)
 write("ic_launcher_foreground", 108, 108, [(DAWN, of(letter))])
 write("ic_launcher_monochrome", 108, 108, [("#000000", of(letter))])
 write("ic_hisn", 24, 24, [("#FF000000", path(letter, 24, 20)(letter))])
-
 
 
 def moved(shapes, k, x, y):
@@ -110,4 +122,4 @@ name = first + second
 largest = area(max(name, key=lambda o: abs(area(o))))
 marks = [c for c in name if 0 < abs(area(c)) < 0.03 * font["head"].unitsPerEm ** 2 and area(c) * largest > 0]
 of = path(name, 288, 160)
-write("logo_word", 288, 288, [(DAWN, of([c for c in name if c not in marks])), (SUN, of(marks))])
+write("logo_word", 288, 288, [(DAWN, of(joined([c for c in name if c not in marks]))), (SUN, of(marks))])

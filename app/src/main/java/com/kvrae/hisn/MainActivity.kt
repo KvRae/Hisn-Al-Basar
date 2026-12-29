@@ -28,7 +28,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         val leaving = intent.getBooleanExtra(Leaving.EXTRA, false)
         val opening = !leaving && !intent.getBooleanExtra(REOPENED, false)
-        // Our own logo is already in the same place, so a fade would only make it flicker.
+        // Our own page has the same ground, so a fade would only hide the start of the drawing.
         installSplashScreen().setOnExitAnimationListener { it.remove() }
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
