@@ -27,7 +27,7 @@ adults who want help with self-control, and for parents.
 - **Before uninstalling**, a page in the menu of the app's icon and under Permissions gives hope (Quran 39:53) and
   offers help with the reason. Uninstalling is one tap away, unless the strong lock is on, and the answer isn't kept.
 - **Turning protection off** in the app shows five prayers first, read at the user's own pace, which gives a weak moment time to pass.
-- **Locked settings**: while protection is on, no setting can be changed. Turning protection off unlocks them all.
+- **Locked settings**: while protection is on, only the strictness level can be changed. Turning protection off unlocks the rest.
   Site blocking can still be turned on at any time. The setup asks for the important choices before protection starts,
   in the release on GitHub also whether to turn the strong lock on.
 - **Waiting time** is optional. Turning protection off then happens only after 1 hour, 12 hours, 1 day or 3 days,

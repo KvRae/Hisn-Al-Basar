@@ -229,7 +229,7 @@
     <string name="wait_explanation">Decide now, while you’re calm, how long turning protection off has to wait. A weak moment passes, and you’re still protected.</string>
     <string name="wait_how_long">How long to wait</string>
     <string name="wait_weaker">Turning protection off happens only after the wait, and you can change your mind at any time</string>
-    <string name="wait_stronger">All other settings are locked while protection is on</string>
+    <string name="wait_stronger">While protection is on, all settings but the strictness are locked</string>
     <string name="wait_limit">Hisn Al-Basar can’t stop you from turning it off or uninstalling it in Android’s settings. That is always your right</string>
     <string name="wait_start">Turn waiting time on</string>
     <string name="wait_stop">Turn waiting time off</string>
@@ -271,7 +271,7 @@
     <string name="leave_weak">I’m going through a weak moment</string>
     <string name="leave_weak_advice">A weak moment passes, and what you decide in it may not be what you want tomorrow. Put the phone away for ten minutes, make wudu or talk to someone you trust, then decide.</string>
     <string name="leave_blocks">It blocks ordinary things</string>
-    <string name="leave_blocks_advice">You can turn protection off on Home, choose a less strict level and turn it back on. Fewer ordinary pictures are blocked then, and you stay protected.</string>
+    <string name="leave_blocks_advice">You can choose a less strict level on Home, even while protection is on. Fewer ordinary pictures are blocked then, and you stay protected.</string>
     <string name="leave_slow">It slows the phone down or uses battery</string>
     <string name="leave_slow_advice">Blurring pictures of people is extra work for the phone. Turn protection off on Home, turn the blur off and protection back on. Inappropriate images are still blocked without it.</string>
     <string name="leave_bank">I have a problem with my banking app</string>
@@ -285,11 +285,11 @@
     <string name="wait_end_istighfar">End the wait now with 100 istighfar</string>
     <string name="istighfar_count">%1$d / %2$d</string>
     <string name="next">Next</string>
-    <string name="settings_locked">Protection is on, so all settings are locked. To change them, first turn protection off on Home.</string>
-    <string name="settings_will_lock">Choose calmly: while protection is on, all settings are locked, and you can only change them after turning protection off.</string>
+    <string name="settings_locked">Protection is on, so all settings but the strictness are locked. To change them, first turn protection off on Home.</string>
+    <string name="settings_will_lock">Choose calmly: while protection is on, you can only change the strictness. All other settings are locked until you turn protection off.</string>
     <string name="wait_save">Save</string>
     <string name="wait_save_question">Save the waiting time?</string>
-    <string name="wait_save_text">Once protection is on, all settings are locked. Turning protection off will then take a wait of %1$s, or %2$s to end the wait.</string>
+    <string name="wait_save_text">Once protection is on, all settings but the strictness are locked. Turning protection off will then take a wait of %1$s, or %2$s to end the wait.</string>
     <string name="wait_out_prayers">five prayers</string>
     <string name="wait_out_istighfar">100 istighfar</string>
     <string name="wait_skip">Continue without a waiting time</string>
