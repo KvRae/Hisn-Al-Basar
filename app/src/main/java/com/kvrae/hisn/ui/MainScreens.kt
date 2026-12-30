@@ -26,13 +26,11 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kvrae.hisn.capture.ScreenCaptureService
-import com.kvrae.hisn.channel.selfUpdate
 import com.kvrae.hisn.channel.strongLock
 import com.kvrae.hisn.domain.detection.EngineState
 import com.kvrae.hisn.domain.settings.Settings
 import com.kvrae.hisn.domain.setup.SetupStep
 import com.kvrae.hisn.domain.setup.stepsFor
-import com.kvrae.hisn.domain.waiting.Choice
 import com.kvrae.hisn.domain.waiting.WaitingTime
 import com.kvrae.hisn.guard.ComeBack
 import com.kvrae.hisn.setup.SetupScreens
@@ -48,15 +46,11 @@ import com.kvrae.hisn.ui.home.Status
 import com.kvrae.hisn.ui.licences.LicencesPage
 import com.kvrae.hisn.ui.menu.AboutPage
 import com.kvrae.hisn.ui.menu.Menu
-import com.kvrae.hisn.ui.opening.Dua
-import com.kvrae.hisn.ui.opening.WrittenPage
 import com.kvrae.hisn.ui.people.BlurLookPage
 import com.kvrae.hisn.ui.people.PeoplePage
 import com.kvrae.hisn.ui.permissions.PermissionsPage
 import com.kvrae.hisn.ui.setup.SetupFlow
-import com.kvrae.hisn.ui.sites.SitesOffPage
 import com.kvrae.hisn.ui.sites.SitesPage
-import com.kvrae.hisn.ui.sites.rememberSiteBlocking
 import com.kvrae.hisn.ui.strictness.StrictnessPage
 import com.kvrae.hisn.ui.theme.Deep
 import com.kvrae.hisn.ui.waiting.StopPage
@@ -72,12 +66,6 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel, start: Pla
     val wait: WaitViewModel = viewModel()
     var place by rememberSaveable { mutableStateOf(start) }
     val update = { change: (Settings) -> Settings -> viewModel.update(change); Unit }
-    val locked = WaitingTime.isLocked(state.settings)
-    val sites = rememberSiteBlocking(
-        locked = locked,
-        waits = state.settings.waiting.any { it.choice == Choice.SITES },
-        onTurnedOn = { place = Place.DUA },
-    )
     val home = { place = Place.HOME }
     BackHandler(place != Place.HOME) { place = place.parent }
 
@@ -108,8 +96,6 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel, start: Pla
         onClose = { showSetup = false },
     )
 
-    // Not in the middle of a prayer or a wait.
-    if (!place.isCalm) selfUpdate?.Offer()
     val menu = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     val closeMenu = { scope.launch { menu.close() }; Unit }
@@ -127,7 +113,7 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel, start: Pla
             Box {
                 when (shown) {
                     Place.HOME -> Home(
-                        state, if (connecting) null else next, sites.works, viewModel::setLanguage,
+                        state, if (connecting) null else next, viewModel::setLanguage,
                         onFix = { status ->
                             when (status) {
                                 Status.ON_BREAK ->
@@ -153,24 +139,13 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel, start: Pla
                         }
                     }
                     Place.PERMISSIONS ->
-                        PermissionsPage(state, steps, phone, sites, onLeave) { place = Place.SITES }
+                        PermissionsPage(state, steps, phone, onLeave)
                     Place.LICENCES -> LicencesPage(home)
-                    Place.ABOUT -> AboutPage(locked, home)
+                    Place.ABOUT -> AboutPage(home)
                     Place.STRICTNESS -> StrictnessPage(state.settings, update, home)
                     Place.PEOPLE -> PeoplePage(state.settings, update, home, onLook = { place = Place.BLUR_LOOK })
                     Place.BLUR_LOOK -> BlurLookPage(state.settings, update) { place = Place.PEOPLE }
-                    Place.SITES -> SitesPage(sites, locked, onTurnOff = { place = Place.SITES_OFF }, onBack = home)
-                    Place.SITES_OFF -> SitesOffPage(
-                        onTurnOff = {
-                            place = Place.SITES
-                            sites.turnOff()
-                        },
-                        onKeep = { place = Place.SITES },
-                    )
-                    Place.DUA -> {
-                        val dua = rememberSaveable { Dua.entries.random() }
-                        WrittenPage(dua.text, dua.source) { place = Place.SITES }
-                    }
+                    Place.SITES -> SitesPage(state.settings, update, home)
                     Place.BANKING -> {
                         val failed by viewModel.breakFailed.collectAsStateWithLifecycle()
                         BankingPage(state, failed, viewModel::startBreak, update, home)

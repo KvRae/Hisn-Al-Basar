@@ -18,7 +18,7 @@ import com.kvrae.hisn.domain.settings.Settings
 import com.kvrae.hisn.domain.settings.SettingsRepository
 import com.kvrae.hisn.domain.waiting.WaitingTime
 import com.kvrae.hisn.guard.WaitKeeper
-import com.kvrae.hisn.sites.SiteBlocking
+import com.kvrae.hisn.hold.Hold
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -88,11 +88,11 @@ class DashboardViewModel(app: Application) : AndroidViewModel(app) {
     fun startBreak(app: String) {
         viewModelScope.launch {
             _breakFailed.value = false
-            SiteBlocking.holdOthers(getApplication(), app)
-            val held = withTimeoutOrNull(HOLD_TIMEOUT_MS) { SiteBlocking.onlineApp.first { it == app } }
+            Hold.start(getApplication(), app)
+            val held = withTimeoutOrNull(HOLD_TIMEOUT_MS) { Hold.onlineApp.first { it == app } }
             if (held != null) switchOffForBreak()
             else {
-                SiteBlocking.release(getApplication())
+                Hold.release(getApplication())
                 _breakFailed.value = true
             }
         }

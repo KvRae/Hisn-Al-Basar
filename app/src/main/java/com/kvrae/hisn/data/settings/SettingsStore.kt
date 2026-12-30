@@ -41,6 +41,7 @@ class SettingsStore private constructor(context: Context) : SettingsRepository {
             confirmedSteps = prefs.getStringSet("confirmedSteps", null)?.toSet().orEmpty(),
             everStarted = prefs.getBoolean("everStarted", false),
             trustedApps = prefs.getStringSet("trustedApps", null)?.toSet().orEmpty(),
+            ownSites = prefs.getStringSet("ownSites", null)?.toSet().orEmpty(),
             breakStarts = prefs.getStringSet("breakStarts", null).orEmpty()
                 .mapNotNull { it.toLongOrNull() }.toSet(),
             breakUntil = prefs.getLong("breakUntil", 0),
@@ -74,6 +75,7 @@ class SettingsStore private constructor(context: Context) : SettingsRepository {
             putStringSet("confirmedSteps", new.confirmedSteps)
             putBoolean("everStarted", new.everStarted)
             putStringSet("trustedApps", new.trustedApps)
+            putStringSet("ownSites", new.ownSites)
             putStringSet("breakStarts", new.breakStarts.map { it.toString() }.toSet())
             putLong("breakUntil", new.breakUntil)
             putInt("waitHours", new.waitHours)

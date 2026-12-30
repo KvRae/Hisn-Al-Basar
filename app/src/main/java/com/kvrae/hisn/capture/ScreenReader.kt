@@ -6,34 +6,56 @@ import android.os.Build
 import android.os.SystemClock
 import android.util.Log
 import android.view.accessibility.AccessibilityNodeInfo
+import com.kvrae.hisn.domain.sites.PageAddress
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.withContext
 import java.util.concurrent.Executors
 
 /**
- * Looks for warning labels among the words on the screen. The words are compared and forgotten: they
+ * Looks for warning labels among the words on the screen, and for the address of an open page. The words are compared and forgotten: they
  * are never kept, logged or sent. Passwords and whatever is being typed are not read at all.
  */
-class ScreenReader(private val service: AccessibilityService, private val isWarning: (CharSequence) -> Boolean) {
-
-    /** Whether [app] shows a warning label right now. */
-    suspend fun findsWarning(app: String): Boolean = withContext(dispatcher) {
+class ScreenReader(
+    private val service: AccessibilityService,
+    private val isWarning: (CharSequence) -> Boolean,
+    private val isBlocked: (host: String) -> Boolean,
+) {
+    /** What [app] shows right now. */
+    suspend fun read(app: String): Reading = withContext(dispatcher) {
+        val waiting = ArrayDeque<Part>()
+        root()?.takeIf { it.packageName == app }?.let { waiting += Part(it, inPage = false) }
+        // A busy app can take long to answer at all. That must not use up the time for reading.
         val start = SystemClock.elapsedRealtime()
-        val waiting = ArrayDeque<AccessibilityNodeInfo>()
-        root()?.takeIf { it.packageName == app }?.let(waiting::add)
         var read = 0
-        var found = false
+        var hasLabel = false
+        val address = PageAddress(isBlocked)
         // Each part has to be asked for from the other app, so huge pages are only read in part.
-        while (!found && waiting.isNotEmpty() && read < MOST_PARTS && SystemClock.elapsedRealtime() - start < LONGEST_MS) {
-            val part = waiting.removeFirst()
+        while (!address.isOfBlockedSite && waiting.isNotEmpty() && read < MOST_PARTS && SystemClock.elapsedRealtime() - start < LONGEST_MS) {
+            val (part, inPage) = waiting.removeFirst()
+            // One label is enough. The address may still follow.
+            if (inPage && hasLabel) continue
             read++
-            if (!part.isVisibleToUser || part.isPrivate) continue
-            found = part.text?.let(isWarning) == true || part.contentDescription?.let(isWarning) == true
-            waiting += childrenOnScreen(part)
+            if (!part.isVisibleToUser) continue
+            val isPage = part.className == PAGE
+            if (isPage) address.sawPage()
+            if (part.isPrivate) continue
+            if (!inPage) part.text?.let(address::sawBesidePage)
+            hasLabel = hasLabel || part.text?.let(isWarning) == true || part.contentDescription?.let(isWarning) == true
+            childrenOnScreen(part).mapTo(waiting) { Part(it, inPage || isPage) }
         }
-        Log.d("HisnReader", "Read $read parts in ${SystemClock.elapsedRealtime() - start} ms, warning: $found")
-        found
+        val isBlocked = address.isOfBlockedSite && !isTypingBesidePage()
+        Log.d("HisnReader", "Read $read parts in ${SystemClock.elapsedRealtime() - start} ms, warning: $hasLabel, blocked: $isBlocked")
+        Reading(hasLabel, isBlocked)
     }
+
+    /** While someone types an address, the browser suggests others, which aren't open. */
+    private fun isTypingBesidePage(): Boolean {
+        val field = service.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)?.takeIf { it.isEditable } ?: return false
+        return generateSequence(field) { it.parent }.take(DEEPEST).none { it.className == PAGE }
+    }
+
+    /** A part of the screen, and whether a web page holds it. */
+    private data class Part(val node: AccessibilityNodeInfo, val inPage: Boolean)
 
     // Android would otherwise fetch whole pages ahead, which can take half a second.
     private fun root() =
@@ -69,6 +91,10 @@ class ScreenReader(private val service: AccessibilityService, private val isWarn
         const val MOST_PARTS = 500
         const val LONGEST_MS = 200L
         const val MANY = 40
+        const val DEEPEST = 60
+
+        /** What browsers, and apps with a browser inside, call the page. */
+        const val PAGE = "android.webkit.WebView"
 
         // Asking waits for the other app, which must not hold up our own pages.
         val dispatcher by lazy {

@@ -58,6 +58,9 @@ class ScreenWatcher(
 
     private val suspicion = Suspicion()
 
+    /** The app in which a page of a blocked site is open. */
+    private var siteOpenIn: String? = null
+
     /** Call when something on the screen may have changed. */
     fun onScreenChanged() {
         lookAgain()
@@ -106,9 +109,10 @@ class ScreenWatcher(
             val settings = repository.settings.value
             val app = if (settings.readText == true) apps.toScan(settings.trustedApps) else null
             if (app != null) {
-                val hasLabel = reader.findsWarning(app)
+                val reading = reader.read(app)
                 val now = SystemClock.elapsedRealtime()
-                if (isShowing(app) && suspicion.onRead(app, hasLabel, now)) lookAgain()
+                if (reading.blockedSite) siteOpenIn = app
+                if (isShowing(app) && suspicion.onRead(app, reading.hasLabel, now) || reading.blockedSite) lookAgain()
             }
             val took = SystemClock.elapsedRealtime() - start
             delay((took * READ_REST).coerceIn(READ_INTERVAL_MS, LONGEST_READ_INTERVAL_MS))
@@ -145,7 +149,13 @@ class ScreenWatcher(
         captureSwitch.follow(app)
         blur.clearUnlessFor(app)
         suspicion.forgetUnlessFor(app)
+        if (app != siteOpenIn) siteOpenIn = null
         if (app == null) return
+        if (siteOpenIn == app) {
+            siteOpenIn = null
+            ScanLog.add(app, Outcome.CLOSED)
+            return close(leavePageOf = app)
+        }
         if (strikes.isLocked(app, SystemClock.elapsedRealtime())) {
             return close(leavePageOf = null)
         }

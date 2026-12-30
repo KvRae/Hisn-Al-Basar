@@ -54,10 +54,6 @@ object SetupScreens {
 
     fun openAppInfo(context: Context) = context.openFirst(appInfoIntent(context))
 
-    fun openVpn(context: Context) = context.openFirst(
-        Intent(Settings.ACTION_VPN_SETTINGS), Intent(Settings.ACTION_SETTINGS)
-    )
-
     fun openAutostart(context: Context) = context.openFirst(
         Intent().setClassName(
             "com.miui.securitycenter",
