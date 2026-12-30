@@ -11,6 +11,7 @@ import android.os.Looper
 import android.provider.Settings
 import androidx.core.content.ContextCompat
 import com.kvrae.hisn.channel.strongLock
+import com.kvrae.hisn.capture.ProtectionService
 import com.kvrae.hisn.data.detection.ScanEngine
 import com.kvrae.hisn.data.settings.SettingsStore
 import com.kvrae.hisn.data.settings.inLanguage
@@ -69,6 +70,10 @@ class HisnApp : Application() {
                 delay(left + 100)
                 ProtectionAlerts.refresh(this@HisnApp, remind = true)
             }
+        }
+        scope.launch {
+            // Also when it stops or comes back without a change in Android's settings.
+            ProtectionService.connected.collect { ProtectionAlerts.refresh(this@HisnApp) }
         }
         scope.launch { SiteAlerts.run(this@HisnApp) }
         scope.launch { WaitKeeper.run(this@HisnApp) }
