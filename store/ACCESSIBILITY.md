@@ -7,7 +7,7 @@ All of this is in the code (`ui/disclosure/Disclosure.kt`, `res/values*/strings.
 - A full page explains the use **before** the system's switch: **“To protect you, Hisn Al-Basar has to look at your screen”**.
 - It says what is seen, what is read, what is not read, what Hisn Al-Basar does with the screen, and that nothing is saved or sent.
 - The privacy policy is linked on the same page, and later at the bottom of “Permissions”.
-- The user has to tap **“I agree”**. **“No thanks”** closes the app, and nothing is checked.
+- The user has to tap **“I agree”**. **“No thanks”** leads back to the welcome page, and nothing is checked.
 - The system's own description of the service says the same in short.
 - The service is not marked as a tool for people with disabilities (`isAccessibilityTool` is not set). That is right:
   Google allows it only for apps made for them.
@@ -41,7 +41,7 @@ reviewer's permission video, the guide only gives a limit of 500 MB. Google want
 | 1 | 0:00 | Tap the app's icon, then the opening page | Hisn Al-Basar helps you keep inappropriate images off your phone. |
 | 2 | 0:06 | Welcome page, tap **“See how it works”** | Before it asks for anything, Hisn Al-Basar explains what it does. |
 | 3 | 0:10 | Scroll slowly through the whole explanation, down to the end | It uses Android's Accessibility Service to check the screen. Everything stays on this phone. |
-| 4 | 0:30 | Tap **“No thanks”**: the app closes | If you say no, nothing is checked. |
+| 4 | 0:30 | Tap **“No thanks”**: the welcome page comes back | If you say no, nothing is checked. |
 | 5 | 0:36 | Open again, go to the same page, tap **“I agree”** | Hisn Al-Basar starts only after you agree. |
 | 6 | 0:44 | Choose a level, tap **“Continue without a waiting time”** | You choose how strict it is. |
 | 7 | 0:52 | **“Open settings”**, turn Hisn Al-Basar on, accept the system's warning | You turn the service on yourself, in the system settings. |

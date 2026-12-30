@@ -20,7 +20,7 @@ clearly allows them. I also found no rule that names accessibility services or V
 | Malicious App Policy 1.3; 2.9, 2.17 | Don't block or disturb other apps | Hisn Al-Basar closes apps for a while and filters sites | It does so by the user's wish. Show the consent page in the video |
 | 2.11 | Don't abuse app locks | An app stays closed for 30 seconds or 5 minutes | Explain it, as the notes do |
 | 2.10 | Don't trick users into turning on "auxiliary functions" | The setup leads to the accessibility switch | A full explanation comes first |
-| 7.16; Malicious App Policy 1.5 | Don't refuse the app, or close it, when the user says no | **“No thanks”** closes the whole app, although site blocking works without that permission | Better to change the app |
+| 7.16; Malicious App Policy 1.5 | Don't refuse the app, or close it, when the user says no | **“No thanks”** leads back to the welcome page. The app stays open, but site blocking can't be used alone, although it works without that permission | Better to change the app |
 | Malicious App Policy 5 | Don't keep running in the background without need | It has to run all the time | The user turns it on, and can turn it off |
 | 2.11; Malicious App Policy 2 | Don't disturb the phone with pop-ups | After the system switch is turned off, a notification comes back every 5 minutes until protection is also turned off in Hisn Al-Basar | The notes explain it. Fewer reminders would be safer |
 | 7.8, 7.9, 7.18 | Clear consent and as little data as possible | It sees the whole screen | Everything stays on the phone, with separate consent for sites |
