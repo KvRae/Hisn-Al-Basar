@@ -1,6 +1,6 @@
 # Screenshots
 
-Numbers 1 to 6 are done, in both languages: the store build of 29 December 2026 on an emulator with Android 15, in frames with
+Numbers 1 to 6 are done, in both languages: the store build of 30 December 2026 on an emulator with Android 15, in frames with
 the captions below. Huawei gets them by itself with the draft, see [RELEASING.md](../docs/RELEASING.md). Google's feature
 graphic is next to them. Numbers 7 and 8 are still missing; no store needs them.
 
