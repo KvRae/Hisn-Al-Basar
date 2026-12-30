@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.kvrae.hisn.ui.common.battlements
+import com.kvrae.hisn.ui.common.pops
 import com.kvrae.hisn.ui.theme.Dawn
 import com.kvrae.hisn.ui.theme.Deep
 import com.kvrae.hisn.ui.theme.Ink
@@ -27,7 +28,7 @@ fun Tabs(current: Place, onOpen: (Place) -> Unit) =
             NavigationBarItem(
                 selected = tab == current,
                 onClick = { onOpen(tab) },
-                icon = { Icon(painterResource(tab.icon), null) },
+                icon = { Icon(painterResource(tab.icon), null, Modifier.pops(tab == current)) },
                 label = { Text(stringResource(tab.label)) },
                 colors = colors
             )

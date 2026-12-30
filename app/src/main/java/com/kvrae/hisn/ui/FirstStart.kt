@@ -52,7 +52,7 @@ fun FirstStart(settings: Settings, viewModel: DashboardViewModel) {
     val update = { change: (Settings) -> Settings -> viewModel.update(change); Unit }
     StatusBarIcons(onDark = step == Step.WELCOME)
     BackHandler(step != Step.WELCOME, back)
-    AnimatedContent(step) { shown ->
+    AnimatedContent(step, transitionSpec = { pageWay(targetState > initialState) }, label = "step") { shown ->
         when (shown) {
             Step.WELCOME -> Welcome(settings.language, viewModel::setLanguage, next)
             Step.DISCLOSURE -> Surface {

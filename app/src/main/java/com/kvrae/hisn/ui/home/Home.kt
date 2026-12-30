@@ -36,7 +36,9 @@ import com.kvrae.hisn.domain.waiting.Choice
 import com.kvrae.hisn.ui.Place
 import com.kvrae.hisn.ui.common.ArchIcon
 import com.kvrae.hisn.ui.common.OpensArrow
+import com.kvrae.hisn.ui.common.TapCard
 import com.kvrae.hisn.ui.common.Tiles
+import com.kvrae.hisn.ui.common.arrives
 import com.kvrae.hisn.ui.common.papered
 import com.kvrae.hisn.ui.dashboard.DashboardState
 import com.kvrae.hisn.ui.people.label
@@ -61,7 +63,7 @@ fun Home(
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         WaitingCard(settings.waiting, state.now) { onOpen(Place.WAITING) }
         if (status == Status.PROTECTED && next != null) OpenStep(onSetup)
-        CardRow {
+        CardRow(0) {
             Card(
                 R.drawable.ic_strictness, stringResource(R.string.sexual_images),
                 stringResource(R.string.closes_app, stringResource(settings.strictness.label)), Modifier.weight(1f),
@@ -74,7 +76,7 @@ fun Home(
                 Modifier.weight(1f), active = settings.enabled && settings.blurPeople
             ) { onOpen(Place.PEOPLE) }
         }
-        CardRow {
+        CardRow(1) {
             Card(
                 R.drawable.ic_sites, stringResource(R.string.adult_sites),
                 stringResource(if (sitesBlocked) R.string.sites_on else R.string.sites_off),
@@ -85,15 +87,15 @@ fun Home(
                 pluralStringResource(R.plurals.breaks_left, left, left), Modifier.weight(1f)
             ) { onOpen(Place.BANKING) }
         }
-        WaitCard(settings.waitHours) { onOpen(Place.WAIT) }
+        WaitCard(settings.waitHours, Modifier.arrives(2)) { onOpen(Place.WAIT) }
         val asked = settings.waiting.any { it.choice == Choice.PROTECTION }
         if (settings.enabled && !asked) TurnOff(settings.waitHours, onTurnOff, { onOpen(Place.STOP) }, Modifier.align(Alignment.CenterHorizontally))
     }
 }
 
 @Composable
-private fun CardRow(cards: @Composable RowScope.() -> Unit) = Row(
-    Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+private fun CardRow(order: Int, cards: @Composable RowScope.() -> Unit) = Row(
+    Modifier.arrives(order).fillMaxWidth().height(IntrinsicSize.Max),
     horizontalArrangement = Arrangement.spacedBy(12.dp), content = cards
 )
 
@@ -101,11 +103,7 @@ private fun CardRow(cards: @Composable RowScope.() -> Unit) = Row(
 @Composable
 private fun Card(
     @DrawableRes icon: Int, title: String, now: String, modifier: Modifier, active: Boolean = false, onClick: () -> Unit,
-) = Surface(
-    onClick, modifier.fillMaxHeight(),
-    shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceVariant,
-    contentColor = MaterialTheme.colorScheme.onSurface
-) {
+) = TapCard(onClick, modifier.fillMaxHeight()) {
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             ArchIcon(icon)
