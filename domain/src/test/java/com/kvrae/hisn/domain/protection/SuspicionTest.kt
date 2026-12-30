@@ -41,15 +41,31 @@ class SuspicionTest {
         assertFalse(suspicion.isUrgent)
     }
 
-    @Test fun theAppIsHiddenFromTheFirstHitUntilItLooksSafe() {
+    @Test fun theAppIsHiddenFromTheFirstDoubtUntilItLooksSafe() {
         look(.65f, 0)
-        assertFalse(suspicion.mustHide(0))
+        assertTrue(suspicion.mustHide(0))
         look(.75f, 500)
         assertTrue(suspicion.mustHide(500))
         look(.6f, 1_000)
         assertTrue(suspicion.mustHide(1_000))
         look(.1f, 1_500)
         assertFalse(suspicion.mustHide(1_500))
+    }
+
+    @Test fun aDoubtfulPageIsHiddenOnlyForAMoment() {
+        look(.65f, 0)
+        look(.65f, 2_000)
+        assertTrue(suspicion.mustHide(2_900))
+        look(.65f, 3_000)
+        assertFalse(suspicion.mustHide(3_000))
+    }
+
+    @Test fun afterASafeLookANewDoubtHidesAgain() {
+        look(.65f, 0)
+        look(.1f, 1_000)
+        assertFalse(suspicion.mustHide(1_000))
+        look(.65f, 5_000)
+        assertTrue(suspicion.mustHide(5_000))
     }
 
     @Test fun aPausedVideoIsNotHiddenForever() {
