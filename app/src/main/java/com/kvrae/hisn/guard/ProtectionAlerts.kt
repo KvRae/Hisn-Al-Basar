@@ -176,7 +176,7 @@ object ProtectionAlerts {
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
 }
 
-/** Runs after a restart, after an app update, and when a reminder is due. */
+/** Runs after a restart, after an app update, when the phone is unlocked, and when a reminder is due. */
 class GuardReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) =
         ProtectionAlerts.refresh(context, remind = true)
