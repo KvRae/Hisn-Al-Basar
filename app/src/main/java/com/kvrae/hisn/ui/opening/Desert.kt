@@ -1,6 +1,7 @@
 package com.kvrae.hisn.ui.opening
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -30,8 +31,31 @@ private val palm = path(
  *
  * The verse stands in the upper part, down to [sky]. Up to there is nothing but sky, except for the sun, which
  * only rises when the verse is gone. The sides reach over the edge, for a camera that isn't in the middle.
+ *
+ * The camera is [near] the window of the family in the castle (1) or sees everything (0). Then the [dome] has closed.
  */
-fun DrawScope.desert(sky: Float, rising: Float, way: Float, night: Boolean) {
+fun DrawScope.desert(sky: Float, rising: Float, way: Float, night: Boolean, near: Float, dome: Float) {
+    if (near <= 0f) return land(sky, rising, way, night, dome)
+    val castle = castlePlace(sky)
+    val window = Rect(castle.gate + FAMILY_WINDOW.topLeft * castle.scale, FAMILY_WINDOW.size * castle.scale)
+    val camera = Retreat(window, size)
+    val shift = camera.shift(near)
+    withTransform({
+        translate(shift.x, shift.y)
+        scale(camera.zoom(near), camera.zoom(near), Offset.Zero)
+    }) { land(sky, rising, way, night, dome) }
+}
+
+private class CastlePlace(val gate: Offset, val scale: Float)
+
+/** As in the picture of the arch, into which the camera backs out in the end. */
+private fun DrawScope.castlePlace(sky: Float): CastlePlace {
+    val land = size.height * (1 - sky)
+    val scale = minOf(land * .35f / CASTLE_HEIGHT, size.width / 360f * 1.2f)
+    return CastlePlace(Offset(size.width * .78f, size.height * sky + land * .36f), scale)
+}
+
+private fun DrawScope.land(sky: Float, rising: Float, way: Float, night: Boolean, dome: Float) {
     val dawn = if (night) 0f else rising
     val w = size.width
     val h = size.height
@@ -59,9 +83,12 @@ fun DrawScope.desert(sky: Float, rising: Float, way: Float, night: Boolean) {
     if (dawn > 0f) drawCircle(Light, 44 * measure, sun)
     if (night && rising > 0f) crescent(Offset(sun.x, low(.52f - .82f * rising)), 28 * measure)
 
-    // As in the picture of the arch, into which the camera backs out in the end.
-    val castle = Offset(w * .78f, low(.36f))
-    at(castle, land * .35f / CASTLE_HEIGHT.coerceAtLeast(1f), w / 360f * 1.2f) { castle(dawn) }
+    val place = castlePlace(sky)
+    val castle = place.gate
+    at(castle, place.scale) {
+        castle(dawn, way * WALK_MS / 1000)
+        dome(dome, 1 - rising)
+    }
     hill(w, h, low(.36f), low(.30f), low(.37f), lerp(NightLand.far, Color(0xFFE98D74), dawn))
     road(castle, low(.56f), measure, lerp(NightLand.road, Color(0xFFFFD9B0), dawn))
     hill(w, h, low(.50f), low(.60f), low(.50f), lerp(NightLand.near, Color(0xFFD27A68), dawn))
@@ -78,9 +105,9 @@ fun DrawScope.desert(sky: Float, rising: Float, way: Float, night: Boolean) {
     hill(w, h, low(.80f), low(.75f), low(.84f), lerp(Color(0xFF3A2430), Color(0xFFB8655F), dawn))
 }
 
-private fun DrawScope.at(place: Offset, scale: Float, atMost: Float = scale, draw: DrawScope.() -> Unit) = withTransform({
+private fun DrawScope.at(place: Offset, scale: Float, draw: DrawScope.() -> Unit) = withTransform({
     translate(place.x, place.y)
-    minOf(scale, atMost).let { scale(it, it, Offset.Zero) }
+    scale(scale, scale, Offset.Zero)
 }) { draw() }
 
 /** A dune from its height on the [left] over the [middle] to the [right]. */

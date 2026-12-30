@@ -90,12 +90,15 @@ fun Opening(active: Boolean, onOpened: () -> Unit, page: @Composable () -> Unit)
             Stage.VERSE -> Land(story, sky)
             Stage.PAGE -> Canvas(Modifier.fillMaxSize()) {
                 val near = story.near.value
-                if (back == null) land(null, null, near) { desert(sky, story.dawn.value, story.walked.value, night) }
-                else land(back.at(near), doorway, near / BLEND) { desert(sky, story.dawn.value, story.walked.value, night) }
+                if (back == null) land(null, null, near) { scene(story, sky, night) }
+                else land(back.at(near), doorway, near / BLEND) { scene(story, sky, night) }
             }
         }
     }
 }
+
+private fun DrawScope.scene(story: OpeningStory, sky: Float, night: Boolean) =
+    desert(sky, story.dawn.value, story.walked.value, night, story.home.value, story.dome.value)
 
 /** The logo on its wall, and behind its gate already the desert. */
 @Composable
@@ -116,7 +119,7 @@ private fun LogoGate(story: OpeningStory, sky: Float, screen: Size) {
     }
     Canvas(Modifier.fillMaxSize()) {
         val near = story.near.value
-        if (near > 0f) land(flight.at(near), gate, near / BLEND) { desert(sky, story.dawn.value, story.walked.value, night) }
+        if (near > 0f) land(flight.at(near), gate, near / BLEND) { scene(story, sky, night) }
     }
 }
 
@@ -124,7 +127,7 @@ private fun LogoGate(story: OpeningStory, sky: Float, screen: Size) {
 @Composable
 private fun Land(story: OpeningStory, sky: Float) {
     val night = LocalNight.current
-    Canvas(Modifier.fillMaxSize()) { desert(sky, story.dawn.value, story.walked.value, night) }
+    Canvas(Modifier.fillMaxSize()) { scene(story, sky, night) }
     Column(
         Modifier.fillMaxHeight(sky).statusBarsPadding().graphicsLayer { alpha = story.verse.value }
             .verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(top = 48.dp),

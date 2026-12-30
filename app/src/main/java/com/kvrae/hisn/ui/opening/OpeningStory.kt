@@ -18,13 +18,17 @@ private const val REST_MS = 200L
 private const val FLY_IN_MS = 1_500
 private const val FLY_OUT_MS = 1_700
 private const val HURRY_MS = 600
-private const val WALK_MS = 16_000
+private const val HOME_MS = 1_900L
+private const val RETREAT_MS = 2_600
+private const val DOME_MS = 900
+const val WALK_MS = 20_000
 private const val FIND_GATE_MS = 700L
 private val Glide = CubicBezierEasing(.55f, 0f, .25f, 1f)
 
 /**
- * The way into the app: the logo draws itself, the camera flies through its gate to the desert, where the verse
- * writes itself in the sky, and then backs out through the gate of the page behind, as the sun rises.
+ * The way into the app: the logo draws itself, and the camera flies through its gate to a family at home with their
+ * screens. It backs away from their window until the whole fortress around them is to be seen, and a dome of light closes
+ * over it. The verse writes itself in the sky, and the camera backs out through the gate of the page behind, as the sun rises.
  */
 class OpeningStory {
     enum class Stage { LOGO, VERSE, PAGE }
@@ -42,6 +46,9 @@ class OpeningStory {
     val gates = Gates()
     val drawn = Animatable(0f)
     val near = Animatable(0f)
+    /** How near the window of the family is, and how far the dome has closed. */
+    val home = Animatable(1f)
+    val dome = Animatable(0f)
     val writing = Writing()
     val verse = Animatable(1f)
     val dawn = Animatable(0f)
@@ -71,11 +78,16 @@ class OpeningStory {
         delay(REST_MS)
         near.animateTo(1f, tween(FLY_IN_MS, easing = Glide))
         stage = Stage.VERSE
+        delay(HOME_MS)
+        home.animateTo(0f, tween(RETREAT_MS, easing = Glide))
+        dome.animateTo(1f, tween(DOME_MS))
         pageNeeded = true
         writing.write(words)
     }
 
     private suspend fun leave() = coroutineScope {
+        // Whoever tapped early is still at the window. The way back starts before the page is made, which takes a moment.
+        launch { home.animateTo(0f, tween(HURRY_MS * 2, easing = Glide)) }
         if (stage == Stage.LOGO) near.animateTo(1f, tween(HURRY_MS, easing = Glide))
         pageNeeded = true
         doorway = gates.find(FIND_GATE_MS)
