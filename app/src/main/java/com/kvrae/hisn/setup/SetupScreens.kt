@@ -73,6 +73,8 @@ object SetupScreens {
             .putExtra("package_label", context.getString(R.string.app_name))
         val standard = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
         if (isXiaomi) context.openFirst(xiaomi, standard, context.lastResort())
+        // Android's list of all apps is hard to find on a Samsung. Their choice is on the app's own page.
+        else if (isSamsung) context.openFirst(context.lastResort())
         else context.openFirst(standard, context.lastResort())
     }
 

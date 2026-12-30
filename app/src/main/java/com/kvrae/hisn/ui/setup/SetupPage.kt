@@ -26,7 +26,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.kvrae.hisn.R
 import com.kvrae.hisn.domain.setup.SetupStep
-import com.kvrae.hisn.setup.mayBeRestricted
+import com.kvrae.hisn.domain.setup.Unlocking
+import com.kvrae.hisn.setup.SetupScreens
+import com.kvrae.hisn.setup.inSentence
+import com.kvrae.hisn.setup.isFromFile
+import com.kvrae.hisn.setup.nameOfAccessibility
 import com.kvrae.hisn.ui.common.Arch
 import com.kvrae.hisn.ui.common.MainButton
 import com.kvrae.hisn.ui.common.Note
@@ -47,21 +51,32 @@ fun SetupPage(
     BackHandler(onBack = onClose)
     var opened by rememberSaveable(step) { mutableStateOf(false) }
     val context = LocalContext.current
-    val restricted = remember(context) { mayBeRestricted(context) }
+    val fromFile = remember(context) { step == SetupStep.ACCESSIBILITY && isFromFile(context) }
+    var sawAppInfo by rememberSaveable(step) { mutableStateOf(false) }
     var cameBack by rememberSaveable(step) { mutableStateOf(false) }
     LifecycleResumeEffect(step) {
         if (opened) cameBack = true
         onPauseOrDispose {}
     }
     val confirming = opened && byWord
+    val unlocking = Unlocking.next(fromFile, cameBack, sawAppInfo)
     val open = {
         opened = true
+        sawAppInfo = false
         onOpen()
     }
     Column {
-        Page(stringResource(step.title), stringResource(step.why), Modifier.weight(1f), onClose) {
+        val isLocked = unlocking == Unlocking.UNLOCK
+        Page(
+            stringResource(if (isLocked) R.string.unlock_title else step.title),
+            stringResource(if (isLocked) R.string.unlock_why else step.why), Modifier.weight(1f), onClose
+        ) {
             ProgressBar(Progress(number, total))
-            if (step == SetupStep.ACCESSIBILITY && cameBack && restricted) RestrictedHelp()
+            unlocking?.let { UnlockHelp(it) }
+            if (isLocked) return@Page
+            if (step == SetupStep.ACCESSIBILITY && cameBack) {
+                Note(stringResource(R.string.way_search, inSentence(remember(context) { nameOfAccessibility(context) })))
+            }
             // The doors open a little further with every step.
             if (step == SetupStep.ACCESSIBILITY) SettingsPicture()
             else Arch(number.toFloat() / total, Modifier.fillMaxWidth().height(200.dp))
@@ -78,7 +93,14 @@ fun SetupPage(
                 style = MaterialTheme.typography.titleSmall
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
-                if (confirming) {
+                if (isLocked) {
+                    // Whoever came back for another reason can go on without unlocking anything.
+                    TextButton(open) { Text(stringResource(R.string.unlock_not_refused)) }
+                    MainButton(stringResource(R.string.app_info), Modifier.weight(1f)) {
+                        sawAppInfo = true
+                        SetupScreens.openAppInfo(context)
+                    }
+                } else if (confirming) {
                     TextButton(open) { Text(stringResource(R.string.setup_open_again)) }
                     MainButton(stringResource(R.string.setup_done), Modifier.weight(1f), onClick = onConfirm)
                 } else {
