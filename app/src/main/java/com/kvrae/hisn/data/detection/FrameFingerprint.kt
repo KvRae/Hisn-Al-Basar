@@ -17,6 +17,11 @@ class FrameFingerprint(private val width: Int, private val height: Int, private 
             )
         }
 
+    /** The averaged colour at [x], [y] of a [frameWidth] x [frameHeight] frame, or null outside of it. */
+    fun colourAt(x: Int, y: Int, frameWidth: Int, frameHeight: Int): Int? =
+        if (x !in 0 until frameWidth || y !in 0 until frameHeight) null
+        else pixels[y * height / frameHeight * width + x * width / frameWidth]
+
     /**
      * This fingerprint, but with the old colours wherever nothing noticeable changed. Otherwise a
      * picture could fade in too slowly to ever count as a change.

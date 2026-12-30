@@ -169,7 +169,7 @@ class ScreenWatcher(
         // Closing the app matters more than keeping the blur up to date.
         if (mustHide && changed != null && !blur.isHidden) blur.hideAll(frame.bitmap, app)
         val scanFirst = suspicion.isUrgent && changed != null
-        val needsLook = blur.isVeiled || blur.isHidden || blur.isGuessed
+        val needsLook = blur.isVeiled || blur.isHidden || blur.isGuessed || blur.isUnsure
         if (!scanFirst && !mustHide && (changed != null || needsLook)) updateBlur(frame, app, settings)
         if (changed == null) quietLooks++ else quietLooks = 0
         if (changed == null && !simulateDetection) {
@@ -193,7 +193,11 @@ class ScreenWatcher(
     private suspend fun updateBlur(frame: Frame, app: String, settings: Settings) {
         if (!settings.blurPeople) blur.clear()
         else if (frame.showsOurBlur) blur.clearOnceStill(lastCapture)
-        else blur.update(frame.bitmap, lastCapture, app, settings.blurRule, settings.blurStrength) { isShowing(app) }
+        else {
+            blur.update(frame.bitmap, lastCapture, app, settings.blurRule, settings.blurStrength) { isShowing(app) }
+            // Nothing may change any more, so don't wait for that.
+            if (blur.isUnsure) lookAgain()
+        }
     }
 
     /** Blurs who has come onto the screen since the last capture, while a scan pauses. False if nothing was done. */
