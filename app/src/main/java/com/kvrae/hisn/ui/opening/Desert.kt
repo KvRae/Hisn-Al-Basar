@@ -27,15 +27,15 @@ private val palm = path(
 
 /**
  * The land behind the gate, for a screen of this size: the desert before sunrise ([rising] is 0) until the sun is up
- * (1), or by [night] the moon, with the castle on the horizon, whose family has moved for so many [seconds].
+ * (1), or by [night] the moon, with the castle on the horizon, whose family spends this [evening] at home.
  *
  * The verse stands in the upper part, down to [sky]. Up to there is nothing but sky, except for the sun, which
  * only rises when the verse is gone. The sides reach over the edge, for a camera that isn't in the middle.
  *
  * The camera is [near] the window of the family in the castle (1) or sees everything (0).
  */
-fun DrawScope.desert(sky: Float, rising: Float, seconds: Float, night: Boolean, near: Float) {
-    if (near <= 0f) return land(sky, rising, seconds, night)
+fun DrawScope.desert(sky: Float, rising: Float, evening: Evening, night: Boolean, near: Float) {
+    if (near <= 0f) return land(sky, rising, evening, night)
     val castle = castlePlace(sky)
     val window = Rect(castle.gate + FAMILY_WINDOW.topLeft * castle.scale, FAMILY_WINDOW.size * castle.scale)
     val camera = Retreat(window, size)
@@ -43,7 +43,7 @@ fun DrawScope.desert(sky: Float, rising: Float, seconds: Float, night: Boolean, 
     withTransform({
         translate(shift.x, shift.y)
         scale(camera.zoom(near), camera.zoom(near), Offset.Zero)
-    }) { land(sky, rising, seconds, night) }
+    }) { land(sky, rising, evening, night) }
 }
 
 private class CastlePlace(val gate: Offset, val scale: Float)
@@ -55,7 +55,7 @@ private fun DrawScope.castlePlace(sky: Float): CastlePlace {
     return CastlePlace(Offset(size.width * .78f, size.height * sky + land * .36f), scale)
 }
 
-private fun DrawScope.land(sky: Float, rising: Float, seconds: Float, night: Boolean) {
+private fun DrawScope.land(sky: Float, rising: Float, evening: Evening, night: Boolean) {
     val dawn = if (night) 0f else rising
     val w = size.width
     val h = size.height
@@ -85,7 +85,7 @@ private fun DrawScope.land(sky: Float, rising: Float, seconds: Float, night: Boo
 
     val place = castlePlace(sky)
     val castle = place.gate
-    at(castle, place.scale) { castle(dawn, seconds) }
+    at(castle, place.scale) { castle(dawn, evening) }
     hill(w, h, low(.36f), low(.30f), low(.37f), lerp(NightLand.far, Color(0xFFE98D74), dawn))
     road(castle, low(.56f), measure, lerp(NightLand.road, Color(0xFFFFD9B0), dawn))
     hill(w, h, low(.50f), low(.60f), low(.50f), lerp(NightLand.near, Color(0xFFD27A68), dawn))

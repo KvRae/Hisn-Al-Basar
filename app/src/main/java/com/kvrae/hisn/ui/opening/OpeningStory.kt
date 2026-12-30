@@ -10,7 +10,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Rect
 import com.kvrae.hisn.ui.common.Gates
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
@@ -18,7 +17,11 @@ private const val REST_MS = 200
 private const val FLY_IN_MS = 1_500
 private const val FLY_OUT_MS = 1_700
 private const val HURRY_MS = 600
-private const val HOME_MS = 1_900
+private const val CALM_MS = 1_200
+private const val SHADOW_MS = 1_200
+private const val GAZE_MS = 500
+private const val COVER_MS = 1_000
+private const val HOME_MS = 700
 private const val RETREAT_MS = 2_600
 private const val LIFE_MS = 60_000
 private const val FIND_GATE_MS = 700L
@@ -26,7 +29,8 @@ private val Glide = CubicBezierEasing(.55f, 0f, .25f, 1f)
 
 /**
  * The way into the app: the logo draws itself, and the camera flies through its gate to a family at home with their
- * screens. It backs away from their window until the whole fortress around them is to be seen. The verse writes itself in the sky, and the camera backs out through the gate of the page behind, as the sun rises.
+ * screens. A shadow comes out of one of them and darkens the room. The boy lowers his gaze, the star of Hisn covers the
+ * screen, and the light returns. The camera backs away, and the windows of the fortress light up. The verse writes itself in the sky, and the camera backs out through the gate of the page behind, as the sun rises.
  */
 class OpeningStory {
     enum class Stage { LOGO, VERSE, PAGE }
@@ -51,12 +55,17 @@ class OpeningStory {
     val dawn = Animatable(0f)
     /** The seconds since the beginning, for whatever moves by itself. */
     val seconds = Animatable(0f)
-    private val hurried = CompletableDeferred<Unit>()
     private val skipped = CompletableDeferred<Unit>()
 
-    /** At the logo, a tap only leads to the family sooner, since many tap while an app starts. After that, it ends the story. */
+    private val shadow = Animatable(0f)
+    private val gaze = Animatable(0f)
+    private val covered = Animatable(0f)
+    private val lit = Animatable(0f)
+    val evening get() = Evening(seconds.value, shadow.value, gaze.value, covered.value, lit.value)
+
+    /** Not before the family is to be seen. */
     fun skip() {
-        (if (stage == Stage.LOGO) hurried else skipped).complete(Unit)
+        if (stage == Stage.VERSE) skipped.complete(Unit)
     }
 
     suspend fun play(words: String) = coroutineScope {
@@ -73,28 +82,22 @@ class OpeningStory {
     }
 
     private suspend fun tell(words: String) {
-        logo()
+        rest(REST_MS)
+        drawn.animateTo(1f, tween(LogoTiming.DURATION_MS, easing = LinearEasing))
+        rest(REST_MS)
+        near.animateTo(1f, tween(FLY_IN_MS, easing = Glide))
         stage = Stage.VERSE
+        rest(CALM_MS)
+        shadow.animateTo(1f, tween(SHADOW_MS))
+        gaze.animateTo(1f, tween(GAZE_MS))
+        covered.animateTo(1f, tween(COVER_MS))
         rest(HOME_MS)
-        home.animateTo(0f, tween(RETREAT_MS, easing = Glide))
+        coroutineScope {
+            launch { home.animateTo(0f, tween(RETREAT_MS, easing = Glide)) }
+            launch { lit.animateTo(1f, tween(RETREAT_MS, easing = LinearEasing)) }
+        }
         pageNeeded = true
         writing.write(words)
-    }
-
-    private suspend fun logo() = coroutineScope {
-        val calm = launch {
-            rest(REST_MS)
-            drawn.animateTo(1f, tween(LogoTiming.DURATION_MS, easing = LinearEasing))
-            rest(REST_MS)
-            near.animateTo(1f, tween(FLY_IN_MS, easing = Glide))
-        }
-        val hurry = launch {
-            hurried.await()
-            calm.cancelAndJoin()
-            near.animateTo(1f, tween(HURRY_MS, easing = Glide))
-        }
-        calm.join()
-        if (hurried.isCompleted) hurry.join() else hurry.cancel()
     }
 
     /** Counts only while the app is on the screen, unlike a delay, which would pass the family by unseen. */
@@ -105,6 +108,8 @@ class OpeningStory {
     private suspend fun leave() = coroutineScope {
         // Whoever tapped early is still at the window. The way back starts before the page is made, which takes a moment.
         launch { home.animateTo(0f, tween(HURRY_MS * 2, easing = Glide)) }
+        // Even then, it ends well.
+        for (part in listOf(gaze, covered, lit)) launch { part.animateTo(1f, tween(HURRY_MS)) }
         pageNeeded = true
         doorway = gates.find(FIND_GATE_MS)
         launch { dawn.animateTo(1f, tween(FLY_OUT_MS * 3 / 4)) }

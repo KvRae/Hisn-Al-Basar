@@ -18,10 +18,10 @@ private val keep = Path().apply { tower(-17f, -84f, 34f, 4); tower(-33f, -56f, 1
 private val wall = Path().apply {
     tower(-40f, -26f, 80f, 9); tower(-57f, -50f, 20f, 3); tower(37f, -50f, 20f, 3); tower(-13f, -34f, 26f, 3)
 }
-private val lights = Path().apply {
+/** From the family downwards, in the order in which they are lit. */
+private val lights = run {
     val windows = listOf(-10.5f to -50f, 5.5f to -50f, -49.5f to -36f, 44.5f to -36f, -49.5f to -18f, 44.5f to -18f)
-    for ((x, y) in windows) addPath(path("M$x ${y}v-5a2.500 3 0 0 1 5 0v5z"))
-    addPath(path("M-7 4v-14a7 9 0 0 1 14 0v14z"))
+    windows.map { (x, y) -> path("M$x ${y}v-5a2.500 3 0 0 1 5 0v5z") } + path("M-7 4v-14a7 9 0 0 1 14 0v14z")
 }
 private val portcullis = path("M-2.500 4V-18M2.500 4V-18M-7 -8H7M-7 -2H7")
 private val flags = Path().apply {
@@ -37,15 +37,16 @@ private val poles = path("M0 -90v-20M-47 -56v-20M47 -56v-20")
 const val CASTLE_HEIGHT = 112f
 
 /** The castle of the website, with a family at home in its keep. The lower the light of [dawn], the darker it stands before the sky. */
-fun DrawScope.castle(dawn: Float, time: Float) {
+fun DrawScope.castle(dawn: Float, evening: Evening) {
     val front = lerp(NightLand.castle, Color(0xFF4A2430), dawn)
     drawPath(poles, front, style = Stroke(1.6f))
     drawPath(flags, lerp(Color(0xFF6B3130), Color(0xFFA2482F), dawn))
     drawPath(keep, lerp(Color(0xFF46303C), Color(0xFF6D3540), dawn))
     drawPath(stones, Color.White, alpha = .05f)
-    familyRoom(time, lerp(Color(0xFF6D3540), Color(0xFF8E4A50), dawn))
+    familyRoom(evening, lerp(Color(0xFF6D3540), Color(0xFF8E4A50), dawn))
     drawPath(wall, front)
-    drawPath(lights, Color(0xFFFFD48F))
+    val unlit = lerp(front, Color.Black, .3f)
+    for ((i, window) in lights.withIndex()) drawPath(window, lerp(unlit, Color(0xFFFFD48F), evening.light(i, lights.size)))
     drawPath(portcullis, front, style = Stroke(1.2f))
 }
 

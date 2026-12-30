@@ -9,7 +9,7 @@ exact build you upload.
 ## Short
 
 ```text max=300
-No sign-in needed. Opens in Arabic: tap the first page, then "English". Safe test: Activity > Test a photo, with any ordinary photo. Site blocking: turn it on, then open one.one.one.one; it must not load. Please do not search for inappropriate content. Turn off or uninstall it in system settings.
+No sign-in needed. Opens in Arabic: tap "English" after the animation. Safe test: Activity > Test a photo, with any ordinary photo. Site blocking: turn it on, then open one.one.one.one; it must not load. Please do not search for inappropriate content. Turn off or uninstall it in system settings.
 ```
 
 ## Full
@@ -21,7 +21,7 @@ Hisn Al-Basar helps adults and families avoid inappropriate (adult) images. It c
 PLEASE DO NOT LOOK FOR ADULT CONTENT TO TEST IT. These steps are safe.
 
 1. START
-- The app opens in Arabic with a short verse. Tap the screen to go on.
+- The app opens in Arabic with a short animation and a verse. The button at the bottom skips it.
 - Tap "English" at the top of the welcome page, then "See how it works".
 - The next page explains what the Accessibility Service is used for. Nothing is checked before you agree. "Privacy policy" is linked on this page, next to the question, and later at the bottom of the "Permissions" tab. Tap "I agree".
 - Choose a level and tap "Next". On Android 14 or later there is one more page, about blurring people.

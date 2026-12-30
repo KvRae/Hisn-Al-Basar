@@ -1,19 +1,21 @@
 package com.kvrae.hisn.ui.opening
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -25,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Paint
@@ -34,6 +37,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -81,10 +85,8 @@ fun Opening(active: Boolean, onOpened: () -> Unit, page: @Composable () -> Unit)
     }
     val night = LocalNight.current
     val sky = if (maxHeight < LOW) SKY_WHEN_LOW else SKY
-    Box(
-        Modifier.fillMaxSize()
-            .clickable(remember { MutableInteractionSource() }, null, onClickLabel = stringResource(R.string.dua_skip), onClick = story::skip)
-    ) {
+    // Touching the picture does nothing, and doesn't reach the page behind it either.
+    Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures {} }) {
         when (story.stage) {
             Stage.LOGO -> LogoGate(story, sky, screen)
             Stage.VERSE -> Land(story, sky)
@@ -95,10 +97,17 @@ fun Opening(active: Boolean, onOpened: () -> Unit, page: @Composable () -> Unit)
             }
         }
     }
+    if (story.stage == Stage.VERSE) Skip(story, Modifier.align(Alignment.BottomEnd))
 }
 
 private fun DrawScope.scene(story: OpeningStory, sky: Float, night: Boolean) =
-    desert(sky, story.dawn.value, story.seconds.value, night, story.home.value)
+    desert(sky, story.dawn.value, story.evening, night, story.home.value)
+
+/** The only way to end the story early. It goes with the verse. */
+@Composable
+private fun Skip(story: OpeningStory, modifier: Modifier) = TextButton(
+    story::skip, modifier.navigationBarsPadding().padding(12.dp).graphicsLayer { alpha = .8f * story.verse.value }
+) { Text(stringResource(R.string.opening_skip), color = Color.White) }
 
 /** The logo on its wall, and behind its gate already the desert. */
 @Composable
