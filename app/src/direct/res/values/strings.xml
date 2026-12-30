@@ -37,7 +37,7 @@
 
     <string name="update_title">إصدار جديد من «حصن البصر»</string>
     <string name="update_version">الإصدار %1$s، حجم التنزيل %2$s</string>
-    <string name="update_android_asks">بعد التنزيل يسألك أندرويد قبل التثبيت. وقد يطلب منك أول مرة أن تسمح لـ«حصن البصر» بتثبيت التطبيقات. تبقى إعداداتك كما هي.</string>
+    <string name="update_android_asks">بعد التنزيل يسألك أندرويد قبل التثبيت. وقد يطلب منك أول مرة أن تسمح لـ«حصن البصر» بتثبيت التطبيقات. يُغلق «حصن البصر» أثناء التثبيت ثم تعود الحماية وحدها، وتبقى إعداداتك كما هي.</string>
     <string name="update_now">تحديث</string>
     <string name="update_later">لاحقًا</string>
     <string name="update_stop">إيقاف</string>

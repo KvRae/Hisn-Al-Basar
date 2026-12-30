@@ -37,7 +37,7 @@
 
     <string name="update_title">A new version of Hisn Al-Basar</string>
     <string name="update_version">Version %1$s, %2$s to download</string>
-    <string name="update_android_asks">After the download, Android asks you before it installs it. The first time, it may want you to allow Hisn Al-Basar to install apps. Your settings stay as they are.</string>
+    <string name="update_android_asks">After the download, Android asks you before it installs it. The first time, it may want you to allow Hisn Al-Basar to install apps. Hisn Al-Basar closes while it is installed, then protection comes back by itself. Your settings stay as they are.</string>
     <string name="update_now">Update</string>
     <string name="update_later">Later</string>
     <string name="update_stop">Stop</string>
