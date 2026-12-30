@@ -86,11 +86,11 @@ class OpeningStory {
     }
 
     private suspend fun leave() = coroutineScope {
+        // Whoever tapped early is still at the window. The way back starts before the page is made, which takes a moment.
+        launch { home.animateTo(0f, tween(HURRY_MS * 2, easing = Glide)) }
         if (stage == Stage.LOGO) near.animateTo(1f, tween(HURRY_MS, easing = Glide))
         pageNeeded = true
         doorway = gates.find(FIND_GATE_MS)
-        // Whoever tapped early is still at the window.
-        launch { home.animateTo(0f, tween(HURRY_MS, easing = Glide)) }
         launch { dawn.animateTo(1f, tween(FLY_OUT_MS * 3 / 4)) }
         // The sun doesn't rise behind the verse.
         verse.animateTo(0f, tween(250))
