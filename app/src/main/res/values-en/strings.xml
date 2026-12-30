@@ -60,6 +60,7 @@
     <string name="stopped_channel">Protection stopped</string>
     <string name="stopped_title">Protection is off</string>
     <string name="stopped_body">Hisn Al-Basar can\'t check your screen. Tap to turn it back on in Accessibility settings.</string>
+    <string name="stuck_body">Hisn Al-Basar is switched on in the settings, but Android isn’t running it. Turn it off in Accessibility settings, then on again.</string>
     <string name="turn_back_on">Turn back on</string>
     <string name="banking">Banking and payments</string>
     <string name="break_title">Banking break</string>

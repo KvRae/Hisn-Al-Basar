@@ -61,6 +61,7 @@
     <string name="stopped_channel">توقف الحماية</string>
     <string name="stopped_title">الحماية متوقفة</string>
     <string name="stopped_body">لا يستطيع «حصن البصر» فحص شاشتك. اضغط لإعادة تفعيله من إعدادات إمكانية الوصول.</string>
+    <string name="stuck_body">يظهر «حصن البصر» مفعّلًا في الإعدادات، لكن أندرويد لا يشغّله. أوقفه في إعدادات إمكانية الوصول ثم فعّله من جديد.</string>
     <string name="turn_back_on">إعادة التفعيل</string>
     <string name="banking">البنوك والدفع</string>
     <string name="break_title">استراحة للبنك</string>

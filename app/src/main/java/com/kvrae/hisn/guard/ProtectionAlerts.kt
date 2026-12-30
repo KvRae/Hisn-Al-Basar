@@ -11,6 +11,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.SystemClock
 import android.provider.Settings
 import android.text.format.DateFormat
 import androidx.core.app.NotificationCompat
@@ -24,6 +25,7 @@ import com.kvrae.hisn.data.settings.SettingsStore
 import com.kvrae.hisn.domain.detection.EngineState
 import com.kvrae.hisn.domain.protection.Alert
 import com.kvrae.hisn.domain.protection.BreakPolicy
+import com.kvrae.hisn.domain.protection.StuckWatch
 import com.kvrae.hisn.domain.protection.alertFor
 import com.kvrae.hisn.setup.Leaving
 import com.kvrae.hisn.setup.SetupScreens
@@ -37,6 +39,14 @@ object ProtectionAlerts {
     private const val NOTIFICATION_ID = 3
     private const val RETRY_MS = 60_000L
     private const val REMIND_EVERY_MS = 5 * 60_000L
+
+    /**
+     * Nothing tells us that Android has given up on our service, so look now and then. This never wakes the
+     * phone, and Android may be some minutes late.
+     */
+    private const val WATCH_EVERY_MS = 5 * 60_000L
+
+    private val stuck = StuckWatch()
 
     /** Also false if only the warning that protection has stopped is switched off. */
     fun canNotify(context: Context): Boolean {
@@ -69,9 +79,20 @@ object ProtectionAlerts {
             return alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, now + RETRY_MS, check)
         }
         val modelFailed = ScanEngine.state.value is EngineState.Failed
-        when (alertFor(wanted, isServiceOn(context), modelFailed, settings.breakUntil, now)) {
+        val isOn = isServiceOn(context)
+        val isStuck = stuck.isStuck(wanted && isOn, ProtectionService.connected.value, SystemClock.elapsedRealtime())
+        // Nobody has switched it off, so it may come back without asking.
+        if (isStuck && ComeBack.start(context, again = remind)) {
+            return alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, now + RETRY_MS, check)
+        }
+        when (alertFor(wanted, isOn, isStuck, modelFailed, settings.breakUntil, now)) {
             Alert.NONE -> {
-                alarms.cancel(check)
+                when {
+                    !wanted -> alarms.cancel(check)
+                    stuck.isDoubtful ->
+                        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, now + StuckWatch.PATIENCE_MS, check)
+                    else -> alarms.set(AlarmManager.RTC, now + WATCH_EVERY_MS, check)
+                }
                 NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID)
             }
             Alert.ON_BREAK -> {
@@ -90,6 +111,13 @@ object ProtectionAlerts {
                     context.getString(
                         if (SiteBlocking.heldFor(context) != null) R.string.stopped_offline else R.string.stopped_body
                     ), turnOnAction(context), remind
+                )
+            }
+            Alert.STUCK -> {
+                alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, now + REMIND_EVERY_MS, check)
+                notify(
+                    context, STOPPED_CHANNEL, context.getString(R.string.stopped_title),
+                    context.getString(R.string.stuck_body), turnOnAction(context), remind
                 )
             }
             Alert.MODEL_MISSING -> {
