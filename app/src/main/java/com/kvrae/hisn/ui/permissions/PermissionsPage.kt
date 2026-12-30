@@ -37,7 +37,7 @@ import kotlinx.coroutines.delay
 @Composable
 fun PermissionsPage(
     state: DashboardState, steps: List<SetupStep>, phone: PhoneSettings, sites: SiteBlockingControl,
-    onLeave: () -> Unit, onLicences: () -> Unit, onSites: () -> Unit,
+    onLeave: () -> Unit, onSites: () -> Unit,
 ) = Page(
     stringResource(R.string.permissions_title), stringResource(R.string.permissions_explanation)
 ) {
@@ -96,7 +96,6 @@ fun PermissionsPage(
     TextButton(onLeave, Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.leave_shortcut), color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
-    AboutLinks(onLicences)
 }
 
 private fun onOff(on: Boolean) = if (on) R.string.on else R.string.off

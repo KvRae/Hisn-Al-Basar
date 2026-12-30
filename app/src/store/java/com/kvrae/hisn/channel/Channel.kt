@@ -28,3 +28,6 @@ val selfRestart: SelfRestart = object : SelfRestart {
     override fun switchOff(context: Context) = Unit
     @Composable override fun Explanation() = Point(stringResource(R.string.break_manual), good = false)
 }
+
+/** None: the stores have their own rules about asking for money. */
+val SUPPORT_ADDRESS: String? = null

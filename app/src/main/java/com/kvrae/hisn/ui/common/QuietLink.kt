@@ -28,10 +28,11 @@ fun QuietLink(label: Int, onClick: () -> Unit) = TextButton(onClick) {
 fun PrivacyLink() {
     val context = LocalContext.current
     val address = stringResource(R.string.privacy_address)
-    QuietLink(R.string.privacy) { context.open(address) }
+    QuietLink(R.string.privacy) { context.openInBrowser(address) }
 }
 
-private fun Context.open(address: String) = try {
+/** Hisn loads no pages itself. */
+fun Context.openInBrowser(address: String) = try {
     startActivity(Intent(Intent.ACTION_VIEW, address.toUri()))
 } catch (_: ActivityNotFoundException) {
     Toast.makeText(this, address, Toast.LENGTH_LONG).show()

@@ -48,7 +48,7 @@ import com.kvrae.hisn.ui.theme.Deep
 fun Home(
     state: DashboardState, next: SetupStep?, sitesBlocked: Boolean,
     onLanguage: (Language) -> Unit, onFix: (Status) -> Unit, onSetup: () -> Unit,
-    onTurnOff: () -> Unit, onOpen: (Place) -> Unit,
+    onTurnOff: () -> Unit, onOpen: (Place) -> Unit, onMenu: () -> Unit,
 ) = Column(
     // The clock stays on the dark ground, also when the rest is scrolled.
     Modifier.fillMaxSize().background(Deep).statusBarsPadding()
@@ -57,7 +57,7 @@ fun Home(
     val settings = state.settings
     val status = state.status(next)
     val left = BreakPolicy.left(settings.breakStarts, state.now)
-    Hero(status, status.fix(strongLock.holds(settings)), settings.breakUntil, settings.language, onLanguage) { onFix(status) }
+    Hero(status, status.fix(strongLock.holds(settings)), settings.breakUntil, settings.language, onLanguage, onMenu) { onFix(status) }
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         WaitingCard(settings.waiting, state.now) { onOpen(Place.WAITING) }
         if (status == Status.PROTECTED && next != null) OpenStep(onSetup)
