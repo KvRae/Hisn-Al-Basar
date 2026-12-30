@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -32,6 +31,8 @@ import com.kvrae.hisn.ui.common.Arch
 import com.kvrae.hisn.ui.common.MainButton
 import com.kvrae.hisn.ui.common.Note
 import com.kvrae.hisn.ui.common.Page
+import com.kvrae.hisn.ui.common.Progress
+import com.kvrae.hisn.ui.common.ProgressBar
 
 /**
  * One permission per page: why, where to tap, and what Android will say. Steps the phone lets us check
@@ -59,12 +60,7 @@ fun SetupPage(
     }
     Column {
         Page(stringResource(step.title), stringResource(step.why), Modifier.weight(1f), onClose) {
-            Text(
-                stringResource(R.string.setup_progress, number, total),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            LinearProgressIndicator({ number.toFloat() / total }, Modifier.fillMaxWidth())
+            ProgressBar(Progress(number, total))
             if (step == SetupStep.ACCESSIBILITY && cameBack && restricted) RestrictedHelp()
             // The doors open a little further with every step.
             if (step == SetupStep.ACCESSIBILITY) SettingsPicture()

@@ -42,7 +42,7 @@ fun PeoplePage(
 ) =
     Page(
         stringResource(R.string.people_title), stringResource(R.string.people_explanation),
-        onBack = onBack
+        onBack = onBack, footer = onNext?.let { { MainButton(stringResource(R.string.next), onClick = it) } }
     ) {
         if (!PeopleBlur.isSupported) {
             Note(stringResource(R.string.blur_needs_android_14))
@@ -72,7 +72,7 @@ fun PeoplePage(
             InfoRow(
                 R.drawable.ic_eye, stringResource(R.string.blur_look), stringResource(R.string.blur_look_text),
                 stringResource(settings.blurStrength.label), MaterialTheme.colorScheme.primary,
-                Modifier.padding(horizontal = 16.dp)
+                Modifier.padding(horizontal = 16.dp), opens = true
             )
         }
         if (on && target != BlurTarget.EVERYONE) Note(stringResource(R.string.blur_unsure))
@@ -80,7 +80,6 @@ fun PeoplePage(
         Point(stringResource(R.string.blur_whole_body))
         Point(stringResource(R.string.blur_moving))
         Point(stringResource(R.string.blur_late), good = false)
-        if (onNext != null) MainButton(stringResource(R.string.next), onClick = onNext)
     }
 
 /** A picture that is blurred, or no longer, with a tap. */

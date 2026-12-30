@@ -11,13 +11,17 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -45,6 +49,8 @@ import com.kvrae.hisn.ui.dashboard.DashboardViewModel
 import com.kvrae.hisn.ui.home.Home
 import com.kvrae.hisn.ui.home.Status
 import com.kvrae.hisn.ui.licences.LicencesPage
+import com.kvrae.hisn.ui.menu.AboutPage
+import com.kvrae.hisn.ui.menu.Menu
 import com.kvrae.hisn.ui.opening.Dua
 import com.kvrae.hisn.ui.opening.WrittenPage
 import com.kvrae.hisn.ui.people.BlurLookPage
@@ -60,6 +66,7 @@ import com.kvrae.hisn.ui.waiting.StopPage
 import com.kvrae.hisn.ui.waiting.WaitPage
 import com.kvrae.hisn.ui.waiting.WaitViewModel
 import com.kvrae.hisn.ui.waiting.WaitingPage
+import kotlinx.coroutines.launch
 
 /** Everything after consent: three tabs, and one page for each thing that can be changed. */
 @Composable
@@ -104,7 +111,12 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel, start: Pla
         onClose = { showSetup = false },
     )
 
-    Scaffold(
+    val menu = rememberDrawerState(DrawerValue.Closed)
+    val scope = rememberCoroutineScope()
+    val closeMenu = { scope.launch { menu.close() }; Unit }
+    BackHandler(menu.isOpen, closeMenu)
+    // Swiping only closes it: from the edge, Android takes it for "back".
+    ModalNavigationDrawer({ Menu({ place = it }, closeMenu) }, drawerState = menu, gesturesEnabled = menu.isOpen) { Scaffold(
         bottomBar = { if (place.isTab) Tabs(place) { place = it } },
         containerColor = if (place.isCalm) Deep else MaterialTheme.colorScheme.background,
         contentWindowInsets = if (place.isTab) WindowInsets() else ScaffoldInsets
@@ -132,6 +144,7 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel, start: Pla
                         onSetup = { showSetup = true },
                         onTurnOff = { if (!viewModel.setProtection(false)) place = Place.WAITING },
                         onOpen = { place = it },
+                        onMenu = { scope.launch { menu.open() } },
                     )
                     Place.ACTIVITY -> {
                         val scans by viewModel.scans.collectAsStateWithLifecycle()
@@ -141,8 +154,9 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel, start: Pla
                         }
                     }
                     Place.PERMISSIONS ->
-                        PermissionsPage(state, steps, phone, sites, onLeave, { place = Place.LICENCES }) { place = Place.SITES }
-                    Place.LICENCES -> LicencesPage { place = Place.PERMISSIONS }
+                        PermissionsPage(state, steps, phone, sites, onLeave) { place = Place.SITES }
+                    Place.LICENCES -> LicencesPage(home)
+                    Place.ABOUT -> AboutPage(home)
                     Place.STRICTNESS -> StrictnessPage(state.settings, update, home)
                     Place.PEOPLE -> PeoplePage(state.settings, update, home, onLook = { place = Place.BLUR_LOOK })
                     Place.BLUR_LOOK -> BlurLookPage(state.settings, update) { place = Place.PEOPLE }
@@ -182,5 +196,5 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel, start: Pla
                 }
             }
         }
-    }
+    } }
 }

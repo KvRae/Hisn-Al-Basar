@@ -35,6 +35,7 @@ import com.kvrae.hisn.domain.setup.SetupStep
 import com.kvrae.hisn.domain.waiting.Choice
 import com.kvrae.hisn.ui.Place
 import com.kvrae.hisn.ui.common.ArchIcon
+import com.kvrae.hisn.ui.common.OpensArrow
 import com.kvrae.hisn.ui.common.Tiles
 import com.kvrae.hisn.ui.common.papered
 import com.kvrae.hisn.ui.dashboard.DashboardState
@@ -47,7 +48,7 @@ import com.kvrae.hisn.ui.theme.Deep
 fun Home(
     state: DashboardState, next: SetupStep?, sitesBlocked: Boolean,
     onLanguage: (Language) -> Unit, onFix: (Status) -> Unit, onSetup: () -> Unit,
-    onTurnOff: () -> Unit, onOpen: (Place) -> Unit,
+    onTurnOff: () -> Unit, onOpen: (Place) -> Unit, onMenu: () -> Unit,
 ) = Column(
     // The clock stays on the dark ground, also when the rest is scrolled.
     Modifier.fillMaxSize().background(Deep).statusBarsPadding()
@@ -56,27 +57,28 @@ fun Home(
     val settings = state.settings
     val status = state.status(next)
     val left = BreakPolicy.left(settings.breakStarts, state.now)
-    Hero(status, status.fix(strongLock.holds(settings)), settings.breakUntil, settings.language, onLanguage) { onFix(status) }
+    Hero(status, status.fix(strongLock.holds(settings)), settings.breakUntil, settings.language, onLanguage, onMenu) { onFix(status) }
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         WaitingCard(settings.waiting, state.now) { onOpen(Place.WAITING) }
         if (status == Status.PROTECTED && next != null) OpenStep(onSetup)
         CardRow {
             Card(
                 R.drawable.ic_strictness, stringResource(R.string.sexual_images),
-                stringResource(R.string.closes_app, stringResource(settings.strictness.label)), Modifier.weight(1f)
+                stringResource(R.string.closes_app, stringResource(settings.strictness.label)), Modifier.weight(1f),
+                active = settings.enabled
             ) { onOpen(Place.STRICTNESS) }
             Card(
                 R.drawable.ic_people, stringResource(R.string.people),
                 if (!settings.blurPeople) stringResource(R.string.not_blurred)
                 else stringResource(R.string.blurred, stringResource(settings.blurTarget.label)),
-                Modifier.weight(1f)
+                Modifier.weight(1f), active = settings.enabled && settings.blurPeople
             ) { onOpen(Place.PEOPLE) }
         }
         CardRow {
             Card(
                 R.drawable.ic_sites, stringResource(R.string.adult_sites),
                 stringResource(if (sitesBlocked) R.string.sites_on else R.string.sites_off),
-                Modifier.weight(1f)
+                Modifier.weight(1f), active = sitesBlocked
             ) { onOpen(Place.SITES) }
             Card(
                 R.drawable.ic_banking, stringResource(R.string.banking),
@@ -95,22 +97,22 @@ private fun CardRow(cards: @Composable RowScope.() -> Unit) = Row(
     horizontalArrangement = Arrangement.spacedBy(12.dp), content = cards
 )
 
+/** [active]: this protects the user right now, which can be seen at a glance. */
 @Composable
 private fun Card(
-    @DrawableRes icon: Int, title: String, now: String, modifier: Modifier, onClick: () -> Unit,
+    @DrawableRes icon: Int, title: String, now: String, modifier: Modifier, active: Boolean = false, onClick: () -> Unit,
 ) = Surface(
     onClick, modifier.fillMaxHeight(),
     shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceVariant,
     contentColor = MaterialTheme.colorScheme.onSurface
 ) {
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        ArchIcon(icon, Modifier.padding(bottom = 6.dp))
+        Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            ArchIcon(icon)
+            OpensArrow()
+        }
         Text(title, style = MaterialTheme.typography.titleSmall)
-        Text(
-            now,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        Now(now, active)
     }
 }
 

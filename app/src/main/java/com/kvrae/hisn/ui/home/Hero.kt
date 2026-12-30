@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -17,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
@@ -37,10 +40,13 @@ import java.util.Date
 @Composable
 fun Hero(
     status: Status, fix: Int?, breakUntil: Long,
-    language: Language, onLanguage: (Language) -> Unit, onFix: () -> Unit,
+    language: Language, onLanguage: (Language) -> Unit, onMenu: () -> Unit, onFix: () -> Unit,
 ) = CompositionLocalProvider(LocalContentColor provides Color.White) {
     // Not a Surface: that also cuts its content to the shape, for every frame while scrolling.
     Box(Modifier.fillMaxWidth().wall()) {
+        IconButton(onMenu, Modifier.align(Alignment.TopStart).padding(8.dp)) {
+            Icon(painterResource(R.drawable.ic_menu), stringResource(R.string.menu), tint = OnDeep)
+        }
         LanguageChoice(
             language, onLanguage, Modifier.align(Alignment.TopEnd).padding(8.dp), color = OnDeep
         )

@@ -37,12 +37,16 @@ import kotlinx.coroutines.delay
 @Composable
 fun PermissionsPage(
     state: DashboardState, steps: List<SetupStep>, phone: PhoneSettings, sites: SiteBlockingControl,
-    onLeave: () -> Unit, onLicences: () -> Unit, onSites: () -> Unit,
+    onLeave: () -> Unit, onSites: () -> Unit,
 ) = Page(
     stringResource(R.string.permissions_title), stringResource(R.string.permissions_explanation)
 ) {
     val context = LocalContext.current
-    Column {
+    // On a plain ground: small letters are hard to read over the pattern.
+    Surface(
+        shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceVariant,
+        contentColor = MaterialTheme.colorScheme.onSurface
+    ) { Column(Modifier.padding(vertical = 4.dp)) {
         steps.forEach { step ->
             when (step) {
                 SetupStep.ACCESSIBILITY -> Permission(
@@ -77,7 +81,7 @@ fun PermissionsPage(
             onClick = onSites
         )
         strongLock.Entry(state.settings)
-    }
+    } }
     Surface(shape = MaterialTheme.shapes.large, color = Deep, contentColor = Color.White) {
         Column(
             Modifier.fillMaxWidth().tiled(Tiles.ZELLIJ, WallTiles).padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -92,7 +96,6 @@ fun PermissionsPage(
     TextButton(onLeave, Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.leave_shortcut), color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
-    AboutLinks(onLicences)
 }
 
 private fun onOff(on: Boolean) = if (on) R.string.on else R.string.off
@@ -118,7 +121,8 @@ private fun Permission(icon: Int, title: Int, text: Int, state: Int, onClick: ((
             else -> onSurfaceVariant
         }
     },
-    if (onClick == null) Modifier else Modifier.clickable(onClick = onClick)
+    (if (onClick == null) Modifier else Modifier.clickable(onClick = onClick)).padding(horizontal = 16.dp),
+    opens = onClick != null
 )
 
 private const val STARTING_MS = 5_000L

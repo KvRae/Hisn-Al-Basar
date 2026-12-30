@@ -16,7 +16,8 @@ import com.kvrae.hisn.ui.common.TwoWays
 fun StrictnessPage(
     settings: Settings, update: ((Settings) -> Settings) -> Unit, onBack: () -> Unit, onNext: (() -> Unit)? = null,
 ) = Page(
-    stringResource(R.string.strictness), stringResource(R.string.strictness_explanation), onBack = onBack
+    stringResource(R.string.strictness), stringResource(R.string.strictness_explanation), onBack = onBack,
+    footer = onNext?.let { { MainButton(stringResource(R.string.next), onClick = it) } }
 ) {
     val locked = WaitingTime.isLocked(settings)
     LockNote(locked)
@@ -30,5 +31,4 @@ fun StrictnessPage(
         stringResource(R.string.read_text), settings.readText == true, stringResource(R.string.read_text_text), !locked
     ) { on -> update { it.copy(readText = if (on) null else false) } }
     TwoWays(blocking = true)
-    if (onNext != null) MainButton(stringResource(R.string.next), onClick = onNext)
 }

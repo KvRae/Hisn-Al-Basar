@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import com.kvrae.hisn.R
 import com.kvrae.hisn.domain.waiting.WaitingChange
 import com.kvrae.hisn.ui.common.ArchIcon
+import com.kvrae.hisn.ui.common.OpensArrow
 import com.kvrae.hisn.ui.waiting.describe
 import com.kvrae.hisn.ui.waiting.hours
 import com.kvrae.hisn.ui.waiting.timeLeft
@@ -54,14 +55,13 @@ fun WaitCard(waitHours: Int, onClick: () -> Unit) = Surface(
         verticalAlignment = Alignment.CenterVertically
     ) {
         ArchIcon(R.drawable.ic_lock)
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(stringResource(R.string.wait), style = MaterialTheme.typography.titleSmall)
-            Text(
+            Now(
                 if (waitHours == 0) stringResource(R.string.wait_off)
-                else stringResource(R.string.wait_is_on, hours(waitHours)),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                else stringResource(R.string.wait_is_on, hours(waitHours)), active = waitHours != 0
             )
         }
+        OpensArrow()
     }
 }
