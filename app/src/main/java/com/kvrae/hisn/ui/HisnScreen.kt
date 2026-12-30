@@ -4,6 +4,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -14,13 +15,16 @@ import com.kvrae.hisn.ui.leaving.LeaveFlow
 import com.kvrae.hisn.ui.opening.Opening
 
 /**
- * When [opening], the verse the app is built on (24:30) first, then the app. [leaving]: the user chose the
+ * When [opening], the story of the app with its verse (24:30) first, or only the logo if it was told before. Then the app. [leaving]: the user chose the
  * page before uninstalling in the menu of the app's icon.
  */
 @Composable
 fun HisnScreen(opening: Boolean, leaving: Boolean, viewModel: DashboardViewModel = viewModel()) {
     var opened by rememberSaveable { mutableStateOf(!opening) }
-    Opening(!opened, onOpened = { opened = true }) { AppOrWelcome(leaving, viewModel) }
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val brief = remember { state.settings.storyTold }
+    val tell = { viewModel.update { it.copy(storyTold = true) }; opened = true }
+    Opening(!opened, brief, onOpened = tell) { AppOrWelcome(leaving, viewModel) }
 }
 
 /** The app, or the first start as long as the user hasn't agreed to it. */

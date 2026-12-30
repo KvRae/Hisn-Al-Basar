@@ -2,6 +2,7 @@ package com.kvrae.hisn.ui.opening
 
 import androidx.compose.runtime.BroadcastFrameClock
 import com.kvrae.hisn.ui.opening.OpeningStory.Stage
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.yield
@@ -62,5 +63,21 @@ class OpeningStoryTest {
         val lights = List(7) { half.light(it, 7) }
         assertTrue(lights.first() == 1f && lights.last() == 0f && lights == lights.sortedDescending())
         assertTrue(List(7) { half.copy(lit = 1f).light(it, 7) }.all { it == 1f })
+    }
+
+    @Test
+    fun `whoever knows the story gets to the page without it`() = runBlocking {
+        val clock = BroadcastFrameClock()
+        val story = OpeningStory()
+        val play = launch(clock) { story.playBriefly() }
+        var frames = 0
+        while (play.isActive && frames < 1_500) {
+            // The search for the doorway of the page takes real time, and there is no page here.
+            delay(2)
+            clock.sendFrame(frames++ * 20_000_000L)
+            assertTrue(story.stage != Stage.VERSE)
+        }
+        assertEquals(Stage.PAGE, story.stage)
+        assertEquals(0f, story.near.value)
     }
 }

@@ -23,6 +23,8 @@ private const val GAZE_MS = 500
 private const val COVER_MS = 1_000
 private const val HOME_MS = 700
 private const val RETREAT_MS = 2_600
+private const val BRIEF_DRAW_MS = 1_000
+private const val BRIEF_FLIGHT_MS = 650
 private const val LIFE_MS = 60_000
 private const val FIND_GATE_MS = 700L
 private val Glide = CubicBezierEasing(.55f, 0f, .25f, 1f)
@@ -79,6 +81,21 @@ class OpeningStory {
         hurry.cancel()
         leave()
         life.cancel()
+    }
+
+    /** For everybody who knows the story: the logo, and through its gate straight to the page, under a sky that is light already. */
+    suspend fun playBriefly() {
+        home.snapTo(0f)
+        for (part in listOf(gaze, covered, lit, dawn)) part.snapTo(1f)
+        verse.snapTo(0f)
+        drawn.animateTo(1f, tween(BRIEF_DRAW_MS, easing = LinearEasing))
+        // While the logo stands still, so that making the page interrupts nothing.
+        pageNeeded = true
+        doorway = gates.find(FIND_GATE_MS)
+        near.animateTo(1f, tween(BRIEF_FLIGHT_MS, easing = Glide))
+        stage = Stage.PAGE
+        near.animateTo(0f, tween(BRIEF_FLIGHT_MS, easing = Glide))
+        gates.arriving = false
     }
 
     private suspend fun tell(words: String) {

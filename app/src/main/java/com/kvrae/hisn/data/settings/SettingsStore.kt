@@ -25,6 +25,7 @@ class SettingsStore private constructor(context: Context) : SettingsRepository {
                 ?: Daylight.PHONE,
             consented = prefs.getBoolean("consented", false),
             enabled = prefs.getBoolean("enabled", false),
+            storyTold = prefs.getBoolean("storyTold", false),
             readText = if (prefs.contains("readText")) prefs.getBoolean("readText", false) else null,
             strictness = Strictness.entries.find { it.name == prefs.getString("strictness", null) }
                 ?: Strictness.STRICT,
@@ -60,6 +61,7 @@ class SettingsStore private constructor(context: Context) : SettingsRepository {
             putString("daylight", new.daylight.name)
             putBoolean("consented", new.consented)
             putBoolean("enabled", new.enabled)
+            putBoolean("storyTold", new.storyTold)
             new.readText.let { if (it == null) remove("readText") else putBoolean("readText", it) }
             putString("strictness", new.strictness.name)
             putBoolean("thorough", new.thorough)

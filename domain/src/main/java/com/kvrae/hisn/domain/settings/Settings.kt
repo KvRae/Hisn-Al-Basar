@@ -11,6 +11,8 @@ data class Settings(
     val daylight: Daylight = Daylight.PHONE,
     val consented: Boolean = false,
     val enabled: Boolean = false,
+    /** The story of the opening was told once. From then on, the app opens with its logo only. */
+    val storyTold: Boolean = false,
     /** Whether Hisn may read the words on the screen. Null: not asked yet, so it may not. */
     val readText: Boolean? = null,
     val strictness: Strictness = Strictness.STRICT,
