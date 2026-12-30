@@ -3,10 +3,12 @@
 
 Data: people and things cut out of Open Images V7 (boxes CC BY 4.0, pictures listed as CC BY 2.0),
       https://storage.googleapis.com/openimages/web/index.html
-      collected with get_person_pictures.py, get_body_pictures.py and find_mistakes.py
+      collected with get_person_pictures.py, get_body_pictures.py, find_mistakes.py, get_more_people.py,
+      get_modest.py and cut_modest.py
 Start: mobilenetv3_large_100.ra_in1k from timm, trained on ImageNet (Apache License 2.0)
 
 Usage: train_person_model.py person.pt epochs data.pkl...
+START=older.pt goes on from an earlier version. EXAM=ids.txt names pictures that must never be trained on.
 
 The .pkl files hold (picture id, label, ..., JPEG). The model takes 160x160 RGB pixels in 0..255, the person in
 the top left corner on grey, and gives two probabilities: somebody, and a woman or girl. Many heads are cut off
@@ -80,6 +82,12 @@ def augment(data, r):
 def nobody(row): return row[1].startswith("Nobody")
 
 
+def often(row):
+    """How often to show an example: boys, long robes and veils are rare in the data."""
+    if isinstance(row[2], dict): return 8. if row[2]["covered"] else 2.
+    return 2. if row[1] == "Boy" else 1.
+
+
 class People(torch.utils.data.Dataset):
     def __init__(self, rows, mode): self.rows, self.mode = rows, mode
     def __len__(self): return len(self.rows)
@@ -100,27 +108,32 @@ def report(model, rows, mode):
 if __name__ == "__main__":
     out, epochs = sys.argv[1], int(sys.argv[2])
     # The pictures stay in one file on disk: copies in every worker would need too much memory.
-    rows = []
+    rows = []; exam = set(open(os.environ["EXAM"]).read().split()) if "EXAM" in os.environ else set(); left = 0
     with open(out + ".pictures", "wb") as f:
         for name in sys.argv[3:]:
             for r in pickle.load(open(name, "rb")):
-                rows.append((r[0], r[1], (f.tell(), len(r[-1])))); f.write(r[-1])
+                if r[0] in exam: left += 1; continue
+                rows.append((r[0], r[1], r[2] if len(r) > 3 else None, (f.tell(), len(r[-1])))); f.write(r[-1])
+    print("left out, they are in an exam:", left, flush=True)
     PICTURES = np.memmap(out + ".pictures", mode="r")
     torch.set_num_threads(5); random.seed(1); torch.manual_seed(1)
     # Whole pictures are held back, so that nobody is in both parts.
     late = lambda r: int(r[0][-2:], 16) < 8
     held = [r for r in rows if late(r)]; rows = [r for r in rows if not late(r)]
-    kind = np.array([2 if nobody(r) else int(r[1] in ("Woman", "Girl")) for r in rows]); share = np.array([.35, .37, .28]) / np.bincount(kind)
+    kind = np.array([2 if nobody(r) else int(r[1] in ("Woman", "Girl")) for r in rows]); rare = np.array([often(r) for r in rows])
     print(len(rows), "examples: men, women, nobody", np.bincount(kind), "held back", len(held), flush=True)
-    weight = share[kind]
-    model = PersonModel(True).to(DEVICE); ema = PersonModel().to(DEVICE); ema.load_state_dict(model.state_dict())
-    n = len(rows); steps = epochs * (n // BATCH); opt = torch.optim.AdamW(model.parameters(), 1e-3, weight_decay=0.02); k = 0; t0 = time.time()
+    weight = rare * (np.array([.36, .37, .27]) / np.bincount(kind, rare))[kind]
+    model = PersonModel("START" not in os.environ).to(DEVICE)
+    if "START" in os.environ: model.load_state_dict(torch.load(os.environ["START"], map_location=DEVICE))
+    top = 4e-4 if "START" in os.environ else 1e-3
+    ema = PersonModel().to(DEVICE); ema.load_state_dict(model.state_dict())
+    n = min(len(rows), 150_000); steps = epochs * (n // BATCH); opt = torch.optim.AdamW(model.parameters(), 1e-3, weight_decay=0.02); k = 0; t0 = time.time()
     for e in range(epochs):
         model.train(); total = 0.
         sampler = torch.utils.data.WeightedRandomSampler(weight, n)
         for x, s, y in torch.utils.data.DataLoader(People(rows, "train"), BATCH, sampler=sampler, num_workers=WORKERS, drop_last=True):
             x, s, y = x.to(DEVICE, non_blocking=True), s.to(DEVICE).float(), y.to(DEVICE).float()
-            for g in opt.param_groups: g["lr"] = 1e-3 * min(1, (k + 1) / 200) * (0.02 + 0.98 * (1 + math.cos(math.pi * k / steps)) / 2)
+            for g in opt.param_groups: g["lr"] = top * min(1, (k + 1) / 200) * (0.02 + 0.98 * (1 + math.cos(math.pi * k / steps)) / 2)
             bce = torch.nn.functional.binary_cross_entropy_with_logits; o = model.logits(x)
             loss = bce(o[:, 0], s * .96 + .02) + (bce(o[:, 1], y * .94 + .03, reduction='none') * s).sum() / s.sum()
             opt.zero_grad(); loss.backward(); torch.nn.utils.clip_grad_norm_(model.parameters(), 2.); opt.step(); k += 1; total += loss.item()

@@ -15,7 +15,7 @@ data class Person(val area: Box, val woman: Float?, val somebody: Float = 1f)
 
 /** Whose pictures to blur. */
 enum class BlurTarget(private val sureOfSomebody: Float) {
-    WOMEN(0.8f), MEN(0.5f), EVERYONE(0.5f);
+    WOMEN(0.9f), MEN(0.7f), EVERYONE(0.8f);
 
     /**
      * Goes by what is more likely. Leaving someone out only when the models were sure blurred three

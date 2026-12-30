@@ -58,7 +58,7 @@ class PersonTest {
     @Test fun clothesAndThingsAreNotBlurred() {
         val shirt = peopleFrom(emptyList(), listOf(body), { null }, { Look(0.2f, 0.9f) }).single()
         for (target in BlurTarget.entries) assertFalse(target.includes(shirt))
-        val doubtful = shirt.copy(somebody = 0.6f)
+        val doubtful = shirt.copy(somebody = 0.85f)
         assertFalse(BlurTarget.WOMEN.includes(doubtful))
         assertTrue(BlurTarget.EVERYONE.includes(doubtful))
     }
