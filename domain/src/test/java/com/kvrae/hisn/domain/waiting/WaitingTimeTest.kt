@@ -46,7 +46,7 @@ class WaitingTimeTest {
             { it.copy(strictness = Strictness.STRICT) }, { it.copy(strictness = Strictness.RELAXED) },
             { it.copy(thorough = false) }, { it.copy(readText = false) }, { it.copy(blurPeople = false) },
             { it.copy(blurStrength = BlurStrength.LIGHT) }, { it.copy(blurStrength = BlurStrength.FULL) },
-            { it.copy(blurWide = true) }, { it.copy(blurSmall = true) },
+            { it.copy(blurWide = true) }, { it.copy(blurWhole = true) }, { it.copy(blurSmall = true) },
             { it.copy(blurTarget = BlurTarget.WOMEN) }, { it.copy(trustedApps = emptySet()) },
             { it.copy(trustedApps = setOf("bank", "other")) }, { it.copy(waitHours = 0) },
             { it.copy(waitHours = 72) }, { it.copy(prayersEndWait = true) },

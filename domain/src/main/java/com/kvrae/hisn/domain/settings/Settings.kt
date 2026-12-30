@@ -21,6 +21,8 @@ data class Settings(
     val blurStrength: BlurStrength = BlurStrength.MEDIUM,
     /** Cover more of what is around people. */
     val blurWide: Boolean = false,
+    /** Always cover all of a picture that shows someone to blur. */
+    val blurWhole: Boolean = false,
     /** Also cover people too small to tell women from men. */
     val blurSmall: Boolean = false,
     /** Optional setup steps the user says are done; Android gives us no way to check them. */
@@ -41,5 +43,5 @@ data class Settings(
     val strongLock: Boolean = false,
 ) {
     val active get() = consented && enabled
-    val blurRule get() = BlurRule(blurTarget, small = blurSmall, wide = blurWide)
+    val blurRule get() = BlurRule(blurTarget, small = blurSmall, wide = blurWide, whole = blurWhole)
 }

@@ -58,6 +58,7 @@ object WaitingTime {
         blurTarget = old.blurTarget,
         blurStrength = old.blurStrength,
         blurWide = old.blurWide,
+        blurWhole = old.blurWhole,
         blurSmall = old.blurSmall,
         trustedApps = old.trustedApps,
         waitHours = old.waitHours,

@@ -6,11 +6,16 @@ import android.os.Build
 import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.ChecksSdkIntAtLeast
+import com.kvrae.hisn.data.detection.FrameFingerprint
+import com.kvrae.hisn.data.detection.PictureFinder
 import com.kvrae.hisn.data.detection.ScanEngine
 import com.kvrae.hisn.domain.detection.BlurRule
 import com.kvrae.hisn.domain.detection.BlurStrength
 import com.kvrae.hisn.domain.detection.Region
+import com.kvrae.hisn.domain.detection.covering
 import com.kvrae.hisn.domain.protection.ScrollTracker
+import com.kvrae.hisn.domain.protection.SteadyPeople
+import com.kvrae.hisn.domain.protection.holds
 import com.kvrae.hisn.domain.protection.Whereabouts
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -27,6 +32,8 @@ class PeopleBlur(service: AccessibilityService) {
     private val pageScrolling = ScrollTracker()
     private val page = PageFollower(service, ::moveAlong)
     private val strip = RowFollower(service, ::moveAlong, ::onUnknownStrip)
+
+    private val steady = SteadyPeople()
 
     private var blurredApp: String? = null
     private var hasPeople = false
@@ -45,6 +52,9 @@ class PeopleBlur(service: AccessibilityService) {
     /** The patches may be a little off, so they need a new look even if the page looks the same. */
     var isGuessed = false
         private set
+
+    /** Someone who was covered wasn't found again, and only another look can tell whether they are gone. */
+    val isUnsure get() = steady.isUnsure
 
     /** The whole app is hidden, because it may show something sexual. */
     var isHidden = false
@@ -106,33 +116,53 @@ class PeopleBlur(service: AccessibilityService) {
         if (isSupported) overlay?.veilGoal = strength.veilDp
         isHidden = false
         val start = SystemClock.elapsedRealtime()
-        val people = ScanEngine.findPeople(frame, rule) ?: return clear()
+        val found = ScanEngine.findPeople(frame, rule) ?: return clear()
+        val fingerprint = withContext(Dispatchers.Default) { FrameFingerprint.of(frame) }
+        val seen = whereabouts(capturedAt)
+        val areas = withContext(Dispatchers.Default) {
+            steady.after(
+                found, seen, frame.width, frame.height,
+                colourAt = { x, y -> fingerprint.colourAt(x, y, frame.width, frame.height) },
+                cover = { areasFor(it, frame, rule, seen) }
+            )
+        }
         val whole = Region(0, 0, frame.width, frame.height)
         val (patches, picture) = withContext(Dispatchers.Default) {
-            people.map { BlurPatch.of(frame, it, strength) } to BlurPatch.of(frame, whole, stays = true)
+            areas.map { BlurPatch.of(frame, it, strength) } to BlurPatch.of(frame, whole, stays = true)
         }
         if (!isStillShowing()) return clear()
         val isMoving = isMoving(app, capturedAt)
         // The people have moved on since the capture, and nobody knows how far.
         if (isPageMoving(app, capturedAt) && !page.knowsTheWaySince(capturedAt)) {
-            if (people.isNotEmpty()) veil()
+            if (areas.isNotEmpty()) veil()
             return
         }
         if (isSupported) {
             moveAlong()
-            val seen = Whereabouts(page.motion.at(capturedAt), strip.row, strip.alongAt(capturedAt))
-            overlay?.show(patches, picture, seen)
+            overlay?.show(patches, picture, whereabouts(capturedAt))
             isGuessed = isMoving && strip.isGuessed
         }
-        if (!isMoving) people.firstOrNull().let {
+        if (!isMoving) areas.firstOrNull().let {
             // Something next to a person moves the way that person does.
             page.prepare(app, it?.centreX ?: (frame.width / 2), it?.centreY ?: (frame.height / 2))
         }
         blurredApp = app
-        hasPeople = people.isNotEmpty()
+        hasPeople = areas.isNotEmpty()
         isVeiled = false
         Log.d(TAG, "Blurred ${patches.size} areas in ${SystemClock.elapsedRealtime() - start} ms")
     }
+
+    /** What to cover for [people]. Those in a strip that moves by itself are kept apart from the others. */
+    private fun areasFor(people: List<Region>, frame: Bitmap, rule: BlurRule, at: Whereabouts): List<Region> {
+        if (people.isEmpty()) return people
+        val pictures = PictureFinder(frame)
+        return people.groupBy { at.row?.holds(it, at.page) == true }.values.flatMap {
+            covering(it, frame.width.toLong() * frame.height, rule.whole, pictures::around)
+        }
+    }
+
+    /** Where everything was at [time]. */
+    private fun whereabouts(time: Long) = Whereabouts(page.motion.at(time), strip.row, strip.alongAt(time))
 
     private fun isMoving(app: String, capturedAt: Long) =
         app == blurredApp && !scrolling.isStill(capturedAt)
@@ -154,6 +184,7 @@ class PeopleBlur(service: AccessibilityService) {
         if (isSupported) overlay?.hide()
         page.stop()
         strip.stop()
+        steady.forget()
         isGuessed = false
         blurredApp = null
         hasPeople = false

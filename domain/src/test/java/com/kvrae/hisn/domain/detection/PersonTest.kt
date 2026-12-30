@@ -16,21 +16,21 @@ class PersonTest {
     @Test fun coversTheBodyThatBelongsToAFace() {
         val person = peopleFrom(listOf(face), listOf(body), { 0.9f }, { null }).single()
         assertEquals(0.9f, person.woman)
-        assertEquals(box(-10, -30, 210, 630), person.area)
+        assertEquals(box(-20, -60, 220, 720), person.area)
     }
 
     @Test fun coversFacesWithoutBodyAndBodiesWithoutFace() {
         val people = peopleFrom(listOf(box(500, 100, 600, 200)), listOf(body), { 0.9f }, { null })
         assertEquals(box(455, 50, 645, 260), people[0].area)
-        assertEquals(box(-10, -30, 210, 630), people[1].area)
+        assertEquals(box(-20, -60, 220, 720), people[1].area)
         assertNull(people[1].woman)
     }
 
     @Test fun choosesTheBodyWithTheFaceAtItsTop() {
         val neighbour = box(60, -300, 400, 500)
         val people = peopleFrom(listOf(face), listOf(neighbour, body), { 0.9f }, { null })
-        assertEquals(630f, people.single { it.woman != null }.area.bottom)
-        assertEquals(540f, people.single { it.woman == null }.area.bottom)
+        assertEquals(720f, people.single { it.woman != null }.area.bottom)
+        assertEquals(660f, people.single { it.woman == null }.area.bottom)
     }
 
     @Test fun theBodyTellsWhenTheFaceCannot() {
@@ -58,7 +58,7 @@ class PersonTest {
     @Test fun clothesAndThingsAreNotBlurred() {
         val shirt = peopleFrom(emptyList(), listOf(body), { null }, { Look(0.2f, 0.9f) }).single()
         for (target in BlurTarget.entries) assertFalse(target.includes(shirt))
-        val doubtful = shirt.copy(somebody = 0.6f)
+        val doubtful = shirt.copy(somebody = 0.85f)
         assertFalse(BlurTarget.WOMEN.includes(doubtful))
         assertTrue(BlurTarget.EVERYONE.includes(doubtful))
     }

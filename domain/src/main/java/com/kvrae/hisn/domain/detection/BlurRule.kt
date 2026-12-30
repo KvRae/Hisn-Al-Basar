@@ -1,10 +1,10 @@
 package com.kvrae.hisn.domain.detection
 
 /**
- * Whom to blur: the [target], with [small] also people too small to tell women from men, and with [wide]
- * more of what is around them.
+ * Whom to blur: the [target], with [small] also people too small to tell women from men, with [wide]
+ * more of what is around them, and with [whole] all of the picture that they are in.
  */
-data class BlurRule(val target: BlurTarget, val small: Boolean = false, val wide: Boolean = false) {
+data class BlurRule(val target: BlurTarget, val small: Boolean = false, val wide: Boolean = false, val whole: Boolean = false) {
     fun includes(person: Person) =
         if (small && person.woman == null) BlurTarget.EVERYONE.includes(person) else target.includes(person)
 

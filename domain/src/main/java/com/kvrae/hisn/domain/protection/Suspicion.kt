@@ -8,6 +8,7 @@ enum class Verdict { ALLOW, LOOK_AGAIN, CLOSE }
  * Decides from several looks at an app whether to close it. One very certain look is enough. Less
  * certain ones need a second, because half-drawn frames can look unsafe. The two don't have to
  * follow each other: in a video, the scores rise and fall from one frame to the next.
+ * A doubtful picture is hidden for a moment too: drawings seldom look certain, however many looks they get.
  * A warning label on the screen hides the app until two looks were safe, and makes one hit enough.
  * Times are monotonic milliseconds.
  */
@@ -15,6 +16,9 @@ class Suspicion(private val memoryMs: Long = 10_000L) {
     private var app: String? = null
     private var lastHit: Long? = null
     private var isWorried = false
+
+    /** When the doubtful looks in a row began. */
+    private var worriedSince = 0L
 
     /** The app shows a warning label. */
     private var isLabelled = false
@@ -36,7 +40,9 @@ class Suspicion(private val memoryMs: Long = 10_000L) {
             return Verdict.CLOSE
         }
         if (isHit) lastHit = now
-        isWorried = isHit || Strictness.isWorrying(opinion)
+        val worries = isHit || Strictness.isWorrying(opinion)
+        if (worries && !isWorried) worriedSince = now
+        isWorried = worries
         if (!isWorried) sawNothingNew()
         // A doubtful page isn't hidden for good.
         if (now - labelledAt > memoryMs) looksLeft = 0
@@ -61,7 +67,7 @@ class Suspicion(private val memoryMs: Long = 10_000L) {
     }
 
     /** Whether the app has to stay hidden until another look: it looked unsafe, and still might be. */
-    fun mustHide(now: Long) = looksLeft > 0 || isWorried && remembersHit(now)
+    fun mustHide(now: Long) = looksLeft > 0 || isWorried && (remembersHit(now) || now - worriedSince < DOUBT_MS)
 
     private fun remembersHit(now: Long) = lastHit.let { it != null && now - it <= memoryMs }
 
@@ -76,6 +82,9 @@ class Suspicion(private val memoryMs: Long = 10_000L) {
     }
 
     private companion object {
+        /** Long enough for two or three more looks. After that, a doubtful page without a hit is shown again. */
+        const val DOUBT_MS = 3_000L
+
         /** At the first one, the picture that the label is about may still be loading. */
         const val SAFE_LOOKS = 2
     }
