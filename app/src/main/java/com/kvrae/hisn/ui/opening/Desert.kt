@@ -26,7 +26,7 @@ private val palm = path(
 
 /**
  * The land behind the gate, for a screen of this size: the desert before sunrise ([rising] is 0) until the sun is up
- * (1), or by [night] the moon, with the castle on the horizon and a rider who has come [way] of the way across.
+ * (1), or by [night] the moon, with the castle on the horizon and a traveller who has come [way] of the way across.
  *
  * The verse stands in the upper part, down to [sky]. Up to there is nothing but sky, except for the sun, which
  * only rises when the verse is gone. The sides reach over the edge, for a camera that isn't in the middle.
@@ -69,10 +69,12 @@ fun DrawScope.desert(sky: Float, rising: Float, way: Float, night: Boolean) {
     at(Offset(w * .13f, low(.66f)), 1.25f * measure) { drawPath(palm, tree) }
     at(Offset(w * .24f, low(.67f)), .85f * measure) { drawPath(palm, tree) }
 
-    val rider = land * .29f / RIDER_HEIGHT
+    val measured = land * .25f / TRAVELLER_HEIGHT
     val from = -.2f * w
     val distance = way * .62f * w
-    at(Offset(from + distance, low(.795f)), rider) { riderOnCamel(distance / rider, lerp(Color(0xFF20161F), Color(0xFF4A2430), dawn)) }
+    at(Offset(from + distance, low(.795f)), measured) {
+        traveller(distance / measured, dawn, lerp(Color(0xFF20161F), Color(0xFF4A2430), dawn))
+    }
     hill(w, h, low(.80f), low(.75f), low(.84f), lerp(Color(0xFF3A2430), Color(0xFFB8655F), dawn))
 }
 
