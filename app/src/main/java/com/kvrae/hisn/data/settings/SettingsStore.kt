@@ -35,6 +35,7 @@ class SettingsStore private constructor(context: Context) : SettingsRepository {
             blurStrength = BlurStrength.entries.find { it.name == prefs.getString("blurStrength", null) }
                 ?: BlurStrength.MEDIUM,
             blurWide = prefs.getBoolean("blurWide", false),
+            blurWhole = prefs.getBoolean("blurWhole", false),
             blurSmall = prefs.getBoolean("blurSmall", false),
             confirmedSteps = prefs.getStringSet("confirmedSteps", null)?.toSet().orEmpty(),
             everStarted = prefs.getBoolean("everStarted", false),
@@ -66,6 +67,7 @@ class SettingsStore private constructor(context: Context) : SettingsRepository {
             putString("blurTarget", new.blurTarget.name)
             putString("blurStrength", new.blurStrength.name)
             putBoolean("blurWide", new.blurWide)
+            putBoolean("blurWhole", new.blurWhole)
             putBoolean("blurSmall", new.blurSmall)
             putStringSet("confirmedSteps", new.confirmedSteps)
             putBoolean("everStarted", new.everStarted)

@@ -7,12 +7,15 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.ChecksSdkIntAtLeast
 import com.kvrae.hisn.data.detection.FrameFingerprint
+import com.kvrae.hisn.data.detection.PictureFinder
 import com.kvrae.hisn.data.detection.ScanEngine
 import com.kvrae.hisn.domain.detection.BlurRule
 import com.kvrae.hisn.domain.detection.BlurStrength
 import com.kvrae.hisn.domain.detection.Region
+import com.kvrae.hisn.domain.detection.covering
 import com.kvrae.hisn.domain.protection.ScrollTracker
 import com.kvrae.hisn.domain.protection.SteadyPeople
+import com.kvrae.hisn.domain.protection.holds
 import com.kvrae.hisn.domain.protection.Whereabouts
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -120,7 +123,7 @@ class PeopleBlur(service: AccessibilityService) {
         }
         val whole = Region(0, 0, frame.width, frame.height)
         val (patches, picture) = withContext(Dispatchers.Default) {
-            people.map { BlurPatch.of(frame, it, strength) } to BlurPatch.of(frame, whole, stays = true)
+            areasFor(people, frame, rule, whereabouts(capturedAt)).map { BlurPatch.of(frame, it, strength) } to BlurPatch.of(frame, whole, stays = true)
         }
         if (!isStillShowing()) return clear()
         val isMoving = isMoving(app, capturedAt)
@@ -142,6 +145,15 @@ class PeopleBlur(service: AccessibilityService) {
         hasPeople = people.isNotEmpty()
         isVeiled = false
         Log.d(TAG, "Blurred ${patches.size} areas in ${SystemClock.elapsedRealtime() - start} ms")
+    }
+
+    /** What to cover for [people]. Those in a strip that moves by itself are kept apart from the others. */
+    private fun areasFor(people: List<Region>, frame: Bitmap, rule: BlurRule, at: Whereabouts): List<Region> {
+        if (people.isEmpty()) return people
+        val pictures = PictureFinder(frame)
+        return people.groupBy { at.row?.holds(it, at.page) == true }.values.flatMap {
+            covering(it, frame.width.toLong() * frame.height, rule.whole, pictures::around)
+        }
     }
 
     /** Where everything was at [time]. */

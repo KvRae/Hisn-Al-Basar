@@ -87,6 +87,8 @@
     <string name="blur_full_text">Nothing can be made out at all.</string>
     <string name="blur_wide">Cover a little more around people</string>
     <string name="blur_wide_text">Helps if a hand or some hair shows beside the blur. It also hides more of the picture.</string>
+    <string name="blur_whole">Always cover the whole picture</string>
+    <string name="blur_whole_text">Without it, the whole picture is covered only when someone fills most of it, and words beside them stay readable.</string>
     <string name="blur_small">Cover very small people too</string>
     <string name="blur_small_text">Such as tiny profile pictures. They are too small to tell women from men, so both get covered.</string>
     <string name="blur_needs_android_14">Blurring pictures of people needs Android 14 or newer.</string>

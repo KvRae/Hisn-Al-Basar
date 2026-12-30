@@ -45,6 +45,9 @@ fun BlurLookPage(settings: Settings, update: ((Settings) -> Settings) -> Unit, o
     ToggleRow(
         stringResource(R.string.blur_wide), settings.blurWide, stringResource(R.string.blur_wide_text), !locked
     ) { on -> update { it.copy(blurWide = on) } }
+    ToggleRow(
+        stringResource(R.string.blur_whole), settings.blurWhole, stringResource(R.string.blur_whole_text), !locked
+    ) { on -> update { it.copy(blurWhole = on) } }
     // Whoever blurs everyone already has them covered.
     if (rule.target != BlurTarget.EVERYONE) ToggleRow(
         stringResource(R.string.blur_small), settings.blurSmall, stringResource(R.string.blur_small_text), !locked

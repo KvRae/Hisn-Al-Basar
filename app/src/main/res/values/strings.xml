@@ -88,6 +88,8 @@
     <string name="blur_full_text">لا يمكن تمييز أي شيء.</string>
     <string name="blur_wide">تغطية مساحة أكبر حول الأشخاص</string>
     <string name="blur_wide_text">تفيد إذا ظهرت يد أو شعر بجانب التمويه، لكنها تخفي جزءًا أكبر من الصورة.</string>
+    <string name="blur_whole">تغطية الصورة كاملة دائمًا</string>
+    <string name="blur_whole_text">بدونها تُغطّى الصورة كاملة فقط عندما يملأ الشخص معظمها، ويبقى النص بجانبه ظاهرًا.</string>
     <string name="blur_small">تغطية الأشخاص الصغار جدًا في الصور</string>
     <string name="blur_small_text">مثل صور الحسابات المصغّرة. لا يمكن فيها التمييز بين النساء والرجال، فيُغطّى الجميع.</string>
     <string name="blur_needs_android_14">يحتاج تمويه صور الأشخاص إلى أندرويد 14 أو أحدث.</string>
