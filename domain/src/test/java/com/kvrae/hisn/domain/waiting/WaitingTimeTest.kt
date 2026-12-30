@@ -41,9 +41,8 @@ class WaitingTimeTest {
         assertTrue(asked.later(24).waiting.isEmpty())
     }
 
-    @Test fun everySettingIsLockedWhileProtectionIsOn() {
+    @Test fun everySettingButTheLevelIsLockedWhileProtectionIsOn() {
         val changes = listOf<(Settings) -> Settings>(
-            { it.copy(strictness = Strictness.STRICT) }, { it.copy(strictness = Strictness.RELAXED) },
             { it.copy(thorough = false) }, { it.copy(readText = false) }, { it.copy(blurPeople = false) },
             { it.copy(blurStrength = BlurStrength.LIGHT) }, { it.copy(blurStrength = BlurStrength.FULL) },
             { it.copy(blurWide = true) }, { it.copy(blurWhole = true) }, { it.copy(blurSmall = true) },
@@ -59,13 +58,19 @@ class WaitingTimeTest {
         }
     }
 
+    @Test fun theLevelChangesAtOnceWhileProtectionIsOn() {
+        for (level in Strictness.entries) assertEquals(day.copy(strictness = level), day.change { it.copy(strictness = level) })
+        val wish = day.copy(waiting = listOf(WaitingChange(Choice.STRICTNESS, "RELAXED", now + hour)))
+        assertEquals(Strictness.STRICT, wish.change { it.copy(strictness = Strictness.STRICT) }.later(24).strictness)
+    }
+
     @Test fun whatIsNoSettingStaysFree() {
         val changed = day.change { it.copy(language = Language.ENGLISH, daylight = Daylight.NIGHT, breakUntil = 5, confirmedSteps = setOf("A")) }
         assertEquals(day.copy(language = Language.ENGLISH, daylight = Daylight.NIGHT, breakUntil = 5, confirmedSteps = setOf("A")), changed)
     }
 
     @Test fun nothingElseChangesWhileTurningOff() {
-        val asked = day.change { it.copy(enabled = false, strictness = Strictness.RELAXED) }
+        val asked = day.change { it.copy(enabled = false, thorough = false) }
         assertEquals(listOf(Choice.PROTECTION), asked.waiting.map { it.choice })
         assertEquals(day, asked.copy(waiting = emptyList()))
         assertEquals(day.copy(enabled = false), asked.later(24))

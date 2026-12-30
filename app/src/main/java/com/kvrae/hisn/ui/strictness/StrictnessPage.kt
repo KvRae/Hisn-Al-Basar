@@ -19,9 +19,10 @@ fun StrictnessPage(
     stringResource(R.string.strictness), stringResource(R.string.strictness_explanation), onBack = onBack,
     footer = onNext?.let { { MainButton(stringResource(R.string.next), onClick = it) } }
 ) {
+    // The only setting that can be changed while protection is on.
+    StrictnessChoice(settings.strictness) { level -> update { it.copy(strictness = level) } }
     val locked = WaitingTime.isLocked(settings)
     LockNote(locked)
-    StrictnessChoice(settings.strictness, !locked) { level -> update { it.copy(strictness = level) } }
     ToggleRow(
         stringResource(R.string.thorough), settings.thorough, stringResource(R.string.thorough_text), !locked
     ) { on -> update { it.copy(thorough = on) } }

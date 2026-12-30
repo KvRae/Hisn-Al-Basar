@@ -5,7 +5,7 @@ import com.kvrae.hisn.domain.detection.Strictness
 import com.kvrae.hisn.domain.settings.Settings
 
 /**
- * Helps the user through a weak moment: while protection is on, every setting is locked, and turning it
+ * Helps the user through a weak moment: while protection is on, every setting but the level is locked, and turning it
  * off happens after the time the user chose beforehand. It never touches Android's own switches: Google
  * Play forbids keeping anyone from disabling or uninstalling an app. The build for GitHub offers a strong
  * lock for that, which always ends together with protection.
@@ -17,14 +17,14 @@ object WaitingTime {
     private const val HOUR_MS = 60 * 60_000L
     private const val BLUR_OFF = "OFF"
 
-    /** Settings can only be changed while protection is off, and then at once. */
+    /** Settings other than the level can only be changed while protection is off, and then at once. */
     fun isLocked(settings: Settings) = settings.enabled
 
     /** The settings after the user changed [old] into [wanted]: turning protection off may have to wait. */
     fun guard(old: Settings, wanted: Settings, now: Long): Settings {
         // What an older version left waiting would undo what the user chooses now.
         if (!isLocked(old)) return wanted.copy(waiting = emptyList())
-        val new = wanted.withChoicesOf(old)
+        val new = wanted.withChoicesOf(old).forgettingWishesFor(old.strictness)
         if (new.enabled) return new
         if (old.waitHours == 0) return new.withProtectionOff()
         return new.copy(enabled = true).ask(Choice.PROTECTION, old.waitHours, now)
@@ -49,10 +49,13 @@ object WaitingTime {
         return settings.copy(waiting = settings.waiting.map { it.copy(readyAt = minOf(it.readyAt, latest)) })
     }
 
-    /** Everything that is locked. Reading words is not, as long as the user hasn't been asked about it. */
+    /** What an older version left waiting would undo a level chosen now. */
+    private fun Settings.forgettingWishesFor(before: Strictness) =
+        if (strictness == before) this else copy(waiting = waiting.filterNot { it.choice == Choice.STRICTNESS })
+
+    /** Everything that is locked. The level is not. Reading words is not, as long as the user hasn't been asked about it. */
     private fun Settings.withChoicesOf(old: Settings) = copy(
         readText = old.readText ?: readText,
-        strictness = old.strictness,
         thorough = old.thorough,
         blurPeople = old.blurPeople,
         blurTarget = old.blurTarget,
