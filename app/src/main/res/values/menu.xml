@@ -4,12 +4,13 @@
     <string name="menu_suggest">اقترح فكرة</string>
     <string name="menu_about">من نحن</string>
     <string name="menu_support">ادعم «حصن البصر»</string>
-    <string name="write_text">تُفتح صفحة الملاحظات على GitHub في المتصفح، وتحتاج فيها إلى حساب. كل ما تكتبه هناك علني، فلا تذكر شيئًا شخصيًا ولا ترفق صورًا خاصة أو غير لائقة.</string>
-    <string name="write_open">فتح الصفحة</string>
     <string name="about_explanation">يساعدك «حصن البصر» على غضّ بصرك في هاتفك: ينتبه للصور غير اللائقة ويغطيها، ويحجب المواقع غير اللائقة إن أردت.</string>
     <string name="about_maker">يصنعه مطوّر مستقل اسمه KvRae.</string>
     <string name="about_private">يجري الفحص كله على هاتفك، ولا يُرسل إلينا شيء عنك.</string>
     <string name="about_free">بلا حساب ولا إعلانات ولا تتبّع.</string>
     <string name="about_limits">هو مساعدة وليس ضمانًا، وقد يخطئ في الاتجاهين.</string>
     <string name="about_version">الإصدار %1$s</string>
+    <string name="letter_problem">ما المشكلة؟\n\n\nفي أي تطبيق أو موقع حدثت؟\n\n\nماذا كنت تفعل قبلها؟\n\n\nمن فضلك لا ترفق صورًا خاصة أو غير لائقة.\n\n---\nتساعدنا هذه المعلومات على إيجاد السبب، ويمكنك حذفها:\nالإصدار: %1$s\nأندرويد: %2$s\nالهاتف: %3$s</string>
+    <string name="letter_idea">ما فكرتك؟\n\n\nكيف ستساعدك؟\n\n\n---\nيمكنك حذف هذه المعلومات:\nالإصدار: %1$s\nأندرويد: %2$s\nالهاتف: %3$s</string>
+    <string name="letter_no_app">لا يوجد تطبيق بريد على هاتفك. راسلنا على %1$s</string>
 </resources>

@@ -14,10 +14,6 @@ import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -42,8 +38,8 @@ fun Menu(onOpen: (Place) -> Unit, onClose: () -> Unit) = ModalDrawerSheet(
 ) {
     val context = LocalContext.current
     val privacy = stringResource(R.string.privacy_address)
-    var writing by rememberSaveable { mutableStateOf<Letter?>(null) }
-    writing?.let { LetterDialog(it) { writing = null } }
+    val report = writer(Letter.PROBLEM)
+    val suggest = writer(Letter.IDEA)
     Column(Modifier.wall().fillMaxHeight().verticalScroll(rememberScrollState()).padding(12.dp)) {
         Icon(painterResource(R.drawable.ic_hisn), null, Modifier.padding(start = 16.dp, top = 16.dp).size(48.dp), tint = Dawn)
         Text(
@@ -51,8 +47,8 @@ fun Menu(onOpen: (Place) -> Unit, onClose: () -> Unit) = ModalDrawerSheet(
             Modifier.padding(horizontal = 16.dp, vertical = 12.dp).semantics { heading() },
             style = MaterialTheme.typography.headlineSmall
         )
-        Item(R.drawable.ic_report, R.string.menu_report) { onClose(); writing = Letter.PROBLEM }
-        Item(R.drawable.ic_idea, R.string.menu_suggest) { onClose(); writing = Letter.IDEA }
+        Item(R.drawable.ic_report, R.string.menu_report) { onClose(); report() }
+        Item(R.drawable.ic_idea, R.string.menu_suggest) { onClose(); suggest() }
         SUPPORT_ADDRESS?.let { address ->
             Item(R.drawable.ic_heart, R.string.menu_support) { onClose(); context.openInBrowser(address) }
         }
