@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_sees_source">Surah Ghafir · Ayah 19</string>
+    <string name="reminder_sees_words">Allah sees you now, even when nobody else does.</string>
+    <string name="reminder_face_source">Surah Al-Qiyamah · Ayahs 22 and 23</string>
+    <string name="reminder_face_words">Keep your eyes for the greatest sight of all: the Face of Allah on the Day of Resurrection. Don’t let a passing look take you away from it.</string>
+    <string name="reminder_provision_source">Surah At-Talaq · from Ayahs 2 and 3</string>
+    <string name="reminder_provision_words">Being mindful of Allah opens the door to provision and blessing. A sin may keep them from you.</string>
+    <string name="reminder_steps_source">Surah An-Nur · from Ayah 21</string>
+    <string name="reminder_steps_words">Stop here, at the first step. It is the easiest one to turn back from.</string>
+    <string name="step_look">A passing look</string>
+    <string name="step_small">A small desire</string>
+    <string name="step_strong">A strong craving</string>
+    <string name="step_regret">Regret, and pain in the heart</string>
+    <string name="reminder_gaze_words">Lowering the gaze keeps the heart pure, and Allah knows all that we do.</string>
+</resources>
