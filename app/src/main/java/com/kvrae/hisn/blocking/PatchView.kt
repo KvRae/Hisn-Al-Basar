@@ -87,7 +87,7 @@ class PatchView(context: Context) : View(context) {
         val way = moved.wayOf(patch.region, madeAt)
         val next = ahead.wayOf(patch.region, madeAt)
         val area = (if (patch.stays) region else region.after(way, next - way, resources.displayMetrics.heightPixels)).toRectF()
-        val corner = minOf(area.width(), area.height()) / CORNER
+        val corner = minOf(minOf(area.width(), area.height()) / CORNER, MOST_CORNER_DP * resources.displayMetrics.density)
         shape.rewind()
         shape.addRoundRect(area, corner, corner, Path.Direction.CW)
         save()
@@ -101,6 +101,7 @@ class PatchView(context: Context) : View(context) {
     private companion object {
         /** Part of a patch that is rounded. More would show feet and the tops of heads. */
         const val CORNER = 10
+        const val MOST_CORNER_DP = 12
 
         const val SETTLE_MS = 160f
     }

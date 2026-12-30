@@ -11,11 +11,11 @@ class SteadyPeopleTest {
     private val someone = Region(100, 400, 300, 800)
 
     /** A page with a pattern on it, [scrolled] up so far, and all of it [brighter]. */
-    private fun look(vararg found: Region, scrolled: Int = 0, brighter: Int = 0): List<Region> =
-        people.after(found.toList(), Whereabouts(Shift(0, -scrolled)), 720, 1600) { x, y ->
+    private fun look(vararg found: Region, scrolled: Int = 0, brighter: Int = 0, cover: (List<Region>) -> List<Region> = { it }): List<Region> =
+        people.after(found.toList(), Whereabouts(Shift(0, -scrolled)), 720, 1600, { x, y ->
             if (x !in 0 until 720 || y !in 0 until 1600) null
             else ((x / 90 * 37 + (y + scrolled) / 90 * 53) % 100 + brighter) * 0x010101
-        }
+        }, cover)
 
     @Test fun staysOnTheSamePictureWhateverOneLookSays() {
         assertEquals(listOf(someone), look(someone))
@@ -56,6 +56,19 @@ class SteadyPeopleTest {
         look(someone)
         assertEquals(listOf(someone), look(Region(100, 400, 300, 600)))
         assertEquals(listOf(Region(100, 400, 300, 900)), look(Region(100, 400, 300, 900)))
+    }
+
+    @Test fun theLastBitOfACoveredPictureStaysCovered() {
+        val picture = Region(0, 300, 720, 1000)
+        assertEquals(listOf(picture), look(someone) { listOf(picture) })
+        assertEquals(listOf(Region(0, 0, 720, 60)), look(scrolled = 940))
+        assertEquals(emptyList<Region>(), look(scrolled = 1010))
+    }
+
+    @Test fun remembersNothingBesideThePicture() {
+        val picture = Region(0, 300, 720, 750)
+        assertEquals(listOf(picture), look(someone) { listOf(picture) })
+        assertEquals(listOf(Region(0, 0, 720, 50)), look(scrolled = 700))
     }
 
     @Test fun forgets() {

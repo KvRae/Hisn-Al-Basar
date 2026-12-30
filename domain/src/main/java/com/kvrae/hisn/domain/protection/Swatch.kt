@@ -16,7 +16,7 @@ class Swatch(private val colours: List<Int?>) {
         private const val SIDE = 8
 
         /** One part in so many has to be visible. */
-        private const val LEAST_SEEN = 5
+        private const val LEAST_SEEN = 16
 
         /** The colours of [area], which may reach outside the screen. [colourAt] gives null there. */
         fun of(area: Region, colourAt: (x: Int, y: Int) -> Int?) = Swatch(List(SIDE * SIDE) { i ->

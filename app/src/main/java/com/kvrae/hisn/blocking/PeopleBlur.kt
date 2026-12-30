@@ -118,18 +118,23 @@ class PeopleBlur(service: AccessibilityService) {
         val start = SystemClock.elapsedRealtime()
         val found = ScanEngine.findPeople(frame, rule) ?: return clear()
         val fingerprint = withContext(Dispatchers.Default) { FrameFingerprint.of(frame) }
-        val people = steady.after(found, whereabouts(capturedAt), frame.width, frame.height) { x, y ->
-            fingerprint.colourAt(x, y, frame.width, frame.height)
+        val seen = whereabouts(capturedAt)
+        val areas = withContext(Dispatchers.Default) {
+            steady.after(
+                found, seen, frame.width, frame.height,
+                colourAt = { x, y -> fingerprint.colourAt(x, y, frame.width, frame.height) },
+                cover = { areasFor(it, frame, rule, seen) }
+            )
         }
         val whole = Region(0, 0, frame.width, frame.height)
         val (patches, picture) = withContext(Dispatchers.Default) {
-            areasFor(people, frame, rule, whereabouts(capturedAt)).map { BlurPatch.of(frame, it, strength) } to BlurPatch.of(frame, whole, stays = true)
+            areas.map { BlurPatch.of(frame, it, strength) } to BlurPatch.of(frame, whole, stays = true)
         }
         if (!isStillShowing()) return clear()
         val isMoving = isMoving(app, capturedAt)
         // The people have moved on since the capture, and nobody knows how far.
         if (isPageMoving(app, capturedAt) && !page.knowsTheWaySince(capturedAt)) {
-            if (people.isNotEmpty()) veil()
+            if (areas.isNotEmpty()) veil()
             return
         }
         if (isSupported) {
@@ -137,12 +142,12 @@ class PeopleBlur(service: AccessibilityService) {
             overlay?.show(patches, picture, whereabouts(capturedAt))
             isGuessed = isMoving && strip.isGuessed
         }
-        if (!isMoving) people.firstOrNull().let {
+        if (!isMoving) areas.firstOrNull().let {
             // Something next to a person moves the way that person does.
             page.prepare(app, it?.centreX ?: (frame.width / 2), it?.centreY ?: (frame.height / 2))
         }
         blurredApp = app
-        hasPeople = people.isNotEmpty()
+        hasPeople = areas.isNotEmpty()
         isVeiled = false
         Log.d(TAG, "Blurred ${patches.size} areas in ${SystemClock.elapsedRealtime() - start} ms")
     }
