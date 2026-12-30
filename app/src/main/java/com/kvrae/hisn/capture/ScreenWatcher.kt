@@ -14,6 +14,7 @@ import com.kvrae.hisn.data.detection.ScanEngine
 import com.kvrae.hisn.data.detection.ScanLog
 import com.kvrae.hisn.domain.detection.Outcome
 import com.kvrae.hisn.domain.detection.Region
+import com.kvrae.hisn.domain.protection.LookPace
 import com.kvrae.hisn.domain.protection.ScrollTracker
 import com.kvrae.hisn.domain.protection.StrikeTracker
 import com.kvrae.hisn.domain.protection.Suspicion
@@ -50,8 +51,7 @@ class ScreenWatcher(
     private var restUntil = 0L
     private var lastChange = 0L
 
-    /** How often in a row the screen looked the same and no app reported a change. */
-    private var quietLooks = 0
+    private val pace = LookPace()
 
     /** The last frame that was allowed; only what changed since then is scanned. */
     private var lastSafe: SafeFrame? = null
@@ -121,9 +121,7 @@ class ScreenWatcher(
             val power = service.getSystemService(PowerManager::class.java)
             while (true) {
                 // Video often sends no events, so also scan on a timer.
-                // A page that is only being read costs less battery.
-                val interval = if (quietLooks < MAX_QUIET_LOOKS) IDLE_INTERVAL_MS else QUIET_INTERVAL_MS
-                if (withTimeoutOrNull(interval) { changes.receive() } != null) quietLooks = 0
+                if (withTimeoutOrNull(pace.waitMs) { changes.receive() } != null) pace.onReported()
                 if (power.isInteractive) checkSafely()
             }
         } finally {
@@ -137,10 +135,11 @@ class ScreenWatcher(
         throw e
     } catch (e: Exception) {
         Log.e(TAG, "Scan failed", e)
-        delay(IDLE_INTERVAL_MS)
+        delay(LookPace.IDLE_MS)
     }
 
     private suspend fun check() {
+        pace.onStart()
         val settings = repository.settings.value
         val app = apps.toScan(settings.trustedApps)
         captureSwitch.follow(app)
@@ -171,7 +170,7 @@ class ScreenWatcher(
         val scanFirst = suspicion.isUrgent && changed != null
         val needsLook = blur.isVeiled || blur.isHidden || blur.isGuessed || blur.isUnsure
         if (!scanFirst && !mustHide && (changed != null || needsLook)) updateBlur(frame, app, settings)
-        if (changed == null) quietLooks++ else quietLooks = 0
+        pace.onLooked(hasChanged = changed != null)
         if (changed == null && !simulateDetection) {
             frame.bitmap.recycle()
             if (mustHide) lookAgain()
@@ -289,14 +288,11 @@ class ScreenWatcher(
 
         /** How often a scan may wait for the blur. More would let it close the app too late. */
         private const val MAX_PAUSES = 2
-        private const val IDLE_INTERVAL_MS = 1_000L
         private const val READ_INTERVAL_MS = 1_000L
         private const val LONGEST_READ_INTERVAL_MS = 3_000L
 
         /** Rest so many times as long as reading took. */
         private const val READ_REST = 15
-        private const val QUIET_INTERVAL_MS = 2_000L
-        private const val MAX_QUIET_LOOKS = 10
         private const val RETRY_LOAD_MS = 15_000L
 
         /** Treats the next scan as a detection. Only the debug build's receiver sets this. */

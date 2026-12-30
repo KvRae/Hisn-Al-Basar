@@ -86,6 +86,7 @@ search engine's own safe version.
 | Model output | Matches the desktop result on the same phone |
 | Cover, back-out and app lock | Work on the same phone with a **simulated** detection |
 | Harmless pages closed by mistake | On 440 made-up feed pages with an ordinary photo of a person, 2.0% on Strict and 1.4% on Balanced. With the quick model alone it was 33% and 23%. 0 of 160 pages without people |
+| Time until a picture is covered | On a Redmi 13C, with 24 harmless patterns that a test build treats as forbidden: 0.9 to 1.3 s in the middle, 1.8 s at worst. When Hisn Al-Basar isn't certain, it closes the app about 0.6 s after covering it |
 | Finding explicit content | Not measured. On 160 pages with swimwear, which is a borderline case, Strict closes 40% |
 | Blurring only women or only men (Android 14+) | Hisn Al-Basar goes by the face, the body and the clothes together, and by what is more likely. On made-up feed pages with pictures the models never saw, "women" still blurs something on 43% of 287 pages with a man, and nothing on 5.6% of 304 with a woman. Weaker for babies, people over 60 and sports clothes; long black robes of women can be taken for a man's. Faces behind a veil were not measured |
 | Site blocking | Works on the test phone. After a phone cleaner ends Hisn Al-Basar, sites were unfiltered for 2 to 18 seconds |

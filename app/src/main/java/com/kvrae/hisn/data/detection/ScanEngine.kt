@@ -84,7 +84,8 @@ object ScanEngine {
     }
 
     /**
-     * The quick model looks everywhere, and the second one judges what looks most suspicious.
+     * The quick model looks everywhere, and the second one judges what looks most suspicious. What has just
+     * changed comes first, so that the rest of the page can't hold up a clear case.
      * Returns null if the models aren't loaded. Regions outside [changed] are skipped, so they must
      * have been allowed before. The models are free for something more urgent during [pause].
      */
@@ -100,18 +101,26 @@ object ScanEngine {
             val start = SystemClock.elapsedRealtime()
             step().also { took += SystemClock.elapsedRealtime() - start }
         }
-        val scores = work { quickLook(bitmap, thorough, changed) } ?: return null
         val second = secondOpinion ?: return null
-        val suspicious = scores.filter { it.second.isSuspicious }.take(MAX_OPINIONS).map { it.first }
-        val opinion = worstOpinion(suspicious, strictness::blocks, pause) { work { second.on(bitmap, it) } }
-        return ScanResult(strictness.blocks(opinion), scores.first().second, opinion, scores.size, took)
+        val new = listOfNotNull(movingPicture(changed, bitmap.width, bitmap.height))
+        val newScores = work { quickLook(bitmap, new) } ?: return null
+        val first = worstOpinion(newScores.suspicious(MAX_OPINIONS), strictness::blocks, pause) { work { second.on(bitmap, it) } }
+        if (strictness.blocks(first)) return ScanResult(true, newScores.first().second, first, newScores.size, took)
+
+        val around = scanRegions(bitmap.width, bitmap.height, thorough).filter { it.overlaps(changed) }
+        val scores = work { quickLook(bitmap, around) } ?: return null
+        val left = MAX_OPINIONS - newScores.suspicious(MAX_OPINIONS).size
+        val opinion = maxOf(first, worstOpinion(scores.suspicious(left), strictness::blocks, pause) { work { second.on(bitmap, it) } })
+        val all = newScores + scores
+        return ScanResult(strictness.blocks(opinion), all.maxBy { it.second.suspicion }.second, opinion, all.size, took)
     }
 
-    /** Each area with its scores, the most suspicious first. */
-    private fun quickLook(bitmap: Bitmap, thorough: Boolean, changed: Region): List<Pair<Region, Scores>>? {
+    /** Each of the [areas] with its scores, the most suspicious first. */
+    private fun quickLook(bitmap: Bitmap, areas: List<Region>): List<Pair<Region, Scores>>? {
         val quick = classifier ?: return null
-        val areas = scanRegions(bitmap.width, bitmap.height, thorough).filter { it.overlaps(changed) } +
-            listOfNotNull(movingPicture(changed, bitmap.width, bitmap.height))
         return areas.map { it to quick.classify(bitmap, it) }.sortedByDescending { (_, scores) -> scores.suspicion }
     }
+
+    private fun List<Pair<Region, Scores>>.suspicious(most: Int) =
+        filter { it.second.isSuspicious }.take(most).map { it.first }
 }
