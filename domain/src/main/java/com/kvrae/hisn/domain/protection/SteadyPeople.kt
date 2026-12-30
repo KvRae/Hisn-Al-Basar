@@ -28,10 +28,8 @@ class SteadyPeople {
         val screen = Region(0, 0, width, height)
         val rest = found.toMutableList()
         val stayed = known.mapNotNull { old ->
-            val area = old.area.movedBy(at.wayOf(old.area, seenAt))
+            val (area, difference) = old.lookFor(old.area.movedBy(at.wayOf(old.area, seenAt)), colourAt)
             if (!area.overlaps(screen)) return@mapNotNull null
-            val swatch = Swatch.of(area, colourAt)
-            val difference = old.swatch.differenceTo(swatch)
             val again = rest.find { it.isAbout(area) }
             when {
                 // Too little is left on the screen to tell.
@@ -51,6 +49,15 @@ class SteadyPeople {
         val covered = cover(known.mapNotNull { it.area.within(screen) }.distinct())
         for (area in covered) remember(area, screen, colourAt)
         return covered
+    }
+
+    /** Where this is by now, and how different it looks. It should be at [expected], but apps are vague about scrolling. */
+    private fun Known.lookFor(expected: Region, colourAt: (x: Int, y: Int) -> Int?): Pair<Region, Int?> {
+        fun at(y: Int) = expected.movedBy(Shift(0, y)).let { it to swatch.differenceTo(Swatch.of(it, colourAt)) }
+        val there = at(0)
+        if (there.second.let { it == null || it <= SAME }) return there
+        return NEARBY.map(::at).filter { (_, difference) -> difference != null && difference <= SAME }
+            .minByOrNull { (_, difference) -> difference!! } ?: there
     }
 
     /** Whoever is in the covered [area] belongs to it from now on. */
@@ -77,6 +84,9 @@ class SteadyPeople {
     private companion object {
         /** Up to here, two swatches show the same picture. A page that moves is never seen in quite the same place. */
         const val SAME = 14
+
+        /** How far to look up and down for a picture that isn't quite where it should be, in pixels. */
+        val NEARBY = (1..8).flatMap { listOf(it * 16, it * -16) }
 
         /** From here on, they have nothing to do with each other. */
         const val ANOTHER = 50

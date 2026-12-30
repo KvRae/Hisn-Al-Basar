@@ -11,8 +11,8 @@ class SteadyPeopleTest {
     private val someone = Region(100, 400, 300, 800)
 
     /** A page with a pattern on it, [scrolled] up so far, and all of it [brighter]. */
-    private fun look(vararg found: Region, scrolled: Int = 0, brighter: Int = 0, cover: (List<Region>) -> List<Region> = { it }): List<Region> =
-        people.after(found.toList(), Whereabouts(Shift(0, -scrolled)), 720, 1600, { x, y ->
+    private fun look(vararg found: Region, scrolled: Int = 0, told: Int = scrolled, brighter: Int = 0, cover: (List<Region>) -> List<Region> = { it }): List<Region> =
+        people.after(found.toList(), Whereabouts(Shift(0, -told)), 720, 1600, { x, y ->
             if (x !in 0 until 720 || y !in 0 until 1600) null
             else ((x / 90 * 37 + (y + scrolled) / 90 * 53) % 100 + brighter) * 0x010101
         }, cover)
@@ -69,6 +69,12 @@ class SteadyPeopleTest {
         val picture = Region(0, 300, 720, 750)
         assertEquals(listOf(picture), look(someone) { listOf(picture) })
         assertEquals(listOf(Region(0, 0, 720, 50)), look(scrolled = 700))
+    }
+
+    @Test fun findsAPictureThatWentFurtherThanTheAppSaid() {
+        look(someone)
+        val area = look(scrolled = 200, told = 136).single()
+        assertEquals(200f, area.top.toFloat(), 16f)
     }
 
     @Test fun forgets() {
