@@ -17,7 +17,7 @@ remove an app for false answers.
 | Is data sent abroad? | No | There is no server |
 | How can users delete their data? | Clear the app's storage, or uninstall it | Settings are only on the phone and are left out of backups |
 
-### Why "No" is the honest answer, and its one weak spot
+### Why "No" is the honest answer
 
 Hisn Al-Basar **looks at** very private things: the screen and its words. It checks them in memory and forgets them.
 On Android 7 to 10, screen capture delivers pictures only while Hisn Al-Basar may check the app in front, and the newest one stays in
@@ -27,16 +27,13 @@ detached and a picture still held is dropped. This has not been tried on a phone
 Nothing is sent to the developer or to anybody the developer works with. In Huawei's form, "collect" is about
 personal data that the app or its components gather, so the answer is **No**.
 
-The weak spot is site blocking. When it is on, Hisn Al-Basar passes the names of allowed sites to the DNS server of the
-phone's own network, and for safe search it asks for the search engine's safe address. The same lookups would go
-to the same network without Hisn Al-Basar, but it is now Hisn Al-Basar that sends them. The developer never receives them. The text
-below says so openly. If Huawei sees it differently, answer **Yes > App functionality > App information > Browsing
-history**.
+The app has no internet permission, so Android itself keeps it from sending anything. `fastlane/check_build.sh` stops a release
+that has it.
 
 If you are asked to explain:
 
 ```text max=500
-The app does not collect personal data. Screen images and words are checked in memory on the phone, then discarded, and never saved or sent. Site names are checked on the phone, and allowed ones are looked up by the phone's own network as usual. The developer has no server and receives nothing. Settings stay on the phone and are excluded from backups. There are no accounts, ads or analytics.
+The app does not collect personal data. Screen images and words are checked in memory on the phone, then discarded, and never saved or sent. The app has no internet permission. Site addresses are compared with a list on the phone. The developer has no server and receives nothing. Settings stay on the phone and are excluded from backups. There are no accounts, ads or analytics.
 ```
 
 ### If somebody asks about faces
@@ -48,7 +45,7 @@ recognition features".
 ### What is stored on the phone
 
 Useful if a reviewer asks: the language, consent and settings, the chosen strictness, blur and waiting time, the apps
-the user excluded, the times of recent bank breaks, and whether site blocking is on. The list on the
+the user excluded, the times of recent bank breaks, and the sites the user added. The list on the
 **“Activity”** page (app name, time, result) is only in memory and disappears when Hisn Al-Basar restarts.
 
 ## Content rating questionnaire
