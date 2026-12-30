@@ -13,6 +13,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -91,7 +92,7 @@ object GithubUpdate : SelfUpdate {
         val app = context.applicationContext
         if (asked) _state.value = UpdateState.Looking
         work = scope.launch {
-            _state.value = try {
+            val result = try {
                 val newest = GithubReleases.latest()?.takeIf { it.isNewerThan(BuildConfig.VERSION_NAME) }
                 if (newest == null) {
                     remember(app)
@@ -103,6 +104,7 @@ object GithubUpdate : SelfUpdate {
             } catch (e: JSONException) {
                 unreachable(e, asked)
             }
+            finish(result)
         }
     }
 
@@ -122,7 +124,7 @@ object GithubUpdate : SelfUpdate {
         work = scope.launch {
             // A stopped download may still be writing into the same file.
             before?.join()
-            _state.value = try {
+            val result = try {
                 GithubReleases.download(release, file(app)) { part ->
                     _state.update { if (it is UpdateState.Downloading) it.copy(part = part) else it }
                 }
@@ -139,7 +141,14 @@ object GithubUpdate : SelfUpdate {
                 Log.w(TAG, "Android gave up the installation", e)
                 UpdateState.Failed(Problem.UNKNOWN)
             }
+            finish(result)
         }
+    }
+
+    /** Whoever stopped the work doesn't want to hear how it ended. A stopped download also ends with an error. */
+    private fun CoroutineScope.finish(result: UpdateState) {
+        ensureActive()
+        _state.value = result
     }
 
     /** Not now. Also stops a download, which then starts from the beginning the next time. */
