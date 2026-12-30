@@ -118,9 +118,9 @@ private fun Box.withHairAndShoulders() = Box(
     score, left - width * 0.45f, top - height * 0.5f, right + width * 0.45f, bottom + height * 0.6f
 )
 
-/** Hands and feet often reach a little further than the model says. */
+/** Hands and hair often reach further than the model says, and legs most of all. */
 private fun Box.withMargin() = Box(
-    score, left - width * MARGIN, top - height * MARGIN, right + width * MARGIN, bottom + height * MARGIN
+    score, left - width * MARGIN, top - height * MARGIN, right + width * MARGIN, bottom + height * MARGIN_BELOW
 )
 
 private infix fun Box.and(other: Box) = Box(
@@ -135,6 +135,7 @@ private fun Box.within(area: Box): Box? = Box(
 
 /** A face this clear is somebody, whatever the rest looks like. */
 private const val CLEAR_FACE = 0.9f
-private const val MARGIN = 0.05f
+private const val MARGIN = 0.1f
+private const val MARGIN_BELOW = 0.2f
 private const val SAME = 0.5f
 private const val INSIDE = 0.85f

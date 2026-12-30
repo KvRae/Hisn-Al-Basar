@@ -62,10 +62,3 @@ class SteadyPeople {
 }
 
 private fun Region.movedBy(way: Shift) = Region(left + way.x, top + way.y, right + way.x, bottom + way.y)
-
-private fun Region.and(other: Region) =
-    Region(minOf(left, other.left), minOf(top, other.top), maxOf(right, other.right), maxOf(bottom, other.bottom))
-
-private fun Region.within(screen: Region) = Region(
-    maxOf(left, screen.left), maxOf(top, screen.top), minOf(right, screen.right), minOf(bottom, screen.bottom)
-).takeIf { it.right > it.left && it.bottom > it.top }

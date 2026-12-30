@@ -20,5 +20,3 @@ fun Region.settlingFrom(before: Region, part: Float): Region {
         maxOf(right, between(before.right, right)), maxOf(bottom, between(before.bottom, bottom))
     )
 }
-
-private val Region.size get() = (right - left).toLong() * (bottom - top)

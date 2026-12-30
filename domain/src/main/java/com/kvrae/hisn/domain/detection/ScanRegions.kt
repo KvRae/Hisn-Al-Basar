@@ -3,6 +3,16 @@ package com.kvrae.hisn.domain.detection
 data class Region(val left: Int, val top: Int, val right: Int, val bottom: Int) {
     fun overlaps(other: Region) =
         left < other.right && other.left < right && top < other.bottom && other.top < bottom
+
+    val size get() = (right - left).toLong() * (bottom - top)
+
+    infix fun and(other: Region) =
+        Region(minOf(left, other.left), minOf(top, other.top), maxOf(right, other.right), maxOf(bottom, other.bottom))
+
+    /** The part inside [other], or null if there is none. */
+    fun within(other: Region): Region? = if (!overlaps(other)) null else Region(
+        maxOf(left, other.left), maxOf(top, other.top), minOf(right, other.right), minOf(bottom, other.bottom)
+    )
 }
 
 /**
