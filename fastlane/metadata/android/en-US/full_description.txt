@@ -9,7 +9,7 @@ WHAT IT DOES
 
 HELP FOR WEAK MOMENTS
 
-• While protection is on, its settings are locked.
+• While protection is on, its settings are locked, except how strict it is.
 • Before protection turns off in the app, five short prayers appear, to be read at your own pace.
 • You can also choose a waiting time in a calm moment, from one hour to three days. Protection then turns off only when it is over, or after the prayers.
 • You always stay in control: you can switch Hisn Al-Basar off or uninstall it in your phone’s settings at any time.

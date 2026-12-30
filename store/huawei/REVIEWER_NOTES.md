@@ -51,7 +51,7 @@ PLEASE DO NOT LOOK FOR ADULT CONTENT TO TEST IT. These steps are safe.
 - At any time: system settings > Accessibility > Hisn Al-Basar > off. The app can also be uninstalled there as usual. The app never prevents this.
 - If only the system switch is turned off, a notification reminds the user every 5 minutes that protection has stopped. It ends when protection is also turned off in the app, or when its notifications are switched off.
 - In the app: tap "Turn protection off" on Home. A calm page opens ("Take a deep breath"). Tap "Turn protection off" there again, below the large button. Five short prayers follow, as a pause for users who asked for help with self-control. Tap "Next" through them, then "Turn protection off" on the last page. Protection ends at once.
-- While protection is on, the app's own settings are locked. This affects only this app. Turn protection off to change them.
+- While protection is on, the app's own settings are locked, except the strictness level. This affects only this app. Turn protection off to change them.
 
 KNOWN LIMITS
 - Detection is not perfect in either direction. The app and its description say so.

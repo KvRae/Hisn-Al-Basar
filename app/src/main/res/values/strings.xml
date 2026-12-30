@@ -235,7 +235,7 @@
     <string name="wait_explanation">اختر الآن وأنت هادئ كم تنتظر قبل أن تتوقف الحماية. لحظة الضعف تمرّ، وتبقى أنت محميًا.</string>
     <string name="wait_how_long">مدة الانتظار</string>
     <string name="wait_weaker">إيقاف الحماية يحدث بعد الانتظار فقط، ويمكنك التراجع عنه في أي وقت</string>
-    <string name="wait_stronger">كل الإعدادات الأخرى مقفلة ما دامت الحماية مفعّلة</string>
+    <string name="wait_stronger">ما دامت الحماية مفعّلة، كل الإعدادات مقفلة ما عدا درجة التشدد</string>
     <string name="wait_limit">لا يمنعك «حصن البصر» من إيقافه أو إلغاء تثبيته من إعدادات أندرويد، فهذا حقك دائمًا</string>
     <string name="wait_start">تفعيل وقت الانتظار</string>
     <string name="wait_stop">إيقاف وقت الانتظار</string>
@@ -285,7 +285,7 @@
     <string name="leave_weak">أمرّ بلحظة ضعف</string>
     <string name="leave_weak_advice">لحظة الضعف تمر، وما تقرره فيها قد لا يكون ما تريده غدًا. ضع الهاتف جانبًا عشر دقائق، وتوضأ أو تحدّث مع شخص تثق به، ثم قرّر.</string>
     <string name="leave_blocks">يحجب أشياء عادية</string>
-    <string name="leave_blocks_advice">يمكنك إيقاف الحماية من الصفحة الرئيسية، ثم اختيار درجة أقل تشددًا وتفعيلها من جديد. يقل حجب الصور العادية وتبقى محميًا.</string>
+    <string name="leave_blocks_advice">يمكنك اختيار درجة أقل تشددًا من الصفحة الرئيسية، حتى والحماية مفعّلة. يقل حجب الصور العادية وتبقى محميًا.</string>
     <string name="leave_slow">يبطئ الهاتف أو يستهلك البطارية</string>
     <string name="leave_slow_advice">تمويه صور الأشخاص يحتاج إلى عمل إضافي من الهاتف. أوقف الحماية من الصفحة الرئيسية، ثم أوقف التمويه وفعّل الحماية من جديد؛ يستمر حجب الصور غير اللائقة بدونه.</string>
     <string name="leave_bank">عندي مشكلة مع تطبيق البنك</string>
@@ -300,11 +300,11 @@
     <string name="istighfar_how">قلها بقلبك، واضغط مرة مع كل استغفار.</string>
     <string name="wait_end_istighfar">إنهاء الانتظار الآن بمئة استغفار</string>
     <string name="next">التالي</string>
-    <string name="settings_locked">الحماية مفعّلة، لذلك كل الإعدادات مقفلة. لتغييرها، أوقف الحماية أولًا من الصفحة الرئيسية.</string>
-    <string name="settings_will_lock">اختر بهدوء: عندما تكون الحماية مفعّلة، تُقفل كل الإعدادات، ولا يمكنك تغييرها إلا بعد إيقاف الحماية.</string>
+    <string name="settings_locked">الحماية مفعّلة، لذلك كل الإعدادات مقفلة ما عدا درجة التشدد. لتغييرها، أوقف الحماية أولًا من الصفحة الرئيسية.</string>
+    <string name="settings_will_lock">اختر بهدوء: عندما تكون الحماية مفعّلة، يمكنك تغيير درجة التشدد فقط. تُقفل بقية الإعدادات حتى توقف الحماية.</string>
     <string name="wait_save">حفظ</string>
     <string name="wait_save_question">هل تحفظ وقت الانتظار؟</string>
-    <string name="wait_save_text">بعد تفعيل الحماية تُقفل كل الإعدادات. إيقاف الحماية سيحتاج إلى الانتظار: %1$s، أو إلى %2$s لإنهاء الانتظار.</string>
+    <string name="wait_save_text">بعد تفعيل الحماية تُقفل كل الإعدادات ما عدا درجة التشدد. إيقاف الحماية سيحتاج إلى الانتظار: %1$s، أو إلى %2$s لإنهاء الانتظار.</string>
     <string name="wait_out_prayers">قراءة خمسة أدعية</string>
     <string name="wait_out_istighfar">مئة استغفار</string>
     <string name="wait_skip">المتابعة بدون وقت انتظار</string>
