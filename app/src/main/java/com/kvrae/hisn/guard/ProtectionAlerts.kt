@@ -98,11 +98,9 @@ object ProtectionAlerts {
 
     /** Another warning than the one that [refresh] keeps up to date. */
     fun warn(context: Context, id: Int, title: String, text: String, onTap: PendingIntent) {
-        if (!mayNotify(context)) return
-        createChannels(context)
         val notification = builder(context, STOPPED_CHANNEL, title, text)
-            .setPriority(NotificationCompat.PRIORITY_HIGH).setContentIntent(onTap).setOnlyAlertOnce(true).build()
-        NotificationManagerCompat.from(context).notify(id, notification)
+            .setPriority(NotificationCompat.PRIORITY_HIGH).setContentIntent(onTap).setOnlyAlertOnce(true)
+        post(context, id, notification)
     }
 
     fun cancel(context: Context, id: Int) = NotificationManagerCompat.from(context).cancel(id)
@@ -129,10 +127,8 @@ object ProtectionAlerts {
         context: Context, channel: String, title: String, text: String,
         action: NotificationCompat.Action, remind: Boolean
     ) {
-        if (!mayNotify(context)) return
-        createChannels(context)
-        NotificationManagerCompat.from(context).notify(
-            NOTIFICATION_ID,
+        post(
+            context, NOTIFICATION_ID,
             builder(context, channel, title, text)
                 .setPriority(
                     if (channel == STOPPED_CHANNEL) NotificationCompat.PRIORITY_HIGH
@@ -142,14 +138,17 @@ object ProtectionAlerts {
                 .addAction(action)
                 .setOngoing(true)
                 .setOnlyAlertOnce(!remind)
-                .build()
         )
     }
 
-    private fun mayNotify(context: Context) = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-        ContextCompat.checkSelfPermission(
-            context, Manifest.permission.POST_NOTIFICATIONS
-        ) == PackageManager.PERMISSION_GRANTED
+    private fun post(context: Context, id: Int, notification: NotificationCompat.Builder) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && ContextCompat.checkSelfPermission(
+                context, Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) return
+        createChannels(context)
+        NotificationManagerCompat.from(context).notify(id, notification.build())
+    }
 
     private fun createChannels(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
