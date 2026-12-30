@@ -1,5 +1,8 @@
 package com.kvrae.hisn.ui.people
 
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -28,8 +31,10 @@ import com.kvrae.hisn.ui.common.MainButton
 import com.kvrae.hisn.ui.common.Note
 import com.kvrae.hisn.ui.common.Page
 import com.kvrae.hisn.ui.common.Point
+import com.kvrae.hisn.ui.common.TapCard
 import com.kvrae.hisn.ui.common.ToggleRow
 import com.kvrae.hisn.ui.common.TwoWays
+import com.kvrae.hisn.ui.common.sinks
 
 /**
  * Whether to blur people, and whom. The two pictures are the choice and show at once what it does. The setup shows it
@@ -65,10 +70,7 @@ fun PeoplePage(
         ToggleRow(stringResource(R.string.blur_people), on, enabled = !locked) { wanted ->
             update { it.copy(blurPeople = wanted) }
         }
-        if (on && onLook != null) Surface(
-            onLook, Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large,
-            color = MaterialTheme.colorScheme.surfaceVariant, contentColor = MaterialTheme.colorScheme.onSurface
-        ) {
+        if (on && onLook != null) TapCard(onLook, Modifier.fillMaxWidth()) {
             InfoRow(
                 R.drawable.ic_eye, stringResource(R.string.blur_look), stringResource(R.string.blur_look_text),
                 stringResource(settings.blurStrength.label), MaterialTheme.colorScheme.primary,
@@ -84,10 +86,11 @@ fun PeoplePage(
 
 /** A picture that is blurred, or no longer, with a tap. */
 @Composable
-private fun Choice(woman: Boolean, blurred: Boolean, enabled: Boolean, modifier: Modifier, onChange: (Boolean) -> Unit) =
+private fun Choice(woman: Boolean, blurred: Boolean, enabled: Boolean, modifier: Modifier, onChange: (Boolean) -> Unit) {
+    val touches = remember { MutableInteractionSource() }
     Column(
-        modifier.clip(MaterialTheme.shapes.large)
-            .toggleable(blurred, enabled, role = Role.Checkbox, onValueChange = onChange),
+        modifier.sinks(touches).clip(MaterialTheme.shapes.large)
+            .toggleable(blurred, touches, LocalIndication.current, enabled, Role.Checkbox, onChange),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Portrait(woman, blurred)
@@ -99,6 +102,7 @@ private fun Choice(woman: Boolean, blurred: Boolean, enabled: Boolean, modifier:
             )
         }
     }
+}
 
 val BlurTarget.label
     get() = when (this) {

@@ -1,6 +1,5 @@
 package com.kvrae.hisn.ui
 
-import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Box
@@ -13,7 +12,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import com.kvrae.hisn.blocking.PeopleBlur
 import com.kvrae.hisn.channel.strongLock
 import com.kvrae.hisn.domain.settings.Settings
@@ -45,7 +43,6 @@ private val steps = Step.entries.filter {
  */
 @Composable
 fun FirstStart(settings: Settings, viewModel: DashboardViewModel) {
-    val context = LocalContext.current
     var step by rememberSaveable { mutableStateOf(Step.WELCOME) }
     val back = { step = steps[(steps.indexOf(step) - 1).coerceAtLeast(0)] }
     val next = {
@@ -55,15 +52,12 @@ fun FirstStart(settings: Settings, viewModel: DashboardViewModel) {
     val update = { change: (Settings) -> Settings -> viewModel.update(change); Unit }
     StatusBarIcons(onDark = step == Step.WELCOME)
     BackHandler(step != Step.WELCOME, back)
-    AnimatedContent(step) { shown ->
+    AnimatedContent(step, transitionSpec = { pageWay(targetState > initialState) }, label = "step") { shown ->
         when (shown) {
             Step.WELCOME -> Welcome(settings.language, viewModel::setLanguage, next)
             Step.DISCLOSURE -> Surface {
-                Disclosure(
-                    onAccept = next,
-                    onDecline = { (context as? Activity)?.finish() },
-                    onBack = back,
-                )
+                // Whoever says no stays in the app and is not checked. AppGallery forbids closing it on them.
+                Disclosure(onAccept = next, onDecline = back, onBack = back)
             }
             Step.LEVEL -> Choices(shown) { StrictnessPage(settings, update, back, next) }
             Step.PEOPLE -> Choices(shown) { PeoplePage(settings, update, back, onNext = next) }

@@ -18,7 +18,7 @@ class AppCloser(private val service: AccessibilityService, private val apps: Vis
 
     /**
      * Suspends until the cover is gone, so it never ends up in a screenshot. After a detection, the
-     * page in [leavePageOf] is left behind a verse; an app that is still locked only gets a short prayer.
+     * page in [leavePageOf] is left behind a reminder; an app that is still locked only gets a short prayer.
      */
     suspend fun close(leavePageOf: String?, onCovered: () -> Unit) {
         try {
@@ -28,7 +28,7 @@ class AppCloser(private val service: AccessibilityService, private val apps: Vis
                 delay(LOCKED_MS)
             } else {
                 val read = CompletableDeferred<Unit>()
-                val isShown = cover.showVerse { read.complete(Unit) }
+                val isShown = cover.showReminder { read.complete(Unit) }
                 onCovered()
                 backOutOf(leavePageOf)
                 // Nobody may be there to tap, and the phone must not stay covered.

@@ -15,6 +15,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.graphics.ColorUtils
 import com.kvrae.hisn.R
 
 /** Larger letters than this would push the verse off the screen. */
@@ -24,6 +25,7 @@ private const val FADE_MS = 700L
 private const val VERSE_MS_PER_LETTER = 80L
 private const val PRAYER_MS_PER_LETTER = 50L
 private const val READ_MS = 4_000L
+private const val STEP_MS = 900L
 
 /** Short prayers that a child may read too, and a verse that comforts: we were created weak (4:28). */
 private val COMFORT = listOf(
@@ -44,16 +46,21 @@ fun lockedCover(context: Context): View {
 }
 
 /**
- * The verse the app opens with (24:30), slowly. The user chose it to be felt and not just to pass by, so
- * only a tap on the prayer for forgiveness ends it, once there was time to read. The way back is always in
- * sight; nothing of ours blames.
+ * A [reminder], slowly. The user chose it to be felt and not just to pass by, so only a tap on the prayer for forgiveness ends it,
+ * once there was time to read. The way back is always in sight; nothing of ours blames.
  */
-fun verseCover(context: Context, onClose: () -> Unit): View {
+fun reminderCover(context: Context, reminder: Reminder, onClose: () -> Unit): View {
     val page = CoverPage(context)
-    if (context.resources.configuration.screenHeightDp >= ROOM_FOR_ARCH_DP) page.arch(112, 130)
+    val hasRoom = context.resources.configuration.screenHeightDp >= ROOM_FOR_ARCH_DP
+    if (hasRoom && reminder.steps.isEmpty()) page.arch(112, 130)
     page.message(R.string.cover_message)
-    val written = page.written(R.string.verse, R.string.verse_source, VERSE_MS_PER_LETTER)
-    page.button(R.string.cover_forgive, onClose).appear(written + READ_MS)
+    var read = page.written(reminder.verse, reminder.source, VERSE_MS_PER_LETTER)
+    for ((i, step) in reminder.steps.withIndex()) {
+        page.step(step, i, reminder.steps.size).appear(read)
+        read += STEP_MS
+    }
+    page.words(reminder.words, 17, R.font.readex_pro_regular, Color.WHITE, above = 20).appear(read)
+    page.button(R.string.cover_forgive, onClose).appear(read + READ_MS)
     return page.root
 }
 
@@ -109,6 +116,24 @@ private class CoverPage(private val context: Context) {
         setPadding(0, px(above), 0, 0)
         setLineSpacing(0f, if (font == R.font.amiri_quran) 1f else 1.2f)
         column.addView(this, MATCH_PARENT, WRAP_CONTENT)
+    }
+
+    /** The first step is still in the light. Each one after it is darker and narrower, down to the last. */
+    fun step(words: Int, index: Int, count: Int) = TextView(context).apply {
+        val depth = index / (count - 1f)
+        style(words, 16, R.font.readex_pro_semibold, if (index == 0) Color.rgb(15, 46, 51) else Color.WHITE)
+        setPadding(px(12), px(9), px(12), px(9))
+        background = GradientDrawable().apply {
+            cornerRadius = px(12).toFloat()
+            setColor(
+                if (index == 0) context.getColor(R.color.cover_source)
+                else ColorUtils.blendARGB(Color.rgb(122, 59, 74), Color.rgb(38, 18, 28), depth)
+            )
+        }
+        val sides = px((44 * depth).toInt())
+        column.addView(this, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
+            setMargins(sides, px(if (index == 0) 20 else 6), sides, 0)
+        })
     }
 
     fun button(words: Int, onClick: () -> Unit) = TextView(context).apply {

@@ -274,6 +274,7 @@
     <!-- Quran 24:30. Never change a sign of it. -->
     <string name="verse" translatable="false">قُل لِّلْمُؤْمِنِينَ يَغُضُّوا مِنْ أَبْصَارِهِمْ وَيَحْفَظُوا فُرُوجَهُمْ ۚ ذَٰلِكَ أَزْكَىٰ لَهُمْ ۗ إِنَّ اللَّهَ خَبِيرٌ بِمَا يَصْنَعُونَ</string>
     <string name="verse_source">سورة النور · الآية 30</string>
+    <string name="opening_skip">تخطٍّ</string>
     <string name="dua_skip">متابعة</string>
     <string name="leave_shortcut">قبل أن تحذف «حصن البصر»</string>
     <string name="leave_text">مهما حدث، باب التوبة مفتوح، ويمكنك أن تبدأ من جديد الآن.</string>

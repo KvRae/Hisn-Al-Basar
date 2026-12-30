@@ -15,8 +15,8 @@ class CoverOverlay(private val service: AccessibilityService) {
     /** Says that the app is locked for a moment, with a short prayer. */
     fun showLocked() = show(lockedCover(service))
 
-    /** Shows a verse until the user has read it and closes it. Returns false if Android refused. */
-    fun showVerse(onClose: () -> Unit): Boolean = show(verseCover(service, onClose))
+    /** Shows a [Reminder] until the user has read it and closes it. Returns false if Android refused. */
+    fun showReminder(onClose: () -> Unit): Boolean = show(reminderCover(service, Reminder.next(), onClose))
 
     private fun show(cover: View): Boolean {
         if (view != null) return true

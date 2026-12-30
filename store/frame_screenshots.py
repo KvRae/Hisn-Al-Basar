@@ -30,7 +30,7 @@ CAPTIONS = {
 SLOGAN = {"en-US": "A calmer phone starts here", "ar": "بداية أهدأ لهاتفك"}
 # The page about sites names search engines further down, and Huawei wants no other brands. It ends before that,
 # at this part of the screen's height, and the logo fills the rest.
-END = {("en-US", 4): 0.612, ("ar", 4): 0.587}
+END = {("en-US", 4): 0.66, ("ar", 4): 0.627}
 
 
 def star(radius, x, y):

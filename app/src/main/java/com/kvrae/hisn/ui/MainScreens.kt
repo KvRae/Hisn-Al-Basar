@@ -2,10 +2,6 @@ package com.kvrae.hisn.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -126,7 +122,7 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel, start: Pla
     ) { padding: PaddingValues ->
         AnimatedContent(
             place, Modifier.padding(padding).consumeWindowInsets(padding),
-            transitionSpec = { fadeIn() + slideInVertically { it / 24 } togetherWith fadeOut() }
+            transitionSpec = { way() }, label = "place"
         ) { shown ->
             Box {
                 when (shown) {

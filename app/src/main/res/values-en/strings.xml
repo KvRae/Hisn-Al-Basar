@@ -259,6 +259,7 @@
         <item quantity="other">%1$d days</item>
     </plurals>
     <string name="verse_source">Surah An-Nur · Ayah 30</string>
+    <string name="opening_skip">Skip</string>
     <string name="dua_skip">Continue</string>
     <string name="weakness_verse_source">Surah An-Nisa · Ayah 28</string>
     <string name="leave_verse_source">Surah Az-Zumar · Ayah 53</string>

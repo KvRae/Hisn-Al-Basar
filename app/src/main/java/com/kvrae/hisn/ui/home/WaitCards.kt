@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -17,6 +16,7 @@ import com.kvrae.hisn.R
 import com.kvrae.hisn.domain.waiting.WaitingChange
 import com.kvrae.hisn.ui.common.ArchIcon
 import com.kvrae.hisn.ui.common.OpensArrow
+import com.kvrae.hisn.ui.common.TapCard
 import com.kvrae.hisn.ui.waiting.describe
 import com.kvrae.hisn.ui.waiting.hours
 import com.kvrae.hisn.ui.waiting.timeLeft
@@ -25,9 +25,8 @@ import com.kvrae.hisn.ui.waiting.timeLeft
 @Composable
 fun WaitingCard(waiting: List<WaitingChange>, now: Long, onClick: () -> Unit) {
     val next = waiting.minByOrNull { it.readyAt } ?: return
-    Surface(
-        onClick, shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.errorContainer,
-        contentColor = MaterialTheme.colorScheme.onErrorContainer
+    TapCard(
+        onClick, color = MaterialTheme.colorScheme.errorContainer, contentColor = MaterialTheme.colorScheme.onErrorContainer
     ) {
         Column(
             Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -45,10 +44,7 @@ fun WaitingCard(waiting: List<WaitingChange>, now: Long, onClick: () -> Unit) {
 }
 
 @Composable
-fun WaitCard(waitHours: Int, onClick: () -> Unit) = Surface(
-    onClick, shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceVariant,
-    contentColor = MaterialTheme.colorScheme.onSurface
-) {
+fun WaitCard(waitHours: Int, modifier: Modifier = Modifier, onClick: () -> Unit) = TapCard(onClick, modifier) {
     Row(
         Modifier.fillMaxWidth().padding(16.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
