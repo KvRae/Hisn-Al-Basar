@@ -169,8 +169,8 @@ class ScreenWatcher(
         // Closing the app matters more than keeping the blur up to date.
         if (mustHide && changed != null && !blur.isHidden) blur.hideAll(frame.bitmap, app)
         val scanFirst = suspicion.isUrgent && changed != null
-        val isCovered = blur.isVeiled || blur.isHidden
-        if (!scanFirst && !mustHide && (changed != null || isCovered)) updateBlur(frame, app, settings)
+        val needsLook = blur.isVeiled || blur.isHidden || blur.isGuessed
+        if (!scanFirst && !mustHide && (changed != null || needsLook)) updateBlur(frame, app, settings)
         if (changed == null) quietLooks++ else quietLooks = 0
         if (changed == null && !simulateDetection) {
             frame.bitmap.recycle()

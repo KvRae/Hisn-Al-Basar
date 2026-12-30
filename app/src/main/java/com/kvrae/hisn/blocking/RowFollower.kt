@@ -12,6 +12,7 @@ import com.kvrae.hisn.domain.detection.Region
 import com.kvrae.hisn.domain.protection.PageMotion
 import com.kvrae.hisn.domain.protection.Row
 import com.kvrae.hisn.domain.protection.Shift
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.abs
 
 /** A strip has scrolled sideways [by] so many pixels. [source] tells which, but the app has to answer. */
@@ -19,10 +20,11 @@ class StripScroll(val by: Int, val source: () -> AccessibilityNodeInfo?)
 
 /**
  * Follows a strip that scrolls sideways, such as stories, by asking where one of its cards is. The rest of the
- * page stands still meanwhile. [onMoved] and [onLost] are called on the main thread; use this there too.
+ * page stands still meanwhile. Some apps draw their cards without telling where they are; then we go by how far the
+ * strip says it has scrolled. [onMoved] and [onUnknown] are called on the main thread; use this there too.
  */
 class RowFollower(
-    service: AccessibilityService, private val onMoved: () -> Unit, private val onLost: () -> Unit
+    service: AccessibilityService, private val onMoved: () -> Unit, private val onUnknown: () -> Unit
 ) {
     /** [along] is how far the row had gone when [node] was at [place]. */
     private class Card(val node: AccessibilityNodeInfo, val place: Region, val along: Shift)
@@ -30,7 +32,9 @@ class RowFollower(
     /** What is known about one strip. */
     private class Strip(val row: Row, val node: AccessibilityNodeInfo) {
         val motion = PageMotion()
-        @Volatile var isLost = false
+
+        /** There is no card to ask about. */
+        @Volatile var isGuessed = false
         var card: Card? = null
         var chosenAt = 0L
         var lastMove = 0L
@@ -42,12 +46,17 @@ class RowFollower(
     @Volatile private var isFollowing = false
     @Volatile private var lastScroll = 0L
 
+    /** How far strips have scrolled that nobody has followed yet. */
+    private val unread = AtomicInteger()
+
     /** Counts up when everything found so far is out of date. */
     @Volatile private var round = 0
 
     /** The strip that moved last. */
     val row get() = strip?.row
-    val isLost get() = strip?.isLost == true
+
+    /** Whether [along] is only as good as what the app says about its scrolling, which comes late. */
+    val isGuessed get() = strip?.isGuessed == true
 
     fun along(): Shift = strip?.motion?.now ?: Shift.NONE
     fun alongAt(time: Long): Shift = strip?.motion?.at(time) ?: Shift.NONE
@@ -56,6 +65,7 @@ class RowFollower(
     /** Call for every [scroll]. The page is at [page]. */
     fun follow(page: Shift, scroll: StripScroll) {
         lastScroll = SystemClock.elapsedRealtime()
+        if (!isFollowing || isGuessed) unread.addAndGet(scroll.by)
         if (isFollowing) return
         isFollowing = true
         val started = round
@@ -66,6 +76,7 @@ class RowFollower(
         round++
         isFollowing = false
         strip = null
+        unread.set(0)
     }
 
     private fun start(page: Shift, scroll: StripScroll, started: Int) {
@@ -74,14 +85,14 @@ class RowFollower(
         if (started != round) return
         if (node == null || area == null || area.right <= area.left) {
             isFollowing = false
-            main.post { if (started == round) onLost() }
+            main.post { if (started == round) onUnknown() }
             return
         }
-        val known = strip?.takeIf { it.node == node && !it.isLost }
+        val known = strip?.takeIf { it.node == node }
         val used = known ?: Strip(Row(area, page), node)
         used.lastMove = SystemClock.elapsedRealtime()
         // We only hear of it once the strip has gone some way.
-        val expected = used.motion.now + Shift(-scroll.by, 0)
+        val expected = used.motion.now + Shift(-unread.getAndSet(0), 0)
         // The app may have used the card for something else while the strip rested.
         used.card = used.card?.let { look(used, it) }?.takeIf { abs(it.along.x - expected.x) < screenWidth / 4 }
         used.motion.record(used.lastMove, used.card?.along ?: expected)
@@ -97,12 +108,13 @@ class RowFollower(
         if (started != round) return
         val card = strip.card
         if (card == null) {
-            Log.d(TAG, "No card to follow")
-            strip.isLost = true
+            if (!strip.isGuessed) Log.d(TAG, "No card to follow")
+            strip.isGuessed = true
             isFollowing = false
-            main.post { if (started == round) onLost() }
+            main.post(onMoved)
             return
         }
+        strip.isGuessed = false
         val time = SystemClock.elapsedRealtime()
         if (card.along != strip.motion.now) strip.lastMove = time
         strip.motion.record(time, card.along)
