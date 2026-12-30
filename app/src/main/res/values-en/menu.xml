@@ -4,12 +4,13 @@
     <string name="menu_suggest">Suggest an idea</string>
     <string name="menu_about">About us</string>
     <string name="menu_support">Support Hisn Al-Basar</string>
-    <string name="write_text">This opens our feedback page on GitHub in your browser, where you need an account. Everything you write there is public, so leave out anything personal, and don’t attach private or inappropriate pictures.</string>
-    <string name="write_open">Open the page</string>
     <string name="about_explanation">Hisn Al-Basar helps you lower your gaze on your phone: it watches for inappropriate images and covers them, and blocks inappropriate sites if you like.</string>
     <string name="about_maker">Made by an independent developer, KvRae.</string>
     <string name="about_private">All checking happens on your phone, and nothing about you is sent to us.</string>
     <string name="about_free">No account, no ads, no tracking.</string>
     <string name="about_limits">It is a help, not a guarantee, and can be wrong in both directions.</string>
     <string name="about_version">Version %1$s</string>
+    <string name="letter_problem">What went wrong?\n\n\nIn which app or on which site?\n\n\nWhat were you doing just before?\n\n\nPlease don’t attach private or inappropriate pictures.\n\n---\nThis helps us find the cause, and you can delete it:\nVersion: %1$s\nAndroid: %2$s\nPhone: %3$s</string>
+    <string name="letter_idea">What is your idea?\n\n\nHow would it help you?\n\n\n---\nYou can delete this:\nVersion: %1$s\nAndroid: %2$s\nPhone: %3$s</string>
+    <string name="letter_no_app">There is no email app on your phone. Write to us at %1$s</string>
 </resources>
