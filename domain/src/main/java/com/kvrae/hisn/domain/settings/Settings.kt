@@ -33,6 +33,8 @@ data class Settings(
     val everStarted: Boolean = false,
     /** Packages that are never scanned. */
     val trustedApps: Set<String> = emptySet(),
+    /** Sites the user added to the built-in list, as host names. */
+    val ownSites: Set<String> = emptySet(),
     /** When recent banking breaks began, and when the current one ends (wall clock). */
     val breakStarts: Set<Long> = emptySet(),
     val breakUntil: Long = 0,

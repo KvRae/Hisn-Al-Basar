@@ -53,7 +53,7 @@ object WaitingTime {
     private fun Settings.forgettingWishesFor(before: Strictness) =
         if (strictness == before) this else copy(waiting = waiting.filterNot { it.choice == Choice.STRICTNESS })
 
-    /** Everything that is locked. The level is not. Reading words is not, as long as the user hasn't been asked about it. */
+    /** Everything that is locked. The level is not, and sites can be added. Reading words is not, as long as the user hasn't been asked about it. */
     private fun Settings.withChoicesOf(old: Settings) = copy(
         readText = old.readText ?: readText,
         thorough = old.thorough,
@@ -64,6 +64,8 @@ object WaitingTime {
         blurWhole = old.blurWhole,
         blurSmall = old.blurSmall,
         trustedApps = old.trustedApps,
+        // Another site only makes protection stronger.
+        ownSites = old.ownSites + ownSites,
         waitHours = old.waitHours,
         prayersEndWait = old.prayersEndWait,
         strongLock = old.strongLock,
