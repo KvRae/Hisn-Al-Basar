@@ -46,7 +46,8 @@ fun UpdateOffer(updates: GithubUpdate) {
 @Composable
 private fun Question(release: Release, onUpdate: () -> Unit, onLater: () -> Unit) {
     val context = LocalContext.current
-    val notes = release.notesIn(SettingsStore.get(context).settings.value.language)
+    val settings by SettingsStore.get(context).settings.collectAsStateWithLifecycle()
+    val notes = release.notesIn(settings.language)
     AlertDialog(
         onDismissRequest = onLater,
         title = { Text(stringResource(R.string.update_title)) },
