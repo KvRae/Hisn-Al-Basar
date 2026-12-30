@@ -51,9 +51,11 @@ if [[ $channel == store ]]; then
   if found 'DEVICE_ADMIN|device_admin|com\.kvrae\.hisn\.lock\.' 'android/app/admin/|com/kvrae/hisn/lock/'; then
     fail "it holds the strong lock"
   fi
+  if grep -aq 'WRITE_SECURE_SETTINGS' "$work/manifest"; then fail "it asks to change protected settings"; fi
 else
   # Also proves that the check for the store build can find what it looks for.
   grep -aq 'BIND_DEVICE_ADMIN' "$work/manifest" || fail "the strong lock is missing from the manifest"
+  grep -aq 'WRITE_SECURE_SETTINGS' "$work/manifest" || fail "it can't come back by itself after a banking break"
   cat "$work"/dex/classes*.dex | grep -a 'android/app/admin/' > /dev/null || fail "the strong lock is missing from the code"
 fi
 

@@ -22,6 +22,8 @@ adults who want help with self-control, and for parents.
   back on.
 - **Banking support** covers apps that refuse to run beside an accessibility service: 5-minute
   breaks, twice in 24 hours, for one chosen app, while every other app is offline; and a list of up to five apps that are never scanned.
+  In the release on GitHub, screen checking comes back by itself after a break, if you allow it once from a computer:
+  `adb shell pm grant com.kvrae.hisn android.permission.WRITE_SECURE_SETTINGS`. Otherwise you switch it back on.
 - **Before uninstalling**, a page in the menu of the app's icon and under Permissions gives hope (Quran 39:53) and
   offers help with the reason. Uninstalling is one tap away, unless the strong lock is on, and the answer isn't kept.
 - **Turning protection off** in the app shows five prayers first, read at the user's own pace, which gives a weak moment time to pass.
@@ -165,7 +167,7 @@ There are two builds of the app, and one replaces the other on a phone:
 | Name | For | Difference |
 | --- | --- | --- |
 | `store` | Huawei AppGallery, later Google Play | Never gets in the way of uninstalling. Only the unused name of the setting, `strongLock`, is in its code |
-| `direct` | The [release on GitHub](https://github.com/KvRae/hisn-al-basar-website/releases/latest), in the public repository of the website. There is none yet | Offers the optional strong lock. All of it is in `app/src/direct` |
+| `direct` | The [release on GitHub](https://github.com/KvRae/hisn-al-basar-website/releases/latest), in the public repository of the website. There is none yet | Offers the optional strong lock, and can come back by itself after a banking break. All of it is in `app/src/direct` |
 
 ```sh
 ./gradlew :app:bundleStoreRelease                          # app/build/outputs/bundle/storeRelease/
@@ -197,7 +199,7 @@ app/                 The app: package com.kvrae.hisn
   guard/, setup/     Alerts, and shortcuts to Android's settings screens
   channel/           What differs between the store build and the one for GitHub
   ui/                Compose screens and the ViewModel, one folder per section
-app/src/direct/      The strong lock, only in the build for GitHub
+app/src/direct/      The strong lock and coming back after a break, only in the build for GitHub
 sites/               Site blocking: DNS-only VPN, rules and blocklist
 tools/               Blocklist generator, model training and conversion
 ```

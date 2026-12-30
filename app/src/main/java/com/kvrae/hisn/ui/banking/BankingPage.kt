@@ -25,10 +25,12 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.kvrae.hisn.R
+import com.kvrae.hisn.channel.selfRestart
 import com.kvrae.hisn.data.apps.TrustedApps
 import com.kvrae.hisn.domain.protection.BreakPolicy
 import com.kvrae.hisn.domain.settings.Settings
 import com.kvrae.hisn.domain.waiting.WaitingTime
+import com.kvrae.hisn.guard.ComeBack
 import com.kvrae.hisn.setup.SetupScreens
 import com.kvrae.hisn.sites.SiteBlocking
 import com.kvrae.hisn.ui.common.LockNote
@@ -56,7 +58,7 @@ fun BankingPage(
     Point(stringResource(R.string.break_offline))
     Point(stringResource(R.string.break_until))
     Point(stringResource(R.string.break_reminder))
-    Point(stringResource(R.string.break_manual), good = false)
+    selfRestart.Explanation()
 
     HorizontalDivider()
     Text(stringResource(R.string.trusted_title), style = MaterialTheme.typography.titleMedium)
@@ -101,7 +103,7 @@ private fun BreakCard(state: DashboardState, onStartBreak: (String) -> Unit) = S
             val end = DateFormat.getTimeFormat(context).format(Date(state.settings.breakUntil))
             Text(stringResource(R.string.break_notification, end))
             MainButton(stringResource(R.string.turn_back_on), bright = true) {
-                SetupScreens.openAccessibility(context)
+                if (!ComeBack.start(context, again = true)) SetupScreens.openAccessibility(context)
             }
         } else {
             Text(stringResource(R.string.break_length), style = MaterialTheme.typography.titleLarge)

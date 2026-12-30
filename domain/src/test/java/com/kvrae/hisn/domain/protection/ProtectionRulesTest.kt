@@ -29,6 +29,16 @@ class ProtectionRulesTest {
         assertFalse(BreakPolicy.isOnBreak(until, until))
     }
 
+    @Test fun onlyABreakThatIsOverWaitsForScreenChecking() {
+        val until = now + BreakPolicy.LENGTH_MS
+        assertFalse(BreakPolicy.isOverdue(0, now))
+        assertFalse(BreakPolicy.isOverdue(until, until - 1))
+        assertTrue(BreakPolicy.isOverdue(until, until))
+        assertTrue(BreakPolicy.isOverdue(until, until + 48 * hour))
+        // Moving the clock back doesn't make the break longer.
+        assertTrue(BreakPolicy.isOverdue(until, now - hour))
+    }
+
     @Test fun warnsOnlyWhenProtectionIsWantedButOff() {
         assertEquals(Alert.STOPPED, alertFor(true, false, false, 0, now))
         assertEquals(Alert.ON_BREAK, alertFor(true, false, false, now + 1, now))
