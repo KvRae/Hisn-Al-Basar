@@ -88,13 +88,13 @@ search engine's own safe version.
 | Harmless pages closed by mistake | On 440 made-up feed pages with an ordinary photo of a person, 2.0% on Strict and 1.4% on Balanced. With the quick model alone it was 33% and 23%. 0 of 160 pages without people |
 | Time until a picture is covered | On a Redmi 13C, with 24 harmless patterns that a test build treats as forbidden: 0.9 to 1.3 s in the middle, 1.8 s at worst. When Hisn Al-Basar isn't certain, it closes the app about 0.6 s after covering it |
 | Finding explicit content | Not measured. On 160 pages with swimwear, which is a borderline case, Strict closes 40% |
-| Blurring only women or only men (Android 14+) | Hisn Al-Basar goes by the face, the body and the clothes together, and by what is more likely. On made-up feed pages with pictures the models never saw, "women" still blurs something on 43% of 287 pages with a man, and nothing on 5.6% of 304 with a woman. Weaker for babies, people over 60 and sports clothes; long black robes of women can be taken for a man's. Faces behind a veil were not measured |
+| Blurring only women or only men (Android 11+) | Hisn Al-Basar goes by the face, the body and the clothes together, and by what is more likely. On made-up feed pages with pictures the models never saw, "women" still blurs something on 43% of 287 pages with a man, and nothing on 5.6% of 304 with a woman. Weaker for babies, people over 60 and sports clothes; long black robes of women can be taken for a man's. Faces behind a veil were not measured |
 | Site blocking | Works on the test phone. After a phone cleaner ends Hisn Al-Basar, sites were unfiltered for 2 to 18 seconds |
 | Strong lock (`direct` only) | Its rules are unit tested. Not yet tried on a phone |
 | Banking break and stopped-protection alerts | Built, not yet verified on a phone |
 | Behaviour after a restart | Built, not yet verified on a phone |
 | Screen capture on Android 7 to 10 | Built, not yet verified on a phone. That nothing is taken or kept while capture is paused is unit tested. When it pauses and resumes is not, and neither is what Android itself does |
-| Blurring pictures of people (Android 14+) | Works on test pictures, for whole bodies and also from behind. Of 600 made-up feed pages that show clothes, 22% still get a blur with "everyone", and 9% of 321 with "women"; of pages without anybody, 13% and 3%. Tiny people in the background can be missed. While a page moves, the blur follows the people on it; where that fails, the whole page is softly blurred. It trails a little, most in Chrome, so part of someone can show when a scroll starts. People who scroll into view show until Hisn Al-Basar has looked again, and pictures cut off by the screen edge can be missed |
+| Blurring pictures of people (Android 11+) | Works on test pictures, for whole bodies and also from behind. Of 600 made-up feed pages that show clothes, 22% still get a blur with "everyone", and 9% of 321 with "women"; of pages without anybody, 13% and 3%. Tiny people in the background can be missed. While a page moves, the blur follows the people on it; where that fails, the whole page is softly blurred. It trails a little, most in Chrome, so part of someone can show when a scroll starts. People who scroll into view show until Hisn Al-Basar has looked again, and pictures cut off by the screen edge can be missed |
 
 ### Known limitations
 
@@ -112,6 +112,9 @@ search engine's own safe version.
   offline until screen checking is back on, unless the VPN is switched off in Android's settings.
 - Screens that an app protects from screenshots can't be scanned.
 - Some apps don't tell Android what words they show, so their labels are missed. The hiding needs Android 14.
+- On Android 11 to 13, a screenshot also shows our own blur, so Hisn Al-Basar remembers what is behind it. It lifts the
+  blur for a moment when that has changed or can't be told, and keeps a film that shows someone blurred as a whole. So
+  far this was only tried on an emulator, not on a phone with one of these versions.
 - On Android 7 to 10, screen capture must be allowed again after every restart.
 - Some phones stop background apps. Setup links to the battery and, on Xiaomi phones, autostart settings.
 - Another VPN can't run at the same time as site blocking. A Private DNS server chosen in

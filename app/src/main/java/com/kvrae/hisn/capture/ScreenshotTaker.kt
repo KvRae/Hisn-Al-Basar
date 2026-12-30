@@ -119,8 +119,8 @@ class ScreenshotTaker(private val service: AccessibilityService) {
     private suspend fun ScreenshotResult.toBitmap(): Bitmap? = withContext(Dispatchers.Default) {
         hardwareBuffer.use { buffer ->
             val hardware = Bitmap.wrapHardwareBuffer(buffer, colorSpace)
-            // The model needs readable pixels.
-            hardware?.copy(Bitmap.Config.ARGB_8888, false).also { hardware?.recycle() }
+            // The model needs readable pixels, and what is behind our patches is put back into them.
+            hardware?.copy(Bitmap.Config.ARGB_8888, true).also { hardware?.recycle() }
         }
     }
 

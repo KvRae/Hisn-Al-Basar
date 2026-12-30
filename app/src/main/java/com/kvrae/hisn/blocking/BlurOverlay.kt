@@ -17,10 +17,11 @@ import com.kvrae.hisn.domain.protection.Whereabouts
 
 /**
  * Draws blurred patches over the screen while touches pass through to the app below.
- * Needs Android 14: only there can we capture the app without our own patches in the picture.
+ * With [blursLive], Android itself blurs the whole app while a page moves in a way we can't follow. That only
+ * helps where we can capture the app without our own windows, so from Android 14 on.
  */
-@RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
-class BlurOverlay(private val service: AccessibilityService) {
+@RequiresApi(Build.VERSION_CODES.R)
+class BlurOverlay(private val service: AccessibilityService, private val blursLive: Boolean) {
     private val windowManager = service.getSystemService(WindowManager::class.java)
     private val handler = Handler(Looper.getMainLooper())
     private var view: PatchView? = null
@@ -49,7 +50,7 @@ class BlurOverlay(private val service: AccessibilityService) {
         // Also without patches: a new window would take too long to appear for the first person.
         draw(patches, at, gently = !isVeiled)
         // Prepared ahead: a new window takes too long to appear once the page moves.
-        if (veil == null) veil = View(service).takeIf { add(it, veilParams(radius = 0, size = 1)) }
+        if (veil == null && blursLive) veil = View(service).takeIf { add(it, veilParams(radius = 0, size = 1)) }
         if (!isVeiled) return
         // The live blur stays until the patches are on the screen.
         afterOverlap {
@@ -62,7 +63,7 @@ class BlurOverlay(private val service: AccessibilityService) {
     fun veil() {
         val window = veil
         // The live blur always covers the whole screen, so also the keyboard.
-        if (window == null || keyboard != null || !windowManager.isCrossWindowBlurEnabled) {
+        if (window == null || keyboard != null || !canBlurLive()) {
             handler.removeCallbacksAndMessages(null)
             draw(listOfNotNull(page), moved)
             if (isVeiled && window != null) setBlur(window, false)
@@ -73,6 +74,20 @@ class BlurOverlay(private val service: AccessibilityService) {
         setBlur(window, true)
         // The patches stay until Android has switched the live blur on.
         afterOverlap { view?.draw(emptyList(), moved) }
+    }
+
+    private fun canBlurLive() =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && windowManager.isCrossWindowBlurEnabled
+
+    /** Lets the patches vanish for a moment, and calls [onGone] once that has been handed to the screen. */
+    fun lift(onGone: () -> Unit) {
+        val view = view?.takeIf { it.isAttachedToWindow } ?: return onGone()
+        view.viewTreeObserver.registerFrameCommitCallback(onGone)
+        view.isLifted = true
+    }
+
+    fun putDown() {
+        view?.isLifted = false
     }
 
     /** Hides everything behind [cover], much more strongly than [veil], until the next [show]. */
@@ -153,7 +168,7 @@ class BlurOverlay(private val service: AccessibilityService) {
     private fun veilParams(radius: Int, size: Int) = layoutParams().apply {
         width = size
         height = size
-        if (radius > 0) {
+        if (radius > 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             flags = flags or WindowManager.LayoutParams.FLAG_BLUR_BEHIND
             blurBehindRadius = (radius * service.resources.displayMetrics.density).toInt()
         }
