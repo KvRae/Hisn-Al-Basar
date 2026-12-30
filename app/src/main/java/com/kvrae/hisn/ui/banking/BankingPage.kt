@@ -57,6 +57,7 @@ fun BankingPage(
     BreakCard(state, onStartBreak)
     Point(stringResource(R.string.break_offline))
     Point(stringResource(R.string.break_until))
+    Point(stringResource(R.string.banking_no_data))
     Point(stringResource(R.string.break_reminder))
     selfRestart.Explanation()
 
