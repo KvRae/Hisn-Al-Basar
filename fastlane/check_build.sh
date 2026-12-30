@@ -52,11 +52,17 @@ if [[ $channel == store ]]; then
     fail "it holds the strong lock"
   fi
   if grep -aq 'WRITE_SECURE_SETTINGS' "$work/manifest"; then fail "it asks to change protected settings"; fi
+  # Google Play forbids an app to bring its own updates.
+  if found 'REQUEST_INSTALL_PACKAGES|com\.kvrae\.hisn\.update\.' 'com/kvrae/hisn/update/|hisn-al-basar-website/releases'; then
+    fail "it can update itself"
+  fi
 else
   # Also proves that the check for the store build can find what it looks for.
   grep -aq 'BIND_DEVICE_ADMIN' "$work/manifest" || fail "the strong lock is missing from the manifest"
   grep -aq 'WRITE_SECURE_SETTINGS' "$work/manifest" || fail "it can't come back by itself after a banking break"
   cat "$work"/dex/classes*.dex | grep -a 'android/app/admin/' > /dev/null || fail "the strong lock is missing from the code"
+  grep -aq 'REQUEST_INSTALL_PACKAGES' "$work/manifest" || fail "it can't install new versions"
+  cat "$work"/dex/classes*.dex | grep -a 'hisn-al-basar-website/releases' > /dev/null || fail "it doesn't look for new versions"
 fi
 
 signer=

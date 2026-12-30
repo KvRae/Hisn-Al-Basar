@@ -228,7 +228,8 @@ jobs:
           fastlane/check_build.sh store "$bundle" "${allow[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
 
           mkdir -p dist/direct dist/store
-          cp "$direct" "dist/direct/Hisn-Al-Basar-$NAME$suffix.apk"
+          # Always the same name, so that the website can link to the file of the newest release.
+          cp "$direct" "dist/direct/Hisn-Al-Basar$suffix.apk"
           cp "$store" "dist/store/Hisn-Al-Basar-$NAME-store$suffix.apk"
           cp "$bundle" "dist/store/Hisn-Al-Basar-$NAME-store$suffix.aab"
           (cd dist/direct && sha256sum -- *.apk | tee SHA256SUMS)
@@ -314,7 +315,7 @@ jobs:
         run: |
           (cd files && sha256sum --check SHA256SUMS)
           gh release create "$GITHUB_REF_NAME" --repo "$PUBLIC_REPO" --target main --title "Hisn Al-Basar $NAME · حصن البصر" \
-            --notes-file files/notes.md "files/Hisn-Al-Basar-$NAME.apk" files/SHA256SUMS
+            --notes-file files/notes.md files/Hisn-Al-Basar.apk files/SHA256SUMS
           echo "[The public release]($GITHUB_SERVER_URL/$PUBLIC_REPO/releases/tag/$GITHUB_REF_NAME)" >> "$GITHUB_STEP_SUMMARY"
 
   huawei:
