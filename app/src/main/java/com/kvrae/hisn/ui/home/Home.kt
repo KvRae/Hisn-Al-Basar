@@ -48,7 +48,7 @@ import com.kvrae.hisn.ui.theme.Deep
 /** Whether the user is protected, and the four things they can change, each on its own page. */
 @Composable
 fun Home(
-    state: DashboardState, next: SetupStep?, sitesBlocked: Boolean,
+    state: DashboardState, next: SetupStep?,
     onLanguage: (Language) -> Unit, onFix: (Status) -> Unit, onSetup: () -> Unit,
     onTurnOff: () -> Unit, onOpen: (Place) -> Unit, onMenu: () -> Unit,
 ) = Column(
@@ -79,8 +79,8 @@ fun Home(
         CardRow(1) {
             Card(
                 R.drawable.ic_sites, stringResource(R.string.adult_sites),
-                stringResource(if (sitesBlocked) R.string.sites_on else R.string.sites_off),
-                Modifier.weight(1f), active = sitesBlocked
+                stringResource(if (settings.readText == true) R.string.sites_on else R.string.sites_off),
+                Modifier.weight(1f), active = settings.enabled && settings.readText == true
             ) { onOpen(Place.SITES) }
             Card(
                 R.drawable.ic_banking, stringResource(R.string.banking),

@@ -45,14 +45,11 @@ android {
             dimension = "channel"
             isDefault = true
             buildConfigField("boolean", "STRONG_LOCK", "false")
-            buildConfigField("boolean", "SELF_UPDATE", "false")
         }
         // For the release on GitHub: the user may choose the strong lock. All of it is in src/direct.
         create("direct") {
             dimension = "channel"
             buildConfigField("boolean", "STRONG_LOCK", "true")
-            // New versions from GitHub. "false" leaves the button and the question out.
-            buildConfigField("boolean", "SELF_UPDATE", "true")
         }
     }
 

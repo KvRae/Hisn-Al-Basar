@@ -33,4 +33,4 @@ val selfRestart: SelfRestart = object : SelfRestart {
 val SUPPORT_ADDRESS: String? = null
 
 /** None: the stores bring new versions themselves, and forbid any other way. */
-val selfUpdate: SelfUpdate? = null
+val DOWNLOAD_ADDRESS: String? = null

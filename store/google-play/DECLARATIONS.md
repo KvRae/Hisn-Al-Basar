@@ -52,12 +52,11 @@ The app follows one fixed rule that the user agreed to: when the on-device check
 ## VpnService declaration
 
 ```text max=1000
-Hisn Al-Basar uses VpnService for one of its main functions, blocking inappropriate sites on the phone. The VPN is local: the app itself is the end point, there is no remote server, and no user traffic leaves the phone through a tunnel. It receives DNS lookups only. Blocked names get the answer that they don't exist, search engines get the address of their own safe search version, and all other lookups go to the DNS server of the phone's network. Page contents are never seen and names are not logged. During a 5-minute break that the user starts for a bank app, it takes in the traffic of other apps and drops it unread, so that they are offline while the screen isn't checked. No traffic is redirected for advertising or money. A separate page explains this and asks for consent before the system's VPN question.
+Hisn Al-Basar uses VpnService only during a 5-minute break that the user starts for a bank app which refuses to run beside an accessibility service. While the screen isn't checked, it takes in the traffic of the other apps and drops it unread, so that they are offline. The VPN is local and leads nowhere: there is no server, and the app has no internet permission, so it can't pass anything on. No traffic is redirected for advertising or money. The page explains this before the system's VPN question.
 ```
 
-**Risk:** Google allows VPN tunnels to a server only for certain kinds of app. Hisn Al-Basar has no server, so that part should not apply,
-but a reviewer can ask. Google also wants data encrypted up to the tunnel's end. Here, that end is on the phone. Lookups that go
-on from there are encrypted on Android 10 and later where the network allows it, as Android does itself.
+**Risk:** Google allows VpnService only for certain uses. Keeping other apps offline during a break is an unusual one, so a reviewer can
+ask. If Google refuses it, the break has to go from the store build.
 
 ## Foreground services
 
@@ -75,7 +74,7 @@ On Android 7 to 10 an accessibility service can't take screenshots. The user all
 `systemExempted`:
 
 ```text max=500
-Keeps the local VPN for site blocking active after the user turned it on. A notification is shown while it runs. If the system stopped or delayed it, inappropriate sites would open again without notice.
+Keeps other apps offline during a break that the user started for a bank app. A notification is shown while it runs. If the system stopped it, those apps would be online again while the screen is not checked.
 ```
 
 ## Data safety
@@ -88,10 +87,7 @@ Keeps the local VPN for site blocking active after the user turned it on. A noti
 Google counts data as collected when the app sends it off the phone. Screen images, words, app names, photos picked for the test
 and settings never leave it, so they don't have to be declared.
 
-**One point to decide [YOU]:** with site blocking on, Hisn Al-Basar passes allowed site names to the DNS server of the phone's own network, as the phone does without
-Hisn Al-Basar. The developer never gets them. I would answer No and describe it in the privacy policy. The strictest
-reading would be **Yes: Web browsing history, processed ephemerally, optional, for app functionality**. Google's page has no rule for this
-exact case.
+The app has no internet permission, so it can't send any of it.
 
 ## Will Google accept it?
 

@@ -1,6 +1,6 @@
 The first version of Hisn Al-Basar:
 • covers inappropriate images and closes the app that shows them
-• blocks inappropriate sites, if you turn that on
+• closes inappropriate sites, and those you add
 • blurs pictures of people, on phones with Android 14 or later
 • lets you choose a waiting time for weak moments
 • works in Arabic and English

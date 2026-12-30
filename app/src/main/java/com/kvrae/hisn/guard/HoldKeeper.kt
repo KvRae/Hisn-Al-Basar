@@ -5,7 +5,7 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import com.kvrae.hisn.sites.SiteBlocking
+import com.kvrae.hisn.hold.Hold
 
 /**
  * Keeps the other apps offline for a banking break even if a phone cleaner ends Hisn. Android doesn't
@@ -19,8 +19,8 @@ object HoldKeeper {
         val check = PendingIntent.getBroadcast(
             context, 0, Intent(context, HoldReceiver::class.java), PendingIntent.FLAG_IMMUTABLE
         )
-        if (SiteBlocking.heldFor(context) == null) return alarms.cancel(check)
-        SiteBlocking.resume(context)
+        if (Hold.appOf(context) == null) return alarms.cancel(check)
+        Hold.resume(context)
         // Doesn't wake the phone: nobody can use other apps while it sleeps.
         alarms.set(AlarmManager.RTC, System.currentTimeMillis() + CHECK_EVERY_MS, check)
     }

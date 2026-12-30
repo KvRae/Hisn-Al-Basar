@@ -57,5 +57,4 @@ For scene 10, with the phone connected to a computer (debug build only):
 adb shell am broadcast -n com.kvrae.hisn/.SimulateDetectionReceiver
 ```
 
-Add 15 seconds for site blocking if Google asks about the VPN: **“I agree, block these sites”**, the system's question, then
-`one.one.one.one`, which no longer opens. Times are a guide. Keep the video under 2 minutes for AppGallery's page.
+Add 15 seconds for a site: add example.com under **“Inappropriate sites”**, open it in a browser and show how the page is closed.

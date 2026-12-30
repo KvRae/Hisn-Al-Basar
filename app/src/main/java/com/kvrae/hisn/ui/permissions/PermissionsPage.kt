@@ -28,7 +28,6 @@ import com.kvrae.hisn.ui.common.Tiles
 import com.kvrae.hisn.ui.common.WallTiles
 import com.kvrae.hisn.ui.common.tiled
 import com.kvrae.hisn.ui.dashboard.DashboardState
-import com.kvrae.hisn.ui.sites.SiteBlockingControl
 import com.kvrae.hisn.ui.theme.Deep
 import com.kvrae.hisn.ui.theme.OnDeep
 import kotlinx.coroutines.delay
@@ -36,8 +35,8 @@ import kotlinx.coroutines.delay
 /** Everything Hisn may do, what stops without it, and a way to each switch. */
 @Composable
 fun PermissionsPage(
-    state: DashboardState, steps: List<SetupStep>, phone: PhoneSettings, sites: SiteBlockingControl,
-    onLeave: () -> Unit, onSites: () -> Unit,
+    state: DashboardState, steps: List<SetupStep>, phone: PhoneSettings,
+    onLeave: () -> Unit,
 ) = Page(
     stringResource(R.string.permissions_title), stringResource(R.string.permissions_explanation)
 ) {
@@ -75,11 +74,6 @@ fun PermissionsPage(
                 ) { SetupScreens.openBattery(context) }
             }
         }
-        Permission(
-            R.drawable.ic_sites, R.string.permission_vpn, R.string.permission_vpn_text,
-            if (sites.problem != null) R.string.not_working else onOff(sites.works),
-            onClick = onSites
-        )
         strongLock.Entry(state.settings)
     } }
     Surface(shape = MaterialTheme.shapes.large, color = Deep, contentColor = Color.White) {

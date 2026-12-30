@@ -32,7 +32,7 @@ import com.kvrae.hisn.domain.settings.Settings
 import com.kvrae.hisn.domain.waiting.WaitingTime
 import com.kvrae.hisn.guard.ComeBack
 import com.kvrae.hisn.setup.SetupScreens
-import com.kvrae.hisn.sites.SiteBlocking
+import com.kvrae.hisn.hold.Hold
 import com.kvrae.hisn.ui.common.LockNote
 import com.kvrae.hisn.ui.common.MainButton
 import com.kvrae.hisn.ui.common.Note
@@ -57,6 +57,7 @@ fun BankingPage(
     BreakCard(state, onStartBreak)
     Point(stringResource(R.string.break_offline))
     Point(stringResource(R.string.break_until))
+    Point(stringResource(R.string.hold_vpn))
     Point(stringResource(R.string.banking_no_data))
     Point(stringResource(R.string.break_reminder))
     selfRestart.Explanation()
@@ -90,7 +91,7 @@ private fun BreakCard(state: DashboardState, onStartBreak: (String) -> Unit) = S
         onChosen = {
             choosing = false
             app = it
-            val question = SiteBlocking.permissionIntent(context)
+            val question = Hold.permissionIntent(context)
             if (question == null) onStartBreak(it) else permission.launch(question)
         },
         onClose = { choosing = false },
