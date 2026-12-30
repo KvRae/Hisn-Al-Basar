@@ -62,9 +62,9 @@ private val LOW = 560.dp
 /** Within this last part of the flight, the desert gives way to the picture in the gate of the page. */
 private const val BLEND = .1f
 
-/** Leads through the gate of the logo and the verse the app is built on (24:30) to the [page], if [active]. */
+/** Leads through the gate of the logo and the verse the app is built on (24:30) to the [page], if [active]. When [brief], without the story. */
 @Composable
-fun Opening(active: Boolean, onOpened: () -> Unit, page: @Composable () -> Unit) = BoxWithConstraints(Modifier.fillMaxSize()) {
+fun Opening(active: Boolean, brief: Boolean, onOpened: () -> Unit, page: @Composable () -> Unit) = BoxWithConstraints(Modifier.fillMaxSize()) {
     val story = remember { OpeningStory() }
     val screen = Size(constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat())
     val back = remember(story.doorway, screen) { story.doorway?.let { Flight(it, screen) } }
@@ -80,7 +80,7 @@ fun Opening(active: Boolean, onOpened: () -> Unit, page: @Composable () -> Unit)
     val opened by rememberUpdatedState(onOpened)
     val words = stringResource(R.string.verse)
     LaunchedEffect(Unit) {
-        story.play(words)
+        if (brief) story.playBriefly() else story.play(words)
         opened()
     }
     val night = LocalNight.current
