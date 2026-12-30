@@ -49,6 +49,10 @@
     <string name="setup_missing_optional">بقيت خطوات قليلة، وقد يتوقف «حصن البصر» دون أن تلاحظ.</string>
     <string name="setup_finish">إكمال الإعداد</string>
     <string name="sites_stopped">حجب المواقع لا يعمل. ربما حلّ محله VPN آخر.</string>
+    <string name="sites_stopped_title">توقف حجب المواقع</string>
+    <string name="hold_stopped">حلّ VPN آخر محل «حصن البصر»، فعادت باقي التطبيقات إلى الإنترنت أثناء الاستراحة. أوقفه وأعد تفعيل فحص الشاشة.</string>
+    <string name="sites_always_on">حتى لا يحل VPN آخر محل حجب المواقع: افتح إعدادات VPN، واضغط على الترس بجانب «حصن البصر»، وفعّل «VPN دائم التشغيل». اترك «حظر الاتصالات بدون VPN» متوقفًا. لا يتوفر هذا الخيار في كل الهواتف.</string>
+    <string name="sites_open_vpn">فتح إعدادات VPN</string>
     <string name="sites_turn_on">تفعيل من جديد</string>
     <string name="sites_unreachable">تعذّر البحث عن عناوين المواقع. تحقّق من اتصالك بالإنترنت.</string>
     <string name="sites_private_dns">نظام أسماء النطاقات الخاص (Private DNS) مفعّل في إعدادات أندرويد ويتجاوز حجب المواقع. أوقفه أو اجعله تلقائيًا.</string>

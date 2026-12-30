@@ -2,6 +2,7 @@ package com.kvrae.hisn.sites
 
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.net.ConnectivityManager
 import android.net.VpnService
 import android.os.Build
@@ -11,6 +12,7 @@ import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 
 enum class SiteBlockingState { OFF, ON, UNREACHABLE }
 
@@ -23,6 +25,11 @@ object SiteBlocking {
 
     /** The one app that is online while [holdOthers] really keeps the others offline, or null. */
     val onlineApp: StateFlow<String?> = mutableOnlineApp.asStateFlow()
+
+    private val mutableWishes = MutableStateFlow(0)
+
+    /** Changes whenever [isEnabled] or [heldFor] may have. */
+    val wishes: StateFlow<Int> = mutableWishes.asStateFlow()
 
     /** Knows adult sites by their host name, also while site blocking is off. Loads the list when first asked. */
     fun adultSites(context: Context): (String) -> Boolean {
@@ -38,12 +45,12 @@ object SiteBlocking {
 
     /** Needs [permissionIntent] to be null. */
     fun enable(context: Context) {
-        prefs(context).edit { putBoolean("enabled", true) }
+        wish(context) { putBoolean("enabled", true) }
         start(context)
     }
 
     fun disable(context: Context) {
-        prefs(context).edit { putBoolean("enabled", false) }
+        wish(context) { putBoolean("enabled", false) }
         SiteBlockingService.refresh()
     }
 
@@ -52,14 +59,14 @@ object SiteBlocking {
      * [permissionIntent] to be null; [onlineApp] says when it works.
      */
     fun holdOthers(context: Context, app: String) {
-        prefs(context).edit { putString("online_app", app) }
+        wish(context) { putString("online_app", app) }
         start(context)
     }
 
     /** All apps are online again, and sites are blocked as before. Main thread only. */
     fun release(context: Context) {
         if (heldFor(context) == null) return
-        prefs(context).edit { remove("online_app") }
+        wish(context) { remove("online_app") }
         // If taking the others offline failed, the service has ended and with it site blocking.
         if (SiteBlockingService.isRunning) SiteBlockingService.refresh() else resume(context)
     }
@@ -89,6 +96,11 @@ object SiteBlocking {
     private fun start(context: Context) = ContextCompat.startForegroundService(
         context, Intent(context, SiteBlockingService::class.java)
     )
+
+    private fun wish(context: Context, change: SharedPreferences.Editor.() -> Unit) {
+        prefs(context).edit(action = change)
+        mutableWishes.update { it + 1 }
+    }
 
     private fun prefs(context: Context) =
         context.getSharedPreferences("site_blocking", Context.MODE_PRIVATE)

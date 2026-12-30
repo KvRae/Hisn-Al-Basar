@@ -96,6 +96,17 @@ object ProtectionAlerts {
         }
     }
 
+    /** Another warning than the one that [refresh] keeps up to date. */
+    fun warn(context: Context, id: Int, title: String, text: String, onTap: PendingIntent) {
+        if (!mayNotify(context)) return
+        createChannels(context)
+        val notification = builder(context, STOPPED_CHANNEL, title, text)
+            .setPriority(NotificationCompat.PRIORITY_HIGH).setContentIntent(onTap).setOnlyAlertOnce(true).build()
+        NotificationManagerCompat.from(context).notify(id, notification)
+    }
+
+    fun cancel(context: Context, id: Int) = NotificationManagerCompat.from(context).cancel(id)
+
     private fun turnOnAction(context: Context) =
         action(context, 1, R.string.turn_back_on, SetupScreens.accessibilityIntent(context))
 
@@ -118,10 +129,29 @@ object ProtectionAlerts {
         context: Context, channel: String, title: String, text: String,
         action: NotificationCompat.Action, remind: Boolean
     ) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && ContextCompat.checkSelfPermission(
-                context, Manifest.permission.POST_NOTIFICATIONS
-            ) != PackageManager.PERMISSION_GRANTED
-        ) return
+        if (!mayNotify(context)) return
+        createChannels(context)
+        NotificationManagerCompat.from(context).notify(
+            NOTIFICATION_ID,
+            builder(context, channel, title, text)
+                .setPriority(
+                    if (channel == STOPPED_CHANNEL) NotificationCompat.PRIORITY_HIGH
+                    else NotificationCompat.PRIORITY_LOW
+                )
+                .setContentIntent(action.actionIntent)
+                .addAction(action)
+                .setOngoing(true)
+                .setOnlyAlertOnce(!remind)
+                .build()
+        )
+    }
+
+    private fun mayNotify(context: Context) = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+        ContextCompat.checkSelfPermission(
+            context, Manifest.permission.POST_NOTIFICATIONS
+        ) == PackageManager.PERMISSION_GRANTED
+
+    private fun createChannels(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             context.getSystemService(NotificationManager::class.java).createNotificationChannels(
                 listOf(
@@ -136,24 +166,14 @@ object ProtectionAlerts {
                 )
             )
         }
-        NotificationManagerCompat.from(context).notify(
-            NOTIFICATION_ID,
-            NotificationCompat.Builder(context, channel)
-                .setSmallIcon(R.drawable.ic_hisn)
-                .setContentTitle(title)
-                .setContentText(text)
-                .setStyle(NotificationCompat.BigTextStyle().bigText(text))
-                .setPriority(
-                    if (channel == STOPPED_CHANNEL) NotificationCompat.PRIORITY_HIGH
-                    else NotificationCompat.PRIORITY_LOW
-                )
-                .setContentIntent(action.actionIntent)
-                .addAction(action)
-                .setOngoing(true)
-                .setOnlyAlertOnce(!remind)
-                .build()
-        )
     }
+
+    private fun builder(context: Context, channel: String, title: String, text: String) =
+        NotificationCompat.Builder(context, channel)
+            .setSmallIcon(R.drawable.ic_hisn)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
 }
 
 /** Runs after a restart, after an app update, and when a reminder is due. */

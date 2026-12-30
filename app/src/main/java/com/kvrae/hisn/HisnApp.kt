@@ -14,6 +14,7 @@ import com.kvrae.hisn.data.settings.inLanguage
 import com.kvrae.hisn.domain.detection.EngineState
 import com.kvrae.hisn.guard.HoldKeeper
 import com.kvrae.hisn.guard.ProtectionAlerts
+import com.kvrae.hisn.guard.SiteAlerts
 import com.kvrae.hisn.guard.WaitKeeper
 import com.kvrae.hisn.sites.SiteBlocking
 import kotlinx.coroutines.MainScope
@@ -49,6 +50,7 @@ class HisnApp : Application() {
                 ProtectionAlerts.refresh(this@HisnApp)
             }
         }
+        scope.launch { SiteAlerts.run(this@HisnApp) }
         scope.launch { WaitKeeper.run(this@HisnApp) }
         scope.launch {
             ScanEngine.state.map { it is EngineState.Failed }.distinctUntilChanged()
