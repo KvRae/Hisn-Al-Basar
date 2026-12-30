@@ -30,6 +30,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kvrae.hisn.capture.ScreenCaptureService
+import com.kvrae.hisn.channel.selfUpdate
 import com.kvrae.hisn.channel.strongLock
 import com.kvrae.hisn.domain.detection.EngineState
 import com.kvrae.hisn.domain.settings.Settings
@@ -111,6 +112,8 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel, start: Pla
         onClose = { showSetup = false },
     )
 
+    // Not in the middle of a prayer or a wait.
+    if (!place.isCalm) selfUpdate?.Offer()
     val menu = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     val closeMenu = { scope.launch { menu.close() }; Unit }
@@ -156,7 +159,7 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel, start: Pla
                     Place.PERMISSIONS ->
                         PermissionsPage(state, steps, phone, sites, onLeave) { place = Place.SITES }
                     Place.LICENCES -> LicencesPage(home)
-                    Place.ABOUT -> AboutPage(home)
+                    Place.ABOUT -> AboutPage(locked, home)
                     Place.STRICTNESS -> StrictnessPage(state.settings, update, home)
                     Place.PEOPLE -> PeoplePage(state.settings, update, home, onLook = { place = Place.BLUR_LOOK })
                     Place.BLUR_LOOK -> BlurLookPage(state.settings, update) { place = Place.PEOPLE }

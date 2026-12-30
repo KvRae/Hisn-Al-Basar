@@ -243,7 +243,14 @@ AppGallery may therefore offer its version as an update to somebody who installe
 it loses the strong lock, because the store version doesn't have it. The notes of every public release say so, from
 `fastlane/release_footer.md`.
 
-**The app from GitHub doesn't update itself.** People have to look at the release page.
+**The app from GitHub updates itself, the store version never does.** The `direct` version asks GitHub at most once a day
+for the newest release of `KvRae/hisn-al-basar-website`, shows a question with the notes, and hands the APK to Android.
+All of it is in `app/src/direct/java/com/kvrae/hisn/update`, and `SELF_UPDATE` in `app/build.gradle.kts` switches it off.
+`fastlane/check_build.sh` stops a store build that holds any of it, since Google Play forbids it. So:
+
+- Everybody with the `direct` version is offered a release within a day or so of opening the app. Try it before you tag it.
+- The APK must be called `Hisn-Al-Basar.apk`: the button on the website leads to that name in the newest release.
+- A build with another key, such as the debug key, can't be updated by a release. Uninstall it first.
 
 **Why an APK for Huawei?** For an AAB, Huawei signs the app itself, so it would need the key, and its limit is 150 MB.
 

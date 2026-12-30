@@ -34,4 +34,24 @@
     <string name="restart_on">After 5 minutes, Hisn Al-Basar turns screen checking back on by itself, even while the phone is locked. Finish your payment before then</string>
     <string name="restart_how">You can let it come back by itself after a break. Connect your phone to a computer with USB debugging on, and run this command once:</string>
     <string name="restart_limits">On Xiaomi phones, also turn on “USB debugging (Security settings)”. This permission allows changing protected settings of the phone. Hisn Al-Basar only uses it to turn screen checking back on. If you uninstall the app and install it again, run the command again.</string>
+
+    <string name="update_title">A new version of Hisn Al-Basar</string>
+    <string name="update_version">Version %1$s, %2$s to download</string>
+    <string name="update_android_asks">After the download, Android asks you before it installs it. The first time, it may want you to allow Hisn Al-Basar to install apps. Your settings stay as they are.</string>
+    <string name="update_now">Update</string>
+    <string name="update_later">Later</string>
+    <string name="update_stop">Stop</string>
+    <string name="update_downloading">Downloading…</string>
+    <string name="update_failed">The update didn’t finish</string>
+    <string name="update_failed_text">The version you have still works. You can try again later, or download the install file in your browser.</string>
+    <string name="update_browser">Open the browser</string>
+    <string name="update_automatic">Look for new versions</string>
+    <string name="update_automatic_text">At most once a day, when you open Hisn Al-Basar, it asks GitHub for the newest version. GitHub sees the address of your connection, as any website does. Nothing else about you or your phone is sent.</string>
+    <string name="update_look">Look now</string>
+    <string name="update_looking">Looking…</string>
+    <string name="update_none">You have the newest version</string>
+    <string name="update_unreachable">Couldn’t connect. Try again</string>
+    <string name="update_no_space">There isn’t enough space on your phone. Delete something you don’t need, then try again.</string>
+    <string name="update_other_key">The version you have was signed with another key, so Android doesn’t replace it. To get the new one, turn protection off, uninstall Hisn Al-Basar, and install it from our website.</string>
+    <string name="update_other_phone">The new version doesn’t work on this phone. The one you have still does.</string>
 </resources>

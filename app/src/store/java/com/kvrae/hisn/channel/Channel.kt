@@ -31,3 +31,6 @@ val selfRestart: SelfRestart = object : SelfRestart {
 
 /** None: the stores have their own rules about asking for money. */
 val SUPPORT_ADDRESS: String? = null
+
+/** None: the stores bring new versions themselves, and forbid any other way. */
+val selfUpdate: SelfUpdate? = null
