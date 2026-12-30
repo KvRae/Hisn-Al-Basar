@@ -12,14 +12,12 @@ import com.kvrae.hisn.domain.detection.BlurStrength
 import com.kvrae.hisn.domain.detection.Region
 import com.kvrae.hisn.domain.protection.ScrollTracker
 import com.kvrae.hisn.domain.protection.Whereabouts
-import com.kvrae.hisn.domain.protection.holds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
  * Keeps the blurred patches in step with the app they were made for. While a page moves, they follow
- * it. Where that doesn't work, the whole app is softly blurred until it stops, or only the strip that
- * scrolls sideways. Use on the main thread.
+ * it. Where that doesn't work, the whole app is softly blurred until it stops. Use on the main thread.
  */
 class PeopleBlur(service: AccessibilityService) {
     private val overlay = if (isSupported) BlurOverlay(service) else null
@@ -28,12 +26,7 @@ class PeopleBlur(service: AccessibilityService) {
     /** Without strips that scroll sideways. */
     private val pageScrolling = ScrollTracker()
     private val page = PageFollower(service, ::moveAlong)
-    private val strip = RowFollower(service, ::moveAlong, ::coverStrip)
-
-    /** What is on the screen now. */
-    private var shown: Shown? = null
-
-    private class Shown(val patches: List<BlurPatch>, val picture: BlurPatch, val at: Whereabouts)
+    private val strip = RowFollower(service, ::moveAlong, ::onUnknownStrip)
 
     private var blurredApp: String? = null
     private var hasPeople = false
@@ -47,6 +40,10 @@ class PeopleBlur(service: AccessibilityService) {
 
     /** The whole app is blurred, and only a new look at a still page can end that. */
     var isVeiled = false
+        private set
+
+    /** The patches may be a little off, so they need a new look even if the page looks the same. */
+    var isGuessed = false
         private set
 
     /** The whole app is hidden, because it may show something sexual. */
@@ -67,27 +64,14 @@ class PeopleBlur(service: AccessibilityService) {
 
     private fun moveAlong() {
         if (!isSupported) return
+        if (strip.isGuessed) isGuessed = true
         val now = Whereabouts(page.motion.now, strip.row, strip.along())
         overlay?.moveTo(now, now.copy(page = now.page + page.motion.ahead(LATE_MS), along = now.along + strip.ahead(LATE_MS)))
     }
 
-    /** Nobody knows how far the strip has gone, so it is covered until the next look. */
-    private fun coverStrip() {
-        val now = shown ?: return
-        if (!isSupported || !hasPeople || isVeiled || isHidden) return
-        if (strip.row == null) return veil()
-        Log.d(TAG, "Covered the strip")
-        overlay?.show(now.patches + listOfNotNull(coverOfStrip(now)), now.picture, now.at)
-    }
-
-    /** Null if nobody was in the strip. */
-    private fun coverOfStrip(now: Shown): BlurPatch? {
-        val row = strip.row?.takeIf { strip.isLost } ?: return null
-        if (now.patches.none { row.holds(it.region, now.at.page) }) return null
-        val moved = page.motion.now - row.page
-        return now.picture.part(
-            Region(row.area.left + moved.x, row.area.top + moved.y, row.area.right + moved.x, row.area.bottom + moved.y)
-        )
+    /** Nobody knows which strip moves. */
+    private fun onUnknownStrip() {
+        if (hasPeople && strip.row == null) veil()
     }
 
     private fun veil() {
@@ -136,9 +120,9 @@ class PeopleBlur(service: AccessibilityService) {
         }
         if (isSupported) {
             moveAlong()
-            val seen = Shown(patches, picture, Whereabouts(page.motion.at(capturedAt), strip.row, strip.alongAt(capturedAt)))
-            shown = seen
-            overlay?.show(patches + listOfNotNull(if (isMoving) coverOfStrip(seen) else null), picture, seen.at)
+            val seen = Whereabouts(page.motion.at(capturedAt), strip.row, strip.alongAt(capturedAt))
+            overlay?.show(patches, picture, seen)
+            isGuessed = isMoving && strip.isGuessed
         }
         if (!isMoving) people.firstOrNull().let {
             // Something next to a person moves the way that person does.
@@ -170,7 +154,7 @@ class PeopleBlur(service: AccessibilityService) {
         if (isSupported) overlay?.hide()
         page.stop()
         strip.stop()
-        shown = null
+        isGuessed = false
         blurredApp = null
         hasPeople = false
         isVeiled = false

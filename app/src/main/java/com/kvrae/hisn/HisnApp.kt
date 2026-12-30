@@ -2,18 +2,23 @@ package com.kvrae.hisn
 
 import android.app.Application
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.res.Resources
 import android.database.ContentObserver
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import androidx.core.content.ContextCompat
 import com.kvrae.hisn.channel.strongLock
 import com.kvrae.hisn.data.detection.ScanEngine
 import com.kvrae.hisn.data.settings.SettingsStore
 import com.kvrae.hisn.data.settings.inLanguage
 import com.kvrae.hisn.domain.detection.EngineState
+import com.kvrae.hisn.guard.GuardReceiver
 import com.kvrae.hisn.guard.HoldKeeper
 import com.kvrae.hisn.guard.ProtectionAlerts
+import com.kvrae.hisn.guard.SiteAlerts
 import com.kvrae.hisn.guard.WaitKeeper
 import com.kvrae.hisn.sites.SiteBlocking
 import kotlinx.coroutines.MainScope
@@ -49,6 +54,11 @@ class HisnApp : Application() {
                 ProtectionAlerts.refresh(this@HisnApp)
             }
         }
+        // Reminders that came while the phone was locked are easily missed.
+        ContextCompat.registerReceiver(
+            this, GuardReceiver(), IntentFilter(Intent.ACTION_USER_PRESENT), ContextCompat.RECEIVER_NOT_EXPORTED
+        )
+        scope.launch { SiteAlerts.run(this@HisnApp) }
         scope.launch { WaitKeeper.run(this@HisnApp) }
         scope.launch {
             ScanEngine.state.map { it is EngineState.Failed }.distinctUntilChanged()

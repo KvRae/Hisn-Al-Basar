@@ -48,6 +48,10 @@
     <string name="setup_missing_optional">A few steps are left, so Hisn Al-Basar could stop without you noticing.</string>
     <string name="setup_finish">Finish setup</string>
     <string name="sites_stopped">Site blocking is not running. Another VPN may have replaced it.</string>
+    <string name="sites_stopped_title">Site blocking has stopped</string>
+    <string name="hold_stopped">Another VPN has replaced Hisn Al-Basar, so your other apps are online during the break. Stop it and turn screen checking back on.</string>
+    <string name="sites_always_on">To keep another VPN from replacing site blocking, open the VPN settings, tap the gear next to Hisn Al-Basar and turn on “Always-on VPN”. Leave “Block connections without VPN” off. Not every phone has this option.</string>
+    <string name="sites_open_vpn">Open VPN settings</string>
     <string name="sites_turn_on">Turn back on</string>
     <string name="sites_unreachable">Sites can’t be looked up. Check your internet connection.</string>
     <string name="sites_private_dns">Private DNS is on in Android\'s settings and bypasses site blocking. Set it to Off or Automatic.</string>
