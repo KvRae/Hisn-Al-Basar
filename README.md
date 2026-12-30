@@ -64,7 +64,7 @@ they may show "Hisn Al-Basar" instead. In December 2026 it was called Faraj and 
 6. A clear detection acts at once. A less certain one needs a second frame within 10 seconds, because
    half-drawn frames of an opening app can look unsafe. The frames in between don't have to agree, since
    the scores of a video rise and fall.
-7. From the first such detection on, Hisn Al-Basar looks again without a pause. On Android 14 and later the whole
+7. From the first such detection on, Hisn Al-Basar looks again without a pause. On Android 11 and later the whole
    app is hidden behind a strong blur until that is settled.
 8. If the user agreed to it, Hisn Al-Basar also reads the words on the screen, at most once a second and never while a
    page moves. Labels such as "NSFW" or "18+" and the names and addresses of porn sites hide the app until two
@@ -111,7 +111,7 @@ search engine's own safe version.
 - During a banking break, pictures and videos that are already on the phone aren't checked. The other apps stay
   offline until screen checking is back on, unless the VPN is switched off in Android's settings.
 - Screens that an app protects from screenshots can't be scanned.
-- Some apps don't tell Android what words they show, so their labels are missed. The hiding needs Android 14.
+- Some apps don't tell Android what words they show, so their labels are missed. The hiding needs Android 11.
 - On Android 11 to 13, a screenshot also shows our own blur, so Hisn Al-Basar remembers what is behind it. It lifts the
   blur for a moment when that has changed or can't be told, and keeps a film that shows someone blurred as a whole. So
   far this was only tried on an emulator, not on a phone with one of these versions.

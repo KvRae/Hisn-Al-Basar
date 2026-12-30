@@ -78,7 +78,7 @@ class PeopleBlur(service: AccessibilityService) {
         scrolling.onScroll(now)
         if (strip == null) pageScrolling.onScroll(now)
         if (!isSupported) return true
-        films.onMoved()
+        films.onMoved(now)
         if (strip != null) this.strip.follow(page.motion.now, strip)
         else if (!page.follow(app) && hasPeople) veil()
         return true
@@ -109,8 +109,7 @@ class PeopleBlur(service: AccessibilityService) {
 
     /** Hides all of [app] behind a blurred copy of [frame] until the next [update] or [clear]. */
     suspend fun hideAll(frame: Bitmap, app: String) {
-        // Where we can't see behind it, every new look would show what it hides.
-        if (!isSupported || !seesBehind) return
+        if (!isSupported) return
         val whole = Region(0, 0, frame.width, frame.height)
         val cover = withContext(Dispatchers.Default) { BlurPatch.of(frame, whole, stays = true) }
         overlay?.cover(cover)
@@ -121,15 +120,21 @@ class PeopleBlur(service: AccessibilityService) {
 
     /**
      * The screen as it is behind our patches, for phones on which [take] shows them. What they cover is put back from
-     * memory. Only if that no longer helps are they lifted for a moment. The flag says that our blur is still in it.
+     * memory. Now and then, and always if it [isSuspicious], they are lifted for a moment
+     * instead: the check for unsafe pictures must see what is really there. The flag says that our blur is still in it.
      */
-    suspend fun behind(take: suspend () -> Bitmap?): Pair<Bitmap, Boolean>? {
+    suspend fun behind(isSuspicious: Boolean, take: suspend () -> Bitmap?): Pair<Bitmap, Boolean>? {
         val now = SystemClock.elapsedRealtime()
         if (isVeiled && !scrolling.isStill(now)) return take()?.let { it to true }
-        if (isVeiled || isOutdated || films.isDue(now)) return lookBehind(now, take)
+        val isCovering = !under.isEmpty
+        // What is hidden as a whole has to be judged, so it shows for a moment with each look. Not hiding it would be worse.
+        if (isVeiled || isHidden || isOutdated || isCovering && (isSuspicious || films.isDue(now))) return lookBehind(now, take)
         val at = whereabouts(now)
         val shot = take() ?: return null
-        if (under.isEmpty) return shot to false
+        if (under.isEmpty) {
+            films.onSawAll(now)
+            return shot to false
+        }
         val isStill = scrolling.isStill(now)
         if (withContext(Dispatchers.Default) { under.putBackInto(shot, at, isStill) }) return shot to false
         shot.recycle()
@@ -139,8 +144,9 @@ class PeopleBlur(service: AccessibilityService) {
     private suspend fun lookBehind(now: Long, take: suspend () -> Bitmap?): Pair<Bitmap, Boolean>? {
         val shot = lifted(take) ?: return null
         isOutdated = false
+        val at = whereabouts(now)
+        films.onLifted(now, hasChanged = under.isEmpty || withContext(Dispatchers.Default) { under.hasChanged(shot, at) })
         under.forget()
-        films.onLifted(now)
         return shot to false
     }
 

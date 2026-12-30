@@ -263,7 +263,8 @@ class ScreenWatcher(
     private suspend fun capture(settings: Settings): Frame? {
         val blurring = (settings.blurPeople || blur.isHidden) && PeopleBlur.isSupported
         if (blurring && !PeopleBlur.seesBehind) {
-            return blur.behind { ScreenshotTaker(service).screen() }?.let { (screen, showsOurBlur) -> Frame(screen, showsOurBlur) }
+            val isSuspicious = suspicion.mustHide(SystemClock.elapsedRealtime())
+            return blur.behind(isSuspicious) { ScreenshotTaker(service).screen() }?.let { (screen, showsOurBlur) -> Frame(screen, showsOurBlur) }
         }
         if (blurring && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             ScreenshotTaker(service).screenWithoutOverlays()?.let { return Frame(it, false) }

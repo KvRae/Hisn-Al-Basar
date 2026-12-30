@@ -2,10 +2,12 @@ package com.kvrae.hisn.blocking
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
 import com.kvrae.hisn.domain.detection.Region
 import com.kvrae.hisn.domain.protection.PageLines
 import com.kvrae.hisn.domain.protection.Shift
 import com.kvrae.hisn.domain.protection.Whereabouts
+import kotlin.math.abs
 
 /**
  * Remembers what was behind our patches. Before Android 14, a screenshot shows the patches themselves, so what
@@ -53,6 +55,19 @@ class UnderPatches {
         return true
     }
 
+    /** Whether [shot], which shows what is behind the patches, has something else there than what was remembered. */
+    fun hasChanged(shot: Bitmap, at: Whereabouts): Boolean = at != takenAt || pieces.any { piece ->
+        val points = (0 until POINTS * POINTS).map {
+            (2 * (it % POINTS) + 1) * piece.pixels.width / (2 * POINTS) to (2 * (it / POINTS) + 1) * piece.pixels.height / (2 * POINTS)
+        }
+        points.count { (x, y) ->
+            val before = piece.pixels.getPixel(x, y)
+            val now = shot.getPixel(piece.region.left + x, piece.region.top + y)
+            abs(Color.red(now) - Color.red(before)) + abs(Color.green(now) - Color.green(before)) +
+                abs(Color.blue(now) - Color.blue(before)) > NOISE
+        } > points.size / 10
+    }
+
     private fun Region.movedBy(way: Shift) = Region(left + way.x, top + way.y, right + way.x, bottom + way.y)
 
     private fun Bitmap.lines(covered: List<Region>) = PageLines(width, height, List(PageLines.COLUMNS) { column ->
@@ -62,5 +77,12 @@ class UnderPatches {
     fun forget() {
         pieces = emptyList()
         page = null
+    }
+
+    private companion object {
+        const val POINTS = 16
+
+        /** Over all three colours. */
+        const val NOISE = 40
     }
 }

@@ -11,15 +11,24 @@ class FilmWatch {
     enum class Answer { NOTHING, LIFT, COVER }
 
     private var liftedAt: Long? = null
-    private var coveredAt = 0L
-    private var patience = LOOK_AGAIN_MS
+    private var lookedAt = 0L
+    private var patience = FIRST_LOOK_MS
 
     /** All of a film that shows someone, or null. */
     var film: Region? = null
         private set
 
-    /** After this long, someone may have left the film. */
-    fun isDue(now: Long) = film != null && now - coveredAt >= patience
+    /**
+     * Whether it is time to lift the patches and really look. What is behind them could be a film that has become
+     * something else, and neither the blur nor the check for unsafe pictures would ever know.
+     */
+    fun isDue(now: Long) = now - lookedAt >= patience
+
+    /** Nothing was covered at [now]. */
+    fun onSawAll(now: Long) {
+        lookedAt = now
+        patience = FIRST_LOOK_MS
+    }
 
     /** Something [changed] on a still page of [width] x [height], where [patches] cover people. */
     fun onChanged(changed: Region, patches: List<Region>, width: Int, height: Int, now: Long): Answer {
@@ -29,32 +38,36 @@ class FilmWatch {
         if (touched.isEmpty() || !isPicture) return Answer.NOTHING
         if (liftedAt.let { it == null || now - it > FILM_MS }) return Answer.LIFT
         film = touched.fold(changed, Region::and)
-        coveredAt = now
         return Answer.COVER
     }
 
-    fun onLifted(now: Long) {
-        // Whoever watches a long film shouldn't see them again and again.
-        if (isDue(now)) patience = minOf(patience * 2, LONGEST_MS)
+    /** [hasChanged] tells whether something else was behind the patches than the last time. */
+    fun onLifted(now: Long, hasChanged: Boolean) {
+        // A photo stays what it is, so whoever looks at it shouldn't see it flash up again and again.
+        if (isDue(now)) patience =
+            if (hasChanged) (patience * 3 / 2).coerceAtMost(LONGEST_FILM_MS) else (patience * 2).coerceAtMost(LONGEST_PHOTO_MS)
+        lookedAt = now
         liftedAt = now
         film = null
     }
 
     /** The page moves on, and the film with it. */
-    fun onMoved() {
+    fun onMoved(now: Long) {
         film = null
-        patience = LOOK_AGAIN_MS
+        lookedAt = now
+        patience = FIRST_LOOK_MS
     }
 
     fun forget() {
-        onMoved()
+        onMoved(now = 0)
         liftedAt = null
     }
 
     companion object {
         /** Two changes within this time are a film. */
         const val FILM_MS = 10_000L
-        const val LOOK_AGAIN_MS = 8_000L
-        const val LONGEST_MS = 30_000L
+        const val FIRST_LOOK_MS = 2_000L
+        const val LONGEST_FILM_MS = 6_000L
+        const val LONGEST_PHOTO_MS = 30_000L
     }
 }
