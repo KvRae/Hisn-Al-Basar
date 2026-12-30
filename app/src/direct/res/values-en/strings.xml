@@ -30,4 +30,8 @@
     <string name="lock_held_out">Tap “Turn protection off” here or on Home. After five prayers, or the waiting time if you chose one, protection ends and the lock ends with it. Then you can uninstall Hisn Al-Basar as usual.</string>
     <string name="lock_open_hisn">Open Hisn Al-Basar</string>
     <string name="lock_leave">The strong lock is on, so uninstalling starts with turning protection off.</string>
+
+    <string name="restart_on">After 5 minutes, Hisn Al-Basar turns screen checking back on by itself, even while the phone is locked. Finish your payment before then</string>
+    <string name="restart_how">You can let it come back by itself after a break. Connect your phone to a computer with USB debugging on, and run this command once:</string>
+    <string name="restart_limits">On Xiaomi phones, also turn on “USB debugging (Security settings)”. This permission allows changing protected settings of the phone. Hisn Al-Basar only uses it to turn screen checking back on. If you uninstall the app and install it again, run the command again.</string>
 </resources>

@@ -12,4 +12,10 @@ object BreakPolicy {
     fun left(starts: Set<Long>, now: Long): Int = (MAX_PER_DAY - recent(starts, now).size).coerceAtLeast(0)
 
     fun isOnBreak(until: Long, now: Long): Boolean = now < until && until - now <= LENGTH_MS
+
+    /**
+     * The break is over, but screen checking hasn't been back since: that sets [until] to 0. Someone who switches
+     * it off in Android's settings without a break is left alone.
+     */
+    fun isOverdue(until: Long, now: Long): Boolean = until != 0L && !isOnBreak(until, now)
 }

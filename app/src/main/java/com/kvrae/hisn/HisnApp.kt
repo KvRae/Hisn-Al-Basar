@@ -15,6 +15,7 @@ import com.kvrae.hisn.data.detection.ScanEngine
 import com.kvrae.hisn.data.settings.SettingsStore
 import com.kvrae.hisn.data.settings.inLanguage
 import com.kvrae.hisn.domain.detection.EngineState
+import com.kvrae.hisn.domain.protection.BreakPolicy
 import com.kvrae.hisn.guard.GuardReceiver
 import com.kvrae.hisn.guard.HoldKeeper
 import com.kvrae.hisn.guard.ProtectionAlerts
@@ -22,6 +23,8 @@ import com.kvrae.hisn.guard.SiteAlerts
 import com.kvrae.hisn.guard.WaitKeeper
 import com.kvrae.hisn.sites.SiteBlocking
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -58,6 +61,15 @@ class HisnApp : Application() {
         ContextCompat.registerReceiver(
             this, GuardReceiver(), IntentFilter(Intent.ACTION_USER_PRESENT), ContextCompat.RECEIVER_NOT_EXPORTED
         )
+        scope.launch {
+            // On time while our process is alive. Android's alarm can be minutes late.
+            settings.map { it.breakUntil }.distinctUntilChanged().collectLatest { until ->
+                val left = until - System.currentTimeMillis()
+                if (left !in 0..BreakPolicy.LENGTH_MS) return@collectLatest
+                delay(left + 100)
+                ProtectionAlerts.refresh(this@HisnApp, remind = true)
+            }
+        }
         scope.launch { SiteAlerts.run(this@HisnApp) }
         scope.launch { WaitKeeper.run(this@HisnApp) }
         scope.launch {

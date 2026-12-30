@@ -77,6 +77,10 @@
         </receiver>
 
         <receiver
+            android:name=".guard.ComeBackReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".guard.WaitReceiver"
             android:exported="false" />
 

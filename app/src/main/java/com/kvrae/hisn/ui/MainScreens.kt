@@ -33,6 +33,7 @@ import com.kvrae.hisn.domain.setup.SetupStep
 import com.kvrae.hisn.domain.setup.stepsFor
 import com.kvrae.hisn.domain.waiting.Choice
 import com.kvrae.hisn.domain.waiting.WaitingTime
+import com.kvrae.hisn.guard.ComeBack
 import com.kvrae.hisn.setup.SetupScreens
 import com.kvrae.hisn.setup.isXiaomi
 import com.kvrae.hisn.setup.readPhoneSettings
@@ -118,7 +119,8 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel, start: Pla
                         state, if (connecting) null else next, sites.works, viewModel::setLanguage,
                         onFix = { status ->
                             when (status) {
-                                Status.ON_BREAK -> SetupScreens.openAccessibility(context)
+                                Status.ON_BREAK ->
+                                    if (!ComeBack.start(context, again = true)) SetupScreens.openAccessibility(context)
                                 Status.MODEL_MISSING ->
                                     if (strongLock.holds(state.settings)) onLeave() else SetupScreens.openAppInfo(context)
                                 else -> {

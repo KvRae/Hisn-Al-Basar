@@ -23,6 +23,7 @@ import com.kvrae.hisn.data.detection.ScanEngine
 import com.kvrae.hisn.data.settings.SettingsStore
 import com.kvrae.hisn.domain.detection.EngineState
 import com.kvrae.hisn.domain.protection.Alert
+import com.kvrae.hisn.domain.protection.BreakPolicy
 import com.kvrae.hisn.domain.protection.alertFor
 import com.kvrae.hisn.setup.Leaving
 import com.kvrae.hisn.setup.SetupScreens
@@ -34,6 +35,7 @@ object ProtectionAlerts {
     private const val STOPPED_CHANNEL = "stopped"
     private const val BREAK_CHANNEL = "break"
     private const val NOTIFICATION_ID = 3
+    private const val RETRY_MS = 60_000L
     private const val REMIND_EVERY_MS = 5 * 60_000L
 
     /** Also false if only the warning that protection has stopped is switched off. */
@@ -61,6 +63,11 @@ object ProtectionAlerts {
             context, 0, Intent(context, GuardReceiver::class.java), PendingIntent.FLAG_IMMUTABLE
         )
         val wanted = settings.active && settings.everStarted
+        val isOverdue = !ProtectionService.connected.value && BreakPolicy.isOverdue(settings.breakUntil, now)
+        if (wanted && isOverdue && ComeBack.start(context, again = remind)) {
+            // In case Hisn is ended before it has worked. If it fails, this runs again.
+            return alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, now + RETRY_MS, check)
+        }
         val modelFailed = ScanEngine.state.value is EngineState.Failed
         when (alertFor(wanted, isServiceOn(context), modelFailed, settings.breakUntil, now)) {
             Alert.NONE -> {
@@ -106,7 +113,13 @@ object ProtectionAlerts {
     fun cancel(context: Context, id: Int) = NotificationManagerCompat.from(context).cancel(id)
 
     private fun turnOnAction(context: Context) =
-        action(context, 1, R.string.turn_back_on, SetupScreens.accessibilityIntent(context))
+        if (!ComeBack.isPossible(context)) action(context, 1, R.string.turn_back_on, SetupScreens.accessibilityIntent(context))
+        else NotificationCompat.Action(
+            0, context.getString(R.string.turn_back_on),
+            PendingIntent.getBroadcast(
+                context, 1, Intent(context, ComeBackReceiver::class.java), PendingIntent.FLAG_IMMUTABLE
+            )
+        )
 
     private fun appInfoAction(context: Context) =
         action(context, 2, R.string.app_info, SetupScreens.appInfoIntent(context))
@@ -179,4 +192,11 @@ object ProtectionAlerts {
 class GuardReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) =
         ProtectionAlerts.refresh(context, remind = true)
+}
+
+/** The user wants screen checking back now. */
+class ComeBackReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (!ComeBack.start(context, again = true)) ProtectionAlerts.refresh(context)
+    }
 }
