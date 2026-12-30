@@ -13,8 +13,6 @@ import com.kvrae.hisn.ui.common.NightLand
 
 private const val RIM = 2.5f
 private const val FOOT = 24f
-private const val DOME_WIDTH = 72f
-private const val DOME_HEIGHT = 142f
 
 private val keep = Path().apply { tower(-17f, -84f, 34f, 4); tower(-33f, -56f, 14f, 2); tower(19f, -56f, 14f, 2) }
 private val wall = Path().apply {
@@ -49,20 +47,6 @@ fun DrawScope.castle(dawn: Float, time: Float) {
     drawPath(wall, front)
     drawPath(lights, Color(0xFFFFD48F))
     drawPath(portcullis, front, style = Stroke(1.2f))
-}
-
-/** A dome of light which closes over the castle as [closed] goes to 1: whoever is at home here is protected. */
-fun DrawScope.dome(closed: Float, strength: Float) {
-    if (closed <= 0f || strength <= 0f) return
-    val foot = Offset(0f, FOOT)
-    val box = Size(2 * DOME_WIDTH, 2 * DOME_HEIGHT)
-    val corner = foot - Offset(DOME_WIDTH, DOME_HEIGHT)
-    drawArc(Color(0xFFFFD48F), 180f, 180f, true, corner, box, alpha = .12f * closed * strength)
-    // From both sides up to the top.
-    for (side in listOf(180f to 90f, 0f to -90f)) {
-        drawArc(Color(0xFFFFD48F), side.first, side.second * closed, false, corner, box, .25f * strength, Stroke(5f))
-        drawArc(Color(0xFFFFF3DC), side.first, side.second * closed, false, corner, box, .8f * strength, Stroke(1.2f))
-    }
 }
 
 /** A tower with a rim and [teeth] battlements. */

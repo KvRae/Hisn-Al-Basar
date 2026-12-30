@@ -98,7 +98,7 @@ fun Opening(active: Boolean, onOpened: () -> Unit, page: @Composable () -> Unit)
 }
 
 private fun DrawScope.scene(story: OpeningStory, sky: Float, night: Boolean) =
-    desert(sky, story.dawn.value, story.walked.value, night, story.home.value, story.dome.value)
+    desert(sky, story.dawn.value, story.seconds.value, night, story.home.value)
 
 /** The logo on its wall, and behind its gate already the desert. */
 @Composable

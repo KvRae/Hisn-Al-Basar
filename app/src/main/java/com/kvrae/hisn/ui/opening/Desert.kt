@@ -27,15 +27,15 @@ private val palm = path(
 
 /**
  * The land behind the gate, for a screen of this size: the desert before sunrise ([rising] is 0) until the sun is up
- * (1), or by [night] the moon, with the castle on the horizon and a traveller who has come [way] of the way across.
+ * (1), or by [night] the moon, with the castle on the horizon, whose family has moved for so many [seconds].
  *
  * The verse stands in the upper part, down to [sky]. Up to there is nothing but sky, except for the sun, which
  * only rises when the verse is gone. The sides reach over the edge, for a camera that isn't in the middle.
  *
- * The camera is [near] the window of the family in the castle (1) or sees everything (0). Then the [dome] has closed.
+ * The camera is [near] the window of the family in the castle (1) or sees everything (0).
  */
-fun DrawScope.desert(sky: Float, rising: Float, way: Float, night: Boolean, near: Float, dome: Float) {
-    if (near <= 0f) return land(sky, rising, way, night, dome)
+fun DrawScope.desert(sky: Float, rising: Float, seconds: Float, night: Boolean, near: Float) {
+    if (near <= 0f) return land(sky, rising, seconds, night)
     val castle = castlePlace(sky)
     val window = Rect(castle.gate + FAMILY_WINDOW.topLeft * castle.scale, FAMILY_WINDOW.size * castle.scale)
     val camera = Retreat(window, size)
@@ -43,7 +43,7 @@ fun DrawScope.desert(sky: Float, rising: Float, way: Float, night: Boolean, near
     withTransform({
         translate(shift.x, shift.y)
         scale(camera.zoom(near), camera.zoom(near), Offset.Zero)
-    }) { land(sky, rising, way, night, dome) }
+    }) { land(sky, rising, seconds, night) }
 }
 
 private class CastlePlace(val gate: Offset, val scale: Float)
@@ -55,7 +55,7 @@ private fun DrawScope.castlePlace(sky: Float): CastlePlace {
     return CastlePlace(Offset(size.width * .78f, size.height * sky + land * .36f), scale)
 }
 
-private fun DrawScope.land(sky: Float, rising: Float, way: Float, night: Boolean, dome: Float) {
+private fun DrawScope.land(sky: Float, rising: Float, seconds: Float, night: Boolean) {
     val dawn = if (night) 0f else rising
     val w = size.width
     val h = size.height
@@ -85,23 +85,13 @@ private fun DrawScope.land(sky: Float, rising: Float, way: Float, night: Boolean
 
     val place = castlePlace(sky)
     val castle = place.gate
-    at(castle, place.scale) {
-        castle(dawn, way * WALK_MS / 1000)
-        dome(dome, 1 - rising)
-    }
+    at(castle, place.scale) { castle(dawn, seconds) }
     hill(w, h, low(.36f), low(.30f), low(.37f), lerp(NightLand.far, Color(0xFFE98D74), dawn))
     road(castle, low(.56f), measure, lerp(NightLand.road, Color(0xFFFFD9B0), dawn))
     hill(w, h, low(.50f), low(.60f), low(.50f), lerp(NightLand.near, Color(0xFFD27A68), dawn))
     val tree = lerp(NightLand.palm, DeepLight, dawn)
     at(Offset(w * .13f, low(.66f)), 1.25f * measure) { drawPath(palm, tree) }
     at(Offset(w * .24f, low(.67f)), .85f * measure) { drawPath(palm, tree) }
-
-    val measured = land * .25f / TRAVELLER_HEIGHT
-    val from = -.2f * w
-    val distance = way * .62f * w
-    at(Offset(from + distance, low(.795f)), measured) {
-        traveller(distance / measured, dawn, lerp(Color(0xFF20161F), Color(0xFF4A2430), dawn))
-    }
     hill(w, h, low(.80f), low(.75f), low(.84f), lerp(Color(0xFF3A2430), Color(0xFFB8655F), dawn))
 }
 
