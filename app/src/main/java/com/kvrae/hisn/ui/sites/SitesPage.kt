@@ -12,9 +12,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.kvrae.hisn.R
+import com.kvrae.hisn.setup.SetupScreens
 import com.kvrae.hisn.ui.common.LockNote
 import com.kvrae.hisn.ui.common.MainButton
 import com.kvrae.hisn.ui.common.Note
@@ -51,6 +53,13 @@ fun SitesPage(sites: SiteBlockingControl, locked: Boolean, onTurnOff: () -> Unit
     Point(stringResource(R.string.sites_safe_search))
     Point(stringResource(R.string.sites_one_vpn), good = false)
 
+    if (sites.wanted) {
+        val context = LocalContext.current
+        Text(stringResource(R.string.sites_always_on), style = MaterialTheme.typography.bodyMedium)
+        OutlinedButton({ SetupScreens.openVpn(context) }, Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.sites_open_vpn))
+        }
+    }
     if (!sites.wanted) {
         Text(
             stringResource(R.string.sites_next),
