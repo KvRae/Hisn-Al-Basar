@@ -71,11 +71,11 @@ fun Point(text: String, good: Boolean = true) =
         Text(text, style = MaterialTheme.typography.bodyMedium)
     }
 
-/** Icon, name, explanation and what is currently the case. */
+/** Icon, name, explanation and what is currently the case. An arrow shows that a tap [opens] something. */
 @Composable
 fun InfoRow(
     @DrawableRes icon: Int, title: String, text: String, state: String, stateColor: Color,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier, opens: Boolean = false,
 ) = Row(
     modifier.fillMaxWidth().padding(vertical = 12.dp),
     horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -90,5 +90,14 @@ fun InfoRow(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
-    Text(state, style = MaterialTheme.typography.labelMedium, color = stateColor)
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(state, style = MaterialTheme.typography.labelMedium, color = stateColor)
+        if (opens) OpensArrow()
+    }
 }
+
+/** On everything that leads to another page. */
+@Composable
+fun OpensArrow(modifier: Modifier = Modifier) = Icon(
+    painterResource(R.drawable.ic_forward), null, modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant
+)

@@ -42,7 +42,11 @@ fun PermissionsPage(
     stringResource(R.string.permissions_title), stringResource(R.string.permissions_explanation)
 ) {
     val context = LocalContext.current
-    Column {
+    // On a plain ground: small letters are hard to read over the pattern.
+    Surface(
+        shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceVariant,
+        contentColor = MaterialTheme.colorScheme.onSurface
+    ) { Column(Modifier.padding(vertical = 4.dp)) {
         steps.forEach { step ->
             when (step) {
                 SetupStep.ACCESSIBILITY -> Permission(
@@ -77,7 +81,7 @@ fun PermissionsPage(
             onClick = onSites
         )
         strongLock.Entry(state.settings)
-    }
+    } }
     Surface(shape = MaterialTheme.shapes.large, color = Deep, contentColor = Color.White) {
         Column(
             Modifier.fillMaxWidth().tiled(Tiles.ZELLIJ, WallTiles).padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -118,7 +122,8 @@ private fun Permission(icon: Int, title: Int, text: Int, state: Int, onClick: ((
             else -> onSurfaceVariant
         }
     },
-    if (onClick == null) Modifier else Modifier.clickable(onClick = onClick)
+    (if (onClick == null) Modifier else Modifier.clickable(onClick = onClick)).padding(horizontal = 16.dp),
+    opens = onClick != null
 )
 
 private const val STARTING_MS = 5_000L

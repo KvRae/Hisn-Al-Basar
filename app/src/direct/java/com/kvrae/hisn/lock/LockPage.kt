@@ -35,7 +35,8 @@ fun LockEntry(on: Boolean) {
         R.drawable.ic_lock, stringResource(R.string.lock_title), stringResource(R.string.lock_entry),
         stringResource(if (on) R.string.on else R.string.off),
         MaterialTheme.colorScheme.run { if (on) primary else onSurfaceVariant },
-        Modifier.clickable { context.startActivity(Intent(context, LockActivity::class.java)) }
+        Modifier.clickable { context.startActivity(Intent(context, LockActivity::class.java)) }.padding(horizontal = 16.dp),
+        opens = true
     )
 }
 

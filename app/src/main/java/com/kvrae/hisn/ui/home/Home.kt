@@ -35,6 +35,7 @@ import com.kvrae.hisn.domain.setup.SetupStep
 import com.kvrae.hisn.domain.waiting.Choice
 import com.kvrae.hisn.ui.Place
 import com.kvrae.hisn.ui.common.ArchIcon
+import com.kvrae.hisn.ui.common.OpensArrow
 import com.kvrae.hisn.ui.common.Tiles
 import com.kvrae.hisn.ui.common.papered
 import com.kvrae.hisn.ui.dashboard.DashboardState
@@ -63,20 +64,21 @@ fun Home(
         CardRow {
             Card(
                 R.drawable.ic_strictness, stringResource(R.string.sexual_images),
-                stringResource(R.string.closes_app, stringResource(settings.strictness.label)), Modifier.weight(1f)
+                stringResource(R.string.closes_app, stringResource(settings.strictness.label)), Modifier.weight(1f),
+                active = settings.enabled
             ) { onOpen(Place.STRICTNESS) }
             Card(
                 R.drawable.ic_people, stringResource(R.string.people),
                 if (!settings.blurPeople) stringResource(R.string.not_blurred)
                 else stringResource(R.string.blurred, stringResource(settings.blurTarget.label)),
-                Modifier.weight(1f)
+                Modifier.weight(1f), active = settings.enabled && settings.blurPeople
             ) { onOpen(Place.PEOPLE) }
         }
         CardRow {
             Card(
                 R.drawable.ic_sites, stringResource(R.string.adult_sites),
                 stringResource(if (sitesBlocked) R.string.sites_on else R.string.sites_off),
-                Modifier.weight(1f)
+                Modifier.weight(1f), active = sitesBlocked
             ) { onOpen(Place.SITES) }
             Card(
                 R.drawable.ic_banking, stringResource(R.string.banking),
@@ -95,22 +97,22 @@ private fun CardRow(cards: @Composable RowScope.() -> Unit) = Row(
     horizontalArrangement = Arrangement.spacedBy(12.dp), content = cards
 )
 
+/** [active]: this protects the user right now, which can be seen at a glance. */
 @Composable
 private fun Card(
-    @DrawableRes icon: Int, title: String, now: String, modifier: Modifier, onClick: () -> Unit,
+    @DrawableRes icon: Int, title: String, now: String, modifier: Modifier, active: Boolean = false, onClick: () -> Unit,
 ) = Surface(
     onClick, modifier.fillMaxHeight(),
     shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceVariant,
     contentColor = MaterialTheme.colorScheme.onSurface
 ) {
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        ArchIcon(icon, Modifier.padding(bottom = 6.dp))
+        Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            ArchIcon(icon)
+            OpensArrow()
+        }
         Text(title, style = MaterialTheme.typography.titleSmall)
-        Text(
-            now,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        Now(now, active)
     }
 }
 
