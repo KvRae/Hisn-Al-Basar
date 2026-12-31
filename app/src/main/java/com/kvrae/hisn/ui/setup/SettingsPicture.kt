@@ -92,6 +92,6 @@ internal fun Tap(number: Int, content: @Composable RowScope.() -> Unit) = Row(
 }
 
 @Composable
-private fun HisnIcon() = Box(
+internal fun HisnIcon() = Box(
     Modifier.size(38.dp).background(Deep, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center
 ) { Image(painterResource(R.drawable.ic_launcher_foreground), null, Modifier.requiredSize(58.dp)) }

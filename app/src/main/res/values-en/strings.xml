@@ -314,4 +314,22 @@
     <string name="layer_battery">So your phone doesn’t stop it to save power.</string>
     <string name="layer_start">So protection comes back by itself after a restart.</string>
     <string name="setup_checking">Checking…</string>
+    <string name="guide_offer">Not on yet. No problem, we’ll help.</string>
+    <string name="guide_show">Show me how</string>
+    <string name="guide_title">Step by step</string>
+    <string name="guide_text">Open the settings with the button below, then tap in this order:</string>
+    <string name="guide_different">Different words on your phone? For Hisn Al-Basar, choose whatever means “no limits”, such as “Don’t optimize” or “Allow background activity”.</string>
+    <string name="guide_huawei">On Huawei and Honor, also search the settings for “App launch” and turn off automatic management for Hisn Al-Basar.</string>
+    <string name="guide_can_wait">Didn’t work? This can wait. Protection is already on.</string>
+    <string name="guide_app_info">Another way: app info, then battery</string>
+    <string name="guide_notifications">Allow notifications</string>
+    <string name="guide_battery">Battery</string>
+    <string name="guide_samsung_unrestricted">Unrestricted</string>
+    <string name="guide_unrestricted">Unrestricted</string>
+    <string name="guide_background">Allow background usage</string>
+    <string name="guide_no_restrictions">No restrictions</string>
+    <string name="guide_not_optimized">Not optimized</string>
+    <string name="guide_all_apps">All apps</string>
+    <string name="guide_dont_optimize">Don’t optimize</string>
+    <string name="guide_battery_list">Battery optimization</string>
 </resources>

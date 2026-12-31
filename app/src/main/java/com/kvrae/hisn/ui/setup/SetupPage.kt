@@ -29,6 +29,7 @@ import com.kvrae.hisn.R
 import com.kvrae.hisn.domain.setup.SetupStep
 import com.kvrae.hisn.domain.setup.Unlocking
 import com.kvrae.hisn.setup.SetupScreens
+import com.kvrae.hisn.setup.guideFor
 import com.kvrae.hisn.setup.inSentence
 import com.kvrae.hisn.setup.isFromFile
 import com.kvrae.hisn.setup.nameOfAccessibility
@@ -71,6 +72,9 @@ fun SetupPage(
         sawAppInfo = false
         onOpen()
     }
+    val taps = remember(context, step) { guideFor(step, context) }
+    var guided by rememberSaveable(step) { mutableStateOf(false) }
+    if (guided) return@Surface GuidePage(step, taps, checking, open) { guided = false }
     Column {
         val isLocked = unlocking == Unlocking.UNLOCK
         Page(
@@ -99,6 +103,10 @@ fun SetupPage(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
+            if (cameBack && !checking && taps.isNotEmpty()) {
+                if (!confirming) Text(stringResource(R.string.guide_offer), style = MaterialTheme.typography.titleSmall)
+                TextButton({ guided = true }) { Text(stringResource(R.string.guide_show)) }
+            }
             if (confirming) Text(
                 stringResource(R.string.setup_confirm_question),
                 style = MaterialTheme.typography.titleSmall

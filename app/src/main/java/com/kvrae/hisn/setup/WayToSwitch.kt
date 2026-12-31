@@ -42,10 +42,12 @@ fun wayToSwitch(context: Context): WayToSwitch {
     )
 }
 
-private fun Context.inPhoneLanguage() = createConfigurationContext(Resources.getSystem().configuration)
+internal fun Context.inPhoneLanguage() = createConfigurationContext(Resources.getSystem().configuration)
 
-private fun Context.phoneSettingsTexts(): Resources? = try {
-    createPackageContext(SETTINGS, 0).inPhoneLanguage().resources
+internal fun Context.phoneSettingsTexts() = textsOf(SETTINGS)
+
+internal fun Context.textsOf(app: String): Resources? = try {
+    createPackageContext(app, 0).inPhoneLanguage().resources
 } catch (_: PackageManager.NameNotFoundException) {
     null
 }
@@ -76,8 +78,8 @@ fun isFromFile(context: Context): Boolean {
 }
 
 @SuppressLint("DiscouragedApi")
-private fun Resources.text(name: String, vararg values: Any): String? {
-    val id = getIdentifier(name, "string", SETTINGS)
+internal fun Resources.text(name: String, vararg values: Any, from: String = SETTINGS): String? {
+    val id = getIdentifier(name, "string", from)
     return if (id == 0) null else getString(id, *values).takeIf { it.isNotBlank() }
 }
 

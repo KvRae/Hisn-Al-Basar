@@ -32,11 +32,14 @@ import com.kvrae.hisn.ui.theme.Deep
 import com.kvrae.hisn.ui.theme.OnDeep
 import kotlinx.coroutines.delay
 
-/** Everything Hisn may do, what stops without it, and a way to each switch. */
+/**
+ * Everything Hisn may do, what stops without it, and a way to each switch. [onSetUp] leads through one that is still off,
+ * with help. Null: something else has to be set up first.
+ */
 @Composable
 fun PermissionsPage(
     state: DashboardState, steps: List<SetupStep>, phone: PhoneSettings,
-    onLeave: () -> Unit,
+    onSetUp: ((SetupStep) -> Unit)?, onLeave: () -> Unit,
 ) = Page(
     stringResource(R.string.permissions_title), stringResource(R.string.permissions_explanation)
 ) {
@@ -59,7 +62,7 @@ fun PermissionsPage(
                 SetupStep.NOTIFICATIONS -> Permission(
                     R.drawable.ic_bell, R.string.permission_notify, R.string.permission_notify_text,
                     onOff(phone.notifications)
-                ) { SetupScreens.openNotifications(context) }
+                ) { if (phone.notifications || onSetUp == null) SetupScreens.openNotifications(context) else onSetUp(step) }
                 SetupStep.AUTOSTART -> Permission(
                     R.drawable.ic_start, R.string.setup_autostart_title, R.string.permission_start_text,
                     when {
@@ -67,11 +70,11 @@ fun PermissionsPage(
                         phone.startsWithPhone(state.settings.confirmedSteps) -> R.string.confirmed
                         else -> R.string.unconfirmed
                     }
-                ) { SetupScreens.openAutostart(context) }
+                ) { if (phone.autostart != false || onSetUp == null) SetupScreens.openAutostart(context) else onSetUp(step) }
                 SetupStep.BATTERY -> Permission(
                     R.drawable.ic_battery, R.string.permission_battery, R.string.permission_battery_text,
                     onOff(phone.battery)
-                ) { SetupScreens.openBattery(context) }
+                ) { if (phone.battery || onSetUp == null) SetupScreens.openBattery(context) else onSetUp(step) }
             }
         }
         strongLock.Entry(state.settings)

@@ -162,7 +162,11 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel, start: Pla
                         }
                     }
                     Place.PERMISSIONS ->
-                        PermissionsPage(state, steps, phone, onLeave)
+                        PermissionsPage(
+                            state, steps, phone,
+                            onSetUp = { it: SetupStep -> wished = it }.takeIf { state.settings.enabled && next?.required != true },
+                            onLeave = onLeave
+                        )
                     Place.LICENCES -> LicencesPage(home)
                     Place.ABOUT -> AboutPage(home)
                     Place.STRENGTH -> StrengthPage(strength, seen, add, home)
