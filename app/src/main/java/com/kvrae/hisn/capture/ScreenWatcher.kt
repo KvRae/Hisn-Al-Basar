@@ -85,7 +85,10 @@ class ScreenWatcher(
     }
 
     /** Call when an app shows another page, or another app comes to the front. */
-    fun onPageOpened() = captureSwitch.onWindowsChanged()
+    fun onPageOpened() {
+        blur.onPageOpened()
+        captureSwitch.onWindowsChanged()
+    }
 
     /** Watches until cancelled. Use on the main thread. */
     suspend fun watch() = coroutineScope {
@@ -171,6 +174,10 @@ class ScreenWatcher(
         val changed =
             if (before == null) whole
             else fingerprint.changedArea(before, frame.bitmap.width, frame.bitmap.height)
+        if (changed != null && blur.isOutdatedBy(changed, app, frame.bitmap.width, frame.bitmap.height)) {
+            frame.bitmap.recycle()
+            return lookAgain()
+        }
         if (changed == null) suspicion.sawNothingNew()
         val mustHide = suspicion.mustHide(lastCapture)
         // Behind our cover nothing can be judged, so try again.
@@ -265,7 +272,11 @@ class ScreenWatcher(
 
     private suspend fun capture(settings: Settings): Frame? {
         val blurring = (settings.blurPeople || blur.isHidden) && PeopleBlur.isSupported
-        if (blurring && PeopleBlur.isSupported) {
+        if (blurring && !PeopleBlur.seesBehind) {
+            val isSuspicious = suspicion.mustHide(SystemClock.elapsedRealtime())
+            return blur.behind(isSuspicious) { ScreenshotTaker(service).screen() }?.let { (screen, showsOurBlur) -> Frame(screen, showsOurBlur) }
+        }
+        if (blurring && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             ScreenshotTaker(service).screenWithoutOverlays()?.let { return Frame(it, false) }
         }
         val screen =

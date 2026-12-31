@@ -93,7 +93,8 @@
     <string name="blur_whole_text">Without it, the whole picture is covered only when someone fills most of it, and words beside them stay readable.</string>
     <string name="blur_small">Cover very small people too</string>
     <string name="blur_small_text">Such as tiny profile pictures. They are too small to tell women from men, so both get covered.</string>
-    <string name="blur_needs_android_14">Blurring pictures of people needs Android 14 or newer.</string>
+    <string name="blur_needs_android_11">Blurring pictures of people needs Android 11 or newer.</string>
+    <string name="blur_older_android">On this Android version, a video that shows someone stays blurred as a whole, and the blur can vanish for a moment when the picture behind it changes.</string>
     <string name="back">Back</string>
     <string name="night_mode">Night mode</string>
     <string name="tab_home">Home</string>

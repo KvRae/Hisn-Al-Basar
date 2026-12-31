@@ -19,7 +19,7 @@ import com.kvrae.hisn.domain.protection.Whereabouts
 import com.kvrae.hisn.domain.protection.after
 
 /** Draws the patches where the page is now. Each new look at the page changes them a little, which it hides. */
-@RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+@RequiresApi(Build.VERSION_CODES.R)
 @SuppressLint("ViewConstructor")
 class PatchView(context: Context) : View(context) {
     /** [before] is where the patch was, in the same place of the page. */
@@ -36,6 +36,13 @@ class PatchView(context: Context) : View(context) {
 
     /** Stays uncovered. */
     var keyboard: Rect? = null
+        set(value) {
+            field = value
+            invalidate()
+        }
+
+    /** Draws nothing for now. */
+    var isLifted = false
         set(value) {
             field = value
             invalidate()
@@ -72,6 +79,7 @@ class PatchView(context: Context) : View(context) {
         Region(left + way.x, top + way.y, right + way.x, bottom + way.y)
 
     override fun onDraw(canvas: Canvas) {
+        if (isLifted) return
         getLocationOnScreen(origin)
         canvas.translate(-origin[0].toFloat(), -origin[1].toFloat())
         keyboard?.let(canvas::clipOutRect)

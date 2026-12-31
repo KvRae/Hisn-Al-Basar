@@ -94,7 +94,8 @@
     <string name="blur_whole_text">بدونها تُغطّى الصورة كاملة فقط عندما يملأ الشخص معظمها، ويبقى النص بجانبه ظاهرًا.</string>
     <string name="blur_small">تغطية الأشخاص الصغار جدًا في الصور</string>
     <string name="blur_small_text">مثل صور الحسابات المصغّرة. لا يمكن فيها التمييز بين النساء والرجال، فيُغطّى الجميع.</string>
-    <string name="blur_needs_android_14">يحتاج تمويه صور الأشخاص إلى أندرويد 14 أو أحدث.</string>
+    <string name="blur_needs_android_11">يحتاج تمويه صور الأشخاص إلى أندرويد 11 أو أحدث.</string>
+    <string name="blur_older_android">في إصدار أندرويد هذا، يبقى الفيديو الذي يظهر فيه شخص مموّهًا كله، وقد يختفي التمويه لحظة عندما تتغير الصورة خلفه.</string>
     <string name="back">رجوع</string>
     <string name="night_mode">الوضع الليلي</string>
     <string name="tab_home">الرئيسية</string>

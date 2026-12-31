@@ -104,7 +104,7 @@ they may show "Hisn Al-Basar" instead. In December 2026 it was called Faraj and 
 6. A clear detection acts at once. A less certain one needs a second frame within 10 seconds, because
    half-drawn frames of an opening app can look unsafe. The frames in between don't have to agree, since
    the scores of a video rise and fall.
-7. From the first such detection on, Hisn Al-Basar looks again without a pause. On Android 14 and later the whole
+7. From the first such detection on, Hisn Al-Basar looks again without a pause. On Android 11 and later the whole
    app is hidden behind a strong blur until that is settled.
 8. If the user agreed to it, Hisn Al-Basar also reads the words on the screen, at most once a second and never while a
    page moves. Labels such as "NSFW" or "18+" and the names and addresses of porn sites hide the app until two
@@ -131,13 +131,13 @@ services, and Android drops it unread. That needs no internet permission.
 | Time until a picture is covered | On a Redmi 13C, with 24 harmless patterns that a test build treats as forbidden: 0.9 to 1.3 s in the middle, 1.8 s at worst. When Hisn Al-Basar isn't certain, it closes the app about 0.6 s after covering it |
 | Finding thumbnails | On 160 made-up pages with one swimwear picture among others, Strict hides 21% for a closer look and closes 6%; before pictures were looked at by themselves it was 2% and 0%. On 160 pages without one, it wrongly hides 6% and closes 1%. Measured on a computer, not yet on a phone |
 | Finding explicit content | Not measured. On 160 pages with swimwear, which is a borderline case, Strict closes 40% |
-| Blurring only women or only men (Android 14+) | Hisn Al-Basar goes by the face, the body and the clothes together, and by what is more likely. On made-up feed pages with pictures the models never saw, "women" still blurs something on 43% of 287 pages with a man, and nothing on 5.6% of 304 with a woman. Weaker for babies, people over 60 and sports clothes; long black robes of women can be taken for a man's. Faces behind a veil were not measured |
+| Blurring only women or only men (Android 11+) | Hisn Al-Basar goes by the face, the body and the clothes together, and by what is more likely. On made-up feed pages with pictures the models never saw, "women" still blurs something on 43% of 287 pages with a man, and nothing on 5.6% of 304 with a woman. Weaker for babies, people over 60 and sports clothes; long black robes of women can be taken for a man's. Faces behind a veil were not measured |
 | Site blocking | Works in Chrome on an emulator with Android 15. Other browsers and real phones: not yet tried |
 | Strong lock (`direct` only) | Its rules are unit tested. Not yet tried on a phone |
 | Banking break and stopped-protection alerts | Built, not yet verified on a phone |
 | Behaviour after a restart | Built, not yet verified on a phone |
 | Screen capture on Android 7 to 10 | Built, not yet verified on a phone. That nothing is taken or kept while capture is paused is unit tested. When it pauses and resumes is not, and neither is what Android itself does |
-| Blurring pictures of people (Android 14+) | Works on test pictures, for whole bodies and also from behind. Of 600 made-up feed pages that show clothes, 22% still get a blur with "everyone", and 9% of 321 with "women"; of pages without anybody, 13% and 3%. Tiny people in the background can be missed. While a page moves, the blur follows the people on it; where that fails, the whole page is softly blurred. It trails a little, most in Chrome, so part of someone can show when a scroll starts. People who scroll into view show until Hisn Al-Basar has looked again, and pictures cut off by the screen edge can be missed |
+| Blurring pictures of people (Android 11+) | Works on test pictures, for whole bodies and also from behind. Of 600 made-up feed pages that show clothes, 22% still get a blur with "everyone", and 9% of 321 with "women"; of pages without anybody, 13% and 3%. Tiny people in the background can be missed. While a page moves, the blur follows the people on it; where that fails, the whole page is softly blurred. It trails a little, most in Chrome, so part of someone can show when a scroll starts. People who scroll into view show until Hisn Al-Basar has looked again, and pictures cut off by the screen edge can be missed |
 
 ### Known limitations
 
@@ -154,7 +154,10 @@ services, and Android drops it unread. That needs no internet permission.
 - During a banking break, pictures and videos that are already on the phone aren't checked. The other apps stay
   offline until screen checking is back on, unless the VPN is switched off in Android's settings.
 - Screens that an app protects from screenshots can't be scanned.
-- Some apps don't tell Android what words they show, so their labels are missed. The hiding needs Android 14.
+- Some apps don't tell Android what words they show, so their labels are missed. The hiding needs Android 11.
+- On Android 11 to 13, a screenshot also shows our own blur, so Hisn Al-Basar remembers what is behind it. It lifts the
+  blur for a moment when that has changed or can't be told, and keeps a film that shows someone blurred as a whole. So
+  far this was only tried on an emulator, not on a phone with one of these versions.
 - On Android 7 to 10, screen capture must be allowed again after every restart.
 - Some phones stop background apps. Setup links to the battery and, on Xiaomi phones, autostart settings.
 - Another VPN can't run during a banking break, and one that is set to “Always-on” keeps the break from starting.

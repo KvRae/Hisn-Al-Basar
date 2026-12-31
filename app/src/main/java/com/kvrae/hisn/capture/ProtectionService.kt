@@ -84,8 +84,10 @@ class ProtectionService : AccessibilityService() {
 
     /** Set if this is about something that scrolls sideways. */
     private fun AccessibilityEvent.stripScroll(): StripScroll? {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return null
-        return if (scrollDeltaX != 0 && scrollDeltaY == 0) StripScroll(scrollDeltaX) { getSource(0) } else null
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || scrollDeltaX == 0 || scrollDeltaY != 0) return null
+        return StripScroll(scrollDeltaX) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) getSource(0) else source
+        }
     }
 
     override fun onInterrupt() = Unit

@@ -64,7 +64,7 @@ private fun People(
 ) =
     Page(stringResource(R.string.people_title), stringResource(R.string.people_explanation), onBack = onBack, footer = footer) {
         if (!PeopleBlur.isSupported) {
-            Note(stringResource(R.string.blur_needs_android_14))
+            Note(stringResource(R.string.blur_needs_android_11))
             return@Page
         }
         val on = settings.blurPeople
@@ -95,6 +95,7 @@ private fun People(
         Point(stringResource(R.string.blur_whole_body))
         Point(stringResource(R.string.blur_moving))
         Point(stringResource(R.string.blur_late), good = false)
+        if (!PeopleBlur.seesBehind) Point(stringResource(R.string.blur_older_android), good = false)
     }
 
 /** A picture that is blurred, or no longer, with a tap. */
