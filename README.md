@@ -57,11 +57,12 @@ they may show "Hisn Al-Basar" instead. In December 2026 it was called Faraj and 
    video often sends no events.
 2. It takes a screenshot (Android 11 and later) or reads a frame from screen capture
    (Android 7 to 10). Only the areas that changed since the last safe frame are scanned.
-3. The frame is split into overlapping areas, since shrinking a whole screen to the model's
-   224 × 224 input would hide small pictures. A video that plays in a page is also scanned by itself.
+3. Each picture on the page is looked at by itself, the largest first, since thumbnails are lost in a whole screen
+   shrunk to the model's 224 × 224 input. Pictures are found by the plain colour around them; where that leaves
+   much of the screen out, it is split into overlapping squares. A video that plays in a page is also scanned by itself.
 4. [LiteRT](https://ai.google.dev/edge/litert), built into the app, scores each area on two of the
    processor's cores. This quick model takes many ordinary people for porn, so it only picks what to look at.
-5. A second, slower model judges the four most suspicious areas. The app closes only if that one agrees.
+5. A second, slower model judges the most suspicious of every four areas, six at most. The app closes only if that one agrees.
 6. A clear detection acts at once. A less certain one needs a second frame within 10 seconds, because
    half-drawn frames of an opening app can look unsafe. The frames in between don't have to agree, since
    the scores of a video rise and fall.
@@ -90,6 +91,7 @@ services, and Android drops it unread. That needs no internet permission.
 | Cover, back-out and app lock | Work on the same phone with a **simulated** detection |
 | Harmless pages closed by mistake | On 440 made-up feed pages with an ordinary photo of a person, 2.0% on Strict and 1.4% on Balanced. With the quick model alone it was 33% and 23%. 0 of 160 pages without people |
 | Time until a picture is covered | On a Redmi 13C, with 24 harmless patterns that a test build treats as forbidden: 0.9 to 1.3 s in the middle, 1.8 s at worst. When Hisn Al-Basar isn't certain, it closes the app about 0.6 s after covering it |
+| Finding thumbnails | On 160 made-up pages with one swimwear picture among others, Strict hides 21% for a closer look and closes 6%; before pictures were looked at by themselves it was 2% and 0%. On 160 pages without one, it wrongly hides 6% and closes 1%. Measured on a computer, not yet on a phone |
 | Finding explicit content | Not measured. On 160 pages with swimwear, which is a borderline case, Strict closes 40% |
 | Blurring only women or only men (Android 14+) | Hisn Al-Basar goes by the face, the body and the clothes together, and by what is more likely. On made-up feed pages with pictures the models never saw, "women" still blurs something on 43% of 287 pages with a man, and nothing on 5.6% of 304 with a woman. Weaker for babies, people over 60 and sports clothes; long black robes of women can be taken for a man's. Faces behind a veil were not measured |
 | Site blocking | Works in Chrome on an emulator with Android 15. Other browsers and real phones: not yet tried |
