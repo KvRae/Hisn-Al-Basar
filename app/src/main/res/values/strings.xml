@@ -328,4 +328,22 @@
     <string name="layer_battery">فلا يوقف هاتفك الحماية لتوفير الطاقة.</string>
     <string name="layer_start">فتعود الحماية وحدها بعد إعادة التشغيل.</string>
     <string name="setup_checking">جارٍ التحقق…</string>
+    <string name="guide_offer">لم يُفعّل بعد. لا بأس، سنساعدك.</string>
+    <string name="guide_show">أرني الطريقة</string>
+    <string name="guide_title">خطوة بخطوة</string>
+    <string name="guide_text">افتح الإعدادات من الزر في الأسفل، ثم اضغط بالترتيب:</string>
+    <string name="guide_different">الكلمات مختلفة على هاتفك؟ اختر لـ«حصن البصر» ما يعني «دون قيود»، مثل «عدم التحسين» أو «السماح بالنشاط في الخلفية».</string>
+    <string name="guide_huawei">على هواتف Huawei وHonor أيضًا: ابحث في الإعدادات عن «تشغيل التطبيقات» (App launch)، وأوقف الإدارة التلقائية لـ«حصن البصر».</string>
+    <string name="guide_can_wait">لم تنجح؟ يمكنك تأجيل هذا. الحماية تعمل الآن.</string>
+    <string name="guide_app_info">طريق آخر: صفحة التطبيق، ثم البطارية</string>
+    <string name="guide_notifications">السماح بالإشعارات</string>
+    <string name="guide_battery">البطارية</string>
+    <string name="guide_samsung_unrestricted">غير مقيد</string>
+    <string name="guide_unrestricted">الاستخدام غير المحدّد بقيود</string>
+    <string name="guide_background">السماح بالاستخدام في الخلفية</string>
+    <string name="guide_no_restrictions">لا توجد قيود</string>
+    <string name="guide_not_optimized">بدون تحسين</string>
+    <string name="guide_all_apps">جميع التطبيقات</string>
+    <string name="guide_dont_optimize">عدم تحسين</string>
+    <string name="guide_battery_list">تحسين البطارية</string>
 </resources>
