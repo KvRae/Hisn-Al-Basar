@@ -116,16 +116,24 @@ website_token() {
 }
 
 huawei_client() {
-  local id secret
+  local id secret answer
   say "" "Huawei: AppGallery Connect > Users and permissions > API key > Connect API > API client"
   ask id "Client ID (Enter skips)"
   [ -n "$id" ] || return 0
   ask secret "Key"
-  ID=$id SECRET=$secret python3 -c 'import json, os
+  id=${id//[[:space:]]/} secret=${secret//[[:space:]]/}
+  answer=$(ID=$id SECRET=$secret python3 -c 'import json, os
 print(json.dumps({"grant_type": "client_credentials", "client_id": os.environ["ID"], "client_secret": os.environ["SECRET"]}))' |
     curl -sS -m 30 -H "Content-Type: application/json" --data-binary @- \
-      https://connect-api.cloud.huawei.com/api/oauth2/v1/token | grep -q '"access_token"' ||
-    fail "Huawei refused this client. Nothing was kept."
+      https://connect-api.cloud.huawei.com/api/oauth2/v1/token 2>&1) || true
+  case $answer in
+    *'"access_token"'*) ;;
+    *"invalid client id"*) fail "Huawei doesn't know this client ID (${#id} characters). It must come from the table on the tab" \
+      "API client, not from Project settings, OAuth 2.0 or agconnect-services.json. Nothing was kept." ;;
+    *"client id or secret error"*) fail "The client ID looks right, but it and the key don't belong together, or this isn't an API client." \
+      "Copy both from the same row of the tab API client (the key has ${#secret} characters here). Nothing was kept." ;;
+    *) fail "Huawei answered: ${answer:-nothing}. Nothing was kept." ;;
+  esac
   printf %s "$id" | give HUAWEI_CLIENT_ID
   printf %s "$secret" | give HUAWEI_CLIENT_SECRET
 }
