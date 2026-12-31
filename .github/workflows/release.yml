@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "dry-run tests and builds, and publishes nothing. huawei and google-play upload a draft; choose a version tag as the ref."
+        description: "dry-run tests and builds, and publishes nothing. release does the same as pushing a tag. huawei and google-play upload a draft; choose a version tag as the ref, except for dry-run."
         type: choice
-        options: [dry-run, huawei, google-play]
+        options: [dry-run, release, huawei, google-play]
         default: dry-run
 
 permissions: {}
@@ -19,8 +19,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  # Empty when a tag was pushed.
-  MODE: ${{ inputs.mode }}
+  # Empty for a whole release: a tag was pushed, or tag.yml made one after a merge into main.
+  MODE: ${{ inputs.mode != 'release' && inputs.mode || '' }}
   # People get the app from here, next to the website. This repository only keeps internal files.
   PUBLIC_REPO: KvRae/hisn-al-basar-website
 
@@ -263,7 +263,7 @@ jobs:
   archive:
     name: Keep the store build and the mapping
     needs: [check, build]
-    if: ${{ github.event_name == 'push' }}
+    if: ${{ github.event_name == 'push' || inputs.mode == 'release' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -296,7 +296,7 @@ jobs:
   publish:
     name: Public release
     needs: [check, build, archive]
-    if: ${{ github.event_name == 'push' }}
+    if: ${{ github.event_name == 'push' || inputs.mode == 'release' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions: {}
