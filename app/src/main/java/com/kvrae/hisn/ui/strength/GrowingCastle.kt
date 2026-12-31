@@ -87,7 +87,7 @@ private fun DrawScope.growingCastle(strength: Float) {
 private fun DrawScope.glow(light: Float, star: Float) {
     val middle = Offset(0f, -55f)
     drawCircle(Brush.radialGradient(listOf(Dawn.copy(alpha = .5f * light), Color.Transparent), middle, 66f), 66f, middle)
-    if (star > 0f) star(middle, 56f * star, Dawn.copy(alpha = .22f))
+    if (star > 0f) star(Offset(0f, -61f), 40f * star, Dawn.copy(alpha = .22f))
 }
 
 private fun DrawScope.keep(height: Float, strength: Float, light: Float, second: Float, stone: Stone) {
