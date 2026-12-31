@@ -43,7 +43,7 @@ reviewer's permission video, the guide only gives a limit of 500 MB. Google want
 | 3 | 0:10 | Scroll slowly through the whole explanation, down to the end | It uses Android's Accessibility Service to check the screen. Everything stays on this phone. |
 | 4 | 0:30 | Tap **“No thanks”**: the welcome page comes back | If you say no, nothing is checked. |
 | 5 | 0:36 | Open again, go to the same page, tap **“I agree”** | Hisn Al-Basar starts only after you agree. |
-| 6 | 0:44 | Choose a level, tap **“Continue without a waiting time”** | You choose how strict it is. |
+| 6 | 0:44 | The page about the one switch that is needed | One switch is enough to begin. |
 | 7 | 0:52 | **“Open settings”**, turn Hisn Al-Basar on, accept the system's warning | You turn the service on yourself, in the system settings. |
 | 8 | 1:04 | Home shows **“You’re protected”** | Protection is on. |
 | 9 | 1:08 | **“Activity”** > **“Test a photo”**, choose a landscape | An ordinary photo stays visible. |
