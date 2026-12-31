@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "com.kvrae.faraj.sites"
+    namespace = "com.kvrae.hisn.sites"
     compileSdk {
         version = release(37)
     }
@@ -18,7 +18,6 @@ android {
 
 dependencies {
     implementation(libs.androidx.core.ktx)
-    implementation(libs.okhttp)
     api(libs.kotlinx.coroutines.android)
     testImplementation(libs.junit)
 }

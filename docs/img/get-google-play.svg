@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="232" height="64" viewBox="0 0 232 64" role="img" aria-label="Google Play: coming soon">
+  <rect x="1" y="1" width="230" height="62" rx="14" fill="#0f2e33" stroke="#ffb48f" stroke-width="1.5"/>
+  <path transform="translate(20 21)" d="M0 0L18 11L0 22Z" fill="#ffb48f"/>
+  <g font-family="-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
+    <text x="56" y="26" font-size="12" fill="#d6e5e6">Coming soon</text>
+    <text x="56" y="46" font-size="17" font-weight="600" fill="#ffffff">Google Play</text>
+  </g>
+</svg>

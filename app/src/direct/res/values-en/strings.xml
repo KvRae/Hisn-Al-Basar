@@ -1,0 +1,36 @@
+<resources>
+    <!-- These three replace the texts of the build for the stores, which has no lock. -->
+    <string name="accessibility_description">Lets Hisn Al-Basar check what is on your screen for inappropriate images, and read its words to spot labels such as “18+” and the names of inappropriate sites. When it finds something, it hides the screen or returns to the home screen. If you turn on the strong lock, it also goes back from Android’s own pages about Hisn Al-Basar while protection is on. Everything is checked on this phone and is never saved or sent.</string>
+    <string name="disclosure_off">You can turn protection off at any time in Android’s settings, unless you choose the strong lock. In Hisn Al-Basar, five prayers come first, or a waiting time if you choose one.</string>
+    <string name="wait_limit">On its own, the waiting time can’t stop you from turning Hisn Al-Basar off or uninstalling it in Android’s settings. The strong lock on the Permissions page can, if you choose it</string>
+
+    <string name="lock_title">Strong lock</string>
+    <string name="lock_layer">Makes it harder to uninstall Hisn Al-Basar in a weak moment.</string>
+    <string name="lock_entry">Optional. Android doesn’t uninstall Hisn Al-Basar as long as it is on</string>
+    <string name="lock_explanation">For adults who want this on their own phone, and for parents on their child’s phone. It is off unless you turn it on here.</string>
+    <string name="lock_uninstall">From the moment you turn the lock on, Android refuses to uninstall Hisn Al-Basar, even while protection is off</string>
+    <string name="lock_pages">While protection is on, Hisn Al-Basar goes back from Android’s own pages about Hisn Al-Basar: App info, the question before uninstalling, its accessibility switch and its device admin page. Then it shows you the way out</string>
+    <string name="lock_rest">Everything else stays open: the rest of Android’s settings, other apps and emergency calls</string>
+    <string name="lock_reads">To recognise these pages, Hisn Al-Basar compares the words on Android’s settings and uninstall pages, and in the security app on Xiaomi phones, with its own name and a few button labels, even if you don’t let it read words elsewhere. Nothing is saved or sent</string>
+    <string name="lock_no_rights">Android will ask about a “device admin app”. Hisn Al-Basar asks for no rights there: it can’t erase the phone, change your password or lock the screen</string>
+    <string name="lock_limits">It isn’t perfect. Phones differ, and a page that Hisn Al-Basar doesn’t recognise stays open</string>
+    <string name="lock_out_title">There is always a way out</string>
+    <string name="lock_out">Open Hisn Al-Basar and tap “Turn protection off” on Home. After five prayers, or the waiting time if you chose one, protection ends and the lock ends with it. Then you can uninstall Hisn Al-Basar as usual.</string>
+    <string name="lock_out_off">While protection is off, the lock’s own switch, on the Permissions page, ends it at once.</string>
+    <string name="lock_out_again">The lock doesn’t come back by itself. If you want it again, turn it on under Permissions.</string>
+    <string name="lock_out_stopped">While protection is off, if Hisn Al-Basar isn’t running, or during a banking break, no page is held back. You can then switch off the device admin in Android’s settings.</string>
+    <string name="lock_switch">Turn the strong lock on</string>
+    <string name="lock_switch_text">Android refuses uninstalling from now on. Its pages about Hisn Al-Basar are held back once protection is on.</string>
+    <string name="lock_failed">This phone doesn’t offer what the lock needs. Nothing has changed.</string>
+    <string name="lock_admin_explanation">Only keeps Hisn Al-Basar from being uninstalled, from now until the strong lock ends. Hisn Al-Basar gets no rights over your phone. To end it, turn protection off in Hisn Al-Basar. If protection is already off, turn off the lock itself.</string>
+    <string name="lock_held_title">The strong lock is on</string>
+    <string name="lock_held">You chose this in a calm moment, so Hisn Al-Basar went back from this page. The way out stays open:</string>
+    <string name="lock_held_out">Tap “Turn protection off” here or on Home. After five prayers, or the waiting time if you chose one, protection ends and the lock ends with it. Then you can uninstall Hisn Al-Basar as usual.</string>
+    <string name="lock_open_hisn">Open Hisn Al-Basar</string>
+    <string name="lock_leave">The strong lock is on, so uninstalling starts with turning protection off.</string>
+
+    <string name="restart_on">After 5 minutes, Hisn Al-Basar turns screen checking back on by itself, even while the phone is locked. Finish your payment before then</string>
+    <string name="restart_how">You can let it come back by itself after a break. Connect your phone to a computer with USB debugging on, and run this command once:</string>
+    <string name="restart_limits">On Xiaomi phones, also turn on “USB debugging (Security settings)”. This permission allows changing protected settings of the phone. Hisn Al-Basar only uses it to turn screen checking back on. If you uninstall the app and install it again, run the command again.</string>
+
+</resources>

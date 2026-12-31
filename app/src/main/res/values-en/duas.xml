@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dua_guidance_source">Narrated by Muslim</string>
+    <string name="dua_pure_heart_source">From the Prophet’s ﷺ prayer for a young man · Narrated by Ahmad</string>
+    <string name="dua_refuge_source">Narrated by Abu Dawud and at-Tirmidhi</string>
+    <string name="dua_covering_source">Narrated by Abu Dawud and Ibn Majah</string>
+    <string name="dua_mercy_source">Surah Aal Imran · from Ayah 8</string>
+    <string name="dua_firmness_source">Narrated by at-Tirmidhi</string>
+    <string name="dua_general_source">A general prayer</string>
+</resources>

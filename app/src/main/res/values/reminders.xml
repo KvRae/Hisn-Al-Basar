@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- One of these is shown after an image was covered. The ayat were copied byte for byte from quran.com. Never retype them. -->
+    <string name="reminder_sees" translatable="false">يَعْلَمُ خَائِنَةَ الْأَعْيُنِ وَمَا تُخْفِي الصُّدُورُ</string>
+    <string name="reminder_sees_source">سورة غافر · الآية 19</string>
+    <string name="reminder_sees_words">الله يراك الآن، حتى حين لا يراك أحد.</string>
+    <string name="reminder_face" translatable="false">وُجُوهٌ يَوْمَئِذٍ نَّاضِرَةٌ\nإِلَىٰ رَبِّهَا نَاظِرَةٌ</string>
+    <string name="reminder_face_source">سورة القيامة · الآيتان 22 و23</string>
+    <string name="reminder_face_words">احفظ عينيك لأعظم نظرة: النظر إلى وجه الله يوم القيامة. لا تدع نظرة عابرة تبعدك عنها.</string>
+    <string name="reminder_provision" translatable="false">وَمَن يَتَّقِ اللَّهَ يَجْعَل لَّهُ مَخْرَجًا\nوَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ</string>
+    <string name="reminder_provision_source">سورة الطلاق · من الآيتين 2 و3</string>
+    <string name="reminder_provision_words">التقوى باب للرزق والبركة، والذنب قد يحرمك منهما.</string>
+    <string name="reminder_steps" translatable="false">يَا أَيُّهَا الَّذِينَ آمَنُوا لَا تَتَّبِعُوا خُطُوَاتِ الشَّيْطَانِ</string>
+    <string name="reminder_steps_source">سورة النور · من الآية 21</string>
+    <string name="reminder_steps_words">قف هنا، عند أول خطوة. فالرجوع منها أسهل.</string>
+
+    <!-- Where one look can lead -->
+    <string name="step_look">نظرة عابرة</string>
+    <string name="step_small">شهوة صغيرة</string>
+    <string name="step_strong">رغبة قوية</string>
+    <string name="step_regret">حسرة وألم في القلب</string>
+
+    <string name="reminder_gaze_words">غض البصر طهارة للقلب، والله خبير بما نصنع.</string>
+</resources>

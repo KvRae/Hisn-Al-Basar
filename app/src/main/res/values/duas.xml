@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Never change a sign of these prayers, or a source without looking it up. -->
+<resources>
+    <!-- Sahih Muslim 2721 -->
+    <string name="dua_guidance" translatable="false">اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى وَالتُّقَى وَالْعَفَافَ وَالْغِنَى</string>
+    <string name="dua_guidance_source">رواه مسلم</string>
+    <!-- Musnad Ahmad 22211 has it about someone else: طهر قلبه وحصن فرجه -->
+    <string name="dua_pure_heart" translatable="false">اللَّهُمَّ طَهِّرْ قَلْبِي، وَحَصِّنْ فَرْجِي</string>
+    <string name="dua_pure_heart_source">من دعاء النبي ﷺ لشاب · رواه أحمد</string>
+    <!-- Abu Dawud 1551, at-Tirmidhi 3492 -->
+    <string name="dua_refuge" translatable="false">اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ شَرِّ سَمْعِي، وَمِنْ شَرِّ بَصَرِي، وَمِنْ شَرِّ لِسَانِي، وَمِنْ شَرِّ قَلْبِي، وَمِنْ شَرِّ مَنِيِّي</string>
+    <string name="dua_refuge_source">رواه أبو داود والترمذي</string>
+    <!-- Abu Dawud 5074, Ibn Majah 3871; part of a longer prayer -->
+    <string name="dua_covering" translatable="false">اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي دِينِي وَدُنْيَايَ وَأَهْلِي وَمَالِي، اللَّهُمَّ اسْتُرْ عَوْرَاتِي وَآمِنْ رَوْعَاتِي</string>
+    <string name="dua_covering_source">رواه أبو داود وابن ماجه</string>
+    <!-- Quran 3:8 -->
+    <string name="dua_mercy" translatable="false">رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِنْ لَدُنْكَ رَحْمَةً</string>
+    <string name="dua_mercy_source">سورة آل عمران · من الآية 8</string>
+    <!-- at-Tirmidhi 2140 -->
+    <string name="dua_firmness" translatable="false">يَا مُقَلِّبَ الْقُلُوبِ ثَبِّتْ قَلْبِي عَلَى دِينِكَ</string>
+    <string name="dua_firmness_source">رواه الترمذي</string>
+    <!-- Not from a hadith, and must never be shown as one -->
+    <string name="dua_general" translatable="false">اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعِفَّةَ وَالطَّهَارَةَ، وَغَضَّ الْبَصَرِ، وَحِفْظَ الْفَرْجِ، وَاصْرِفْ عَنِّي الْفِتَنَ مَا ظَهَرَ مِنْهَا وَمَا بَطَنَ</string>
+    <string name="dua_general_source">دعاء عام</string>
+    <!-- Quran 19:60. The meaning follows at-Tafsir al-Muyassar. -->
+    <!-- Quran 39:53, before uninstalling. Copied from quran.com (imlaei), letters compared with alquran.cloud. -->
+    <string name="leave_verse" translatable="false">قُلْ يَا عِبَادِيَ الَّذِينَ أَسْرَفُوا عَلَىٰ أَنفُسِهِمْ لَا تَقْنَطُوا مِن رَّحْمَةِ اللَّهِ ۚ إِنَّ اللَّهَ يَغْفِرُ الذُّنُوبَ جَمِيعًا ۚ إِنَّهُ هُوَ الْغَفُورُ الرَّحِيمُ</string>
+    <string name="leave_verse_source">سورة الزمر · الآية 53</string>
+    <!-- Quran 4:28, on the waiting time page and while an app rests. Copied from quran.com (imlaei), letters compared with alquran.cloud. -->
+    <string name="weakness_verse" translatable="false">يُرِيدُ اللَّهُ أَن يُخَفِّفَ عَنكُمْ ۚ وَخُلِقَ الْإِنسَانُ ضَعِيفًا</string>
+    <string name="weakness_verse_source">سورة النساء · الآية 28</string>
+</resources>
