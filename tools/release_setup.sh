@@ -67,10 +67,15 @@ signing_key() {
     ask PASSWORD "Its password (Enter skips)"
     [ -n "$PASSWORD" ] || return 0
   else
-    say "It doesn't exist yet, so it is made now. Take a long password from a password manager."
+    say "It doesn't exist yet, so it is made now. Take a long password from a password manager:" \
+      "at least 12 characters, only English letters, digits and signs such as - _ . ! #"
     ask PASSWORD "New password (Enter skips)"
     [ -n "$PASSWORD" ] || return 0
     [ ${#PASSWORD} -ge 12 ] || fail "Take at least 12 characters."
+    # Java's keytool refuses anything else, such as é, € or Arabic letters.
+    if LC_ALL=C grep -q '[^ -~]' <<< "$PASSWORD"; then
+      fail "The password has a character that keytool can't use, such as é, € or an Arabic letter. Nothing was made."
+    fi
     ask again "The same password again"
     [ "$PASSWORD" = "$again" ] || fail "The two passwords differ. Nothing was made."
     (umask 077 && PASSWORD=$PASSWORD keytool -genkeypair -keystore "$KEYSTORE" -storetype PKCS12 -alias hisn \
@@ -88,28 +93,47 @@ signing_key() {
 }
 
 website_token() {
-  local token
+  local token answer
   say "" "Token for $WEBSITE: https://github.com/settings/personal-access-tokens/new" \
-    "Only that repository, and only Contents: Read and write."
+    "Resource owner KvRae > Only select repositories > hisn-al-basar-website >" \
+    "Repository permissions > Contents > Read and write. Copy it at once: GitHub shows it only one time."
   ask token "Token (Enter skips)"
   [ -n "$token" ] || return 0
+  token=${token//[[:space:]]/}
   # Writes the text for a release and publishes nothing, but GitHub asks for the same right.
-  GH_TOKEN=$token gh api -X POST "repos/$WEBSITE/releases/generate-notes" -f tag_name=v0.0.0 -f target_commitish=main \
-    > /dev/null 2>&1 || fail "GitHub refused this token. Check the repository, the right and the date. It wasn't kept."
+  if ! answer=$(GH_TOKEN=$token gh api -X POST "repos/$WEBSITE/releases/generate-notes" -f tag_name=v0.0.0 \
+    -f target_commitish=main 2>&1); then
+    case $answer in
+      *"HTTP 401"*) fail "GitHub doesn't know this token. It was cut off, mistyped, deleted, or has expired." \
+        "It has ${#token} characters and should begin with github_pat_. Copy it again, or make a new one." ;;
+      *"HTTP 403"* | *"HTTP 404"*) fail "The token is real, but may not write to $WEBSITE. Open it at" \
+        "https://github.com/settings/personal-access-tokens and check: owner KvRae, Only select repositories >" \
+        "hisn-al-basar-website, Repository permissions > Contents > Read and write." ;;
+      *) fail "GitHub answered: $(tail -n 1 <<< "$answer")" ;;
+    esac
+  fi
   printf %s "$token" | give HISN_WEBSITE_TOKEN
 }
 
 huawei_client() {
-  local id secret
+  local id secret answer
   say "" "Huawei: AppGallery Connect > Users and permissions > API key > Connect API > API client"
   ask id "Client ID (Enter skips)"
   [ -n "$id" ] || return 0
   ask secret "Key"
-  ID=$id SECRET=$secret python3 -c 'import json, os
+  id=${id//[[:space:]]/} secret=${secret//[[:space:]]/}
+  answer=$(ID=$id SECRET=$secret python3 -c 'import json, os
 print(json.dumps({"grant_type": "client_credentials", "client_id": os.environ["ID"], "client_secret": os.environ["SECRET"]}))' |
     curl -sS -m 30 -H "Content-Type: application/json" --data-binary @- \
-      https://connect-api.cloud.huawei.com/api/oauth2/v1/token | grep -q '"access_token"' ||
-    fail "Huawei refused this client. Nothing was kept."
+      https://connect-api.cloud.huawei.com/api/oauth2/v1/token 2>&1) || true
+  case $answer in
+    *'"access_token"'*) ;;
+    *"invalid client id"*) fail "Huawei doesn't know this client ID (${#id} characters). It must come from the table on the tab" \
+      "API client, not from Project settings, OAuth 2.0 or agconnect-services.json. Nothing was kept." ;;
+    *"client id or secret error"*) fail "The client ID looks right, but it and the key don't belong together, or this isn't an API client." \
+      "Copy both from the same row of the tab API client (the key has ${#secret} characters here). Nothing was kept." ;;
+    *) fail "Huawei answered: ${answer:-nothing}. Nothing was kept." ;;
+  esac
   printf %s "$id" | give HUAWEI_CLIENT_ID
   printf %s "$secret" | give HUAWEI_CLIENT_SECRET
 }
