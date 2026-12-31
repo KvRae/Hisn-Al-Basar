@@ -67,10 +67,15 @@ signing_key() {
     ask PASSWORD "Its password (Enter skips)"
     [ -n "$PASSWORD" ] || return 0
   else
-    say "It doesn't exist yet, so it is made now. Take a long password from a password manager."
+    say "It doesn't exist yet, so it is made now. Take a long password from a password manager:" \
+      "at least 12 characters, only English letters, digits and signs such as - _ . ! #"
     ask PASSWORD "New password (Enter skips)"
     [ -n "$PASSWORD" ] || return 0
     [ ${#PASSWORD} -ge 12 ] || fail "Take at least 12 characters."
+    # Java's keytool refuses anything else, such as é, € or Arabic letters.
+    if LC_ALL=C grep -q '[^ -~]' <<< "$PASSWORD"; then
+      fail "The password has a character that keytool can't use, such as é, € or an Arabic letter. Nothing was made."
+    fi
     ask again "The same password again"
     [ "$PASSWORD" = "$again" ] || fail "The two passwords differ. Nothing was made."
     (umask 077 && PASSWORD=$PASSWORD keytool -genkeypair -keystore "$KEYSTORE" -storetype PKCS12 -alias hisn \
