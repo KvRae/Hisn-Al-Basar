@@ -29,7 +29,7 @@ PLEASE DO NOT LOOK FOR ADULT CONTENT TO TEST IT. These steps are safe.
 - "Let Hisn Al-Basar check the screen": tap "Open settings", find Hisn Al-Basar in the system's accessibility settings and turn it on. The app comes back by itself.
 - On Android 10 and older, also allow screen capture in the system's dialog.
 - Home now says "You're protected". That is all the app needs.
-- A card on Home shows the level of protection as a growing figure and offers further layers, such as a warning if protection stops. All of them are optional. Please leave out the waiting time, so that turning protection off stays quick.
+- A card on Home shows the level of protection as a growing castle and offers further layers, such as a warning if protection stops. All of them are optional. Please leave out the waiting time, so that turning protection off stays quick.
 
 3. SAFE TEST OF THE IMAGE CHECK
 - Open the "Activity" tab and tap "Test a photo".

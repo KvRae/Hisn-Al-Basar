@@ -19,6 +19,7 @@ import kotlinx.coroutines.launch
 /**
  * Leads through the [steps] that protection needs one by one, or through a single [step] that adds a layer, and opens the
  * right settings screen for each. [strength] is how strong protection is before it. [byWord]: only the user knows.
+ * [onCheck] reads the phone's settings again.
  */
 @Composable
 fun SetupFlow(
@@ -27,7 +28,7 @@ fun SetupFlow(
     strength: Float,
     byWord: Boolean,
     onConfirm: () -> Unit,
-    onNotificationsChanged: () -> Unit,
+    onCheck: () -> Unit,
     onClose: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -38,7 +39,7 @@ fun SetupFlow(
         }
     }
     val askToNotify = rememberLauncherForActivityResult(RequestPermission()) { granted ->
-        onNotificationsChanged()
+        onCheck()
         // After two refusals Android no longer asks, and never about a single kind of notification.
         val canAskAgain = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             (context as? Activity)?.shouldShowRequestPermissionRationale(POST_NOTIFICATIONS) == true
@@ -65,6 +66,7 @@ fun SetupFlow(
                 SetupStep.BATTERY -> SetupScreens.openBattery(context)
             }
         },
+        onCheck = onCheck,
         onConfirm = onConfirm,
         onClose = onClose,
     )

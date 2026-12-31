@@ -30,7 +30,7 @@ Take each once with the app in Arabic and once in English.
 
 | # | Page | Caption, English | Caption, Arabic | Take care |
 | --- | --- | --- | --- | --- |
-| 1 | Home, with **“You’re protected”** | A calmer phone | هاتف أهدأ | Protection really on. The card with the growing figure may show a layer to add |
+| 1 | Home, with **“You’re protected”** | A calmer phone | هاتف أهدأ | Protection really on. The card with the growing castle may show a layer to add |
 | 2 | Welcome page | What is on your screen stays on your phone | ما على شاشتك يبقى على هاتفك | |
 | 3 | **“How strict should Hisn Al-Basar be?”** | You choose how strict it is | أنت تختار درجة التشدد | |
 | 4 | **“Close inappropriate sites”** | Blocks sites on the built-in list | يحجب المواقع الموجودة في القائمة | The page is short, so the script ends the picture after its text |
