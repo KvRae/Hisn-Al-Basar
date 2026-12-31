@@ -1,0 +1,6 @@
+{
+  "ignoredFiles": [
+    "store/icon/*",
+    "fastlane/metadata/android/*/images/icon.png"
+  ]
+}
