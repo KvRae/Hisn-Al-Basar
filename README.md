@@ -12,11 +12,11 @@
 ![No internet permission](https://img.shields.io/badge/internet%20permission-none-1C4A50)
 ![No ads, no tracking](https://img.shields.io/badge/ads%20%26%20tracking-none-1C4A50)
 ![Arabic and English](https://img.shields.io/badge/languages-العربية%20%7C%20English-FFB48F)
-![Not released yet](https://img.shields.io/badge/release-coming%20soon-A2361A)
+[![Newest version](https://img.shields.io/github/v/release/KvRae/hisn-al-basar-website?label=release&color=A2361A)](https://github.com/KvRae/hisn-al-basar-website/releases/latest)
 
 <a href="https://kvrae.tech/hisn-al-basar-website/en/#download"><img src="docs/img/get-google-play.svg" alt="Google Play: coming soon" height="60"></a>
 <a href="https://kvrae.tech/hisn-al-basar-website/en/#download"><img src="docs/img/get-appgallery.svg" alt="Huawei AppGallery: coming soon" height="60"></a>
-<a href="https://kvrae.tech/hisn-al-basar-website/en/#download"><img src="docs/img/get-github.svg" alt="APK from GitHub: coming soon" height="60"></a>
+<a href="https://github.com/KvRae/hisn-al-basar-website/releases/latest/download/Hisn-Al-Basar.apk"><img src="docs/img/get-github.svg" alt="Download the APK from GitHub" height="60"></a>
 
 [Website](https://kvrae.tech/hisn-al-basar-website/en/) · [الموقع بالعربية](https://kvrae.tech/hisn-al-basar-website/) · [Privacy policy](https://kvrae.tech/hisn-al-basar-website/en/privacy/) · [Help](https://kvrae.tech/hisn-al-basar-website/en/help/)
 
