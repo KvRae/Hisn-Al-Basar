@@ -93,14 +93,25 @@ signing_key() {
 }
 
 website_token() {
-  local token
+  local token answer
   say "" "Token for $WEBSITE: https://github.com/settings/personal-access-tokens/new" \
-    "Only that repository, and only Contents: Read and write."
+    "Resource owner KvRae > Only select repositories > hisn-al-basar-website >" \
+    "Repository permissions > Contents > Read and write. Copy it at once: GitHub shows it only one time."
   ask token "Token (Enter skips)"
   [ -n "$token" ] || return 0
+  token=${token//[[:space:]]/}
   # Writes the text for a release and publishes nothing, but GitHub asks for the same right.
-  GH_TOKEN=$token gh api -X POST "repos/$WEBSITE/releases/generate-notes" -f tag_name=v0.0.0 -f target_commitish=main \
-    > /dev/null 2>&1 || fail "GitHub refused this token. Check the repository, the right and the date. It wasn't kept."
+  if ! answer=$(GH_TOKEN=$token gh api -X POST "repos/$WEBSITE/releases/generate-notes" -f tag_name=v0.0.0 \
+    -f target_commitish=main 2>&1); then
+    case $answer in
+      *"HTTP 401"*) fail "GitHub doesn't know this token. It was cut off, mistyped, deleted, or has expired." \
+        "It has ${#token} characters and should begin with github_pat_. Copy it again, or make a new one." ;;
+      *"HTTP 403"* | *"HTTP 404"*) fail "The token is real, but may not write to $WEBSITE. Open it at" \
+        "https://github.com/settings/personal-access-tokens and check: owner KvRae, Only select repositories >" \
+        "hisn-al-basar-website, Repository permissions > Contents > Read and write." ;;
+      *) fail "GitHub answered: $(tail -n 1 <<< "$answer")" ;;
+    esac
+  fi
   printf %s "$token" | give HISN_WEBSITE_TOKEN
 }
 
