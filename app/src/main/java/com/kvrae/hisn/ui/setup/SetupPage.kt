@@ -37,7 +37,7 @@ import com.kvrae.hisn.ui.common.Note
 import com.kvrae.hisn.ui.common.Page
 import com.kvrae.hisn.ui.common.Progress
 import com.kvrae.hisn.ui.common.ProgressBar
-import com.kvrae.hisn.ui.strength.Figure
+import com.kvrae.hisn.ui.strength.GrowingCastle
 import com.kvrae.hisn.ui.theme.Deep
 
 /**
@@ -82,9 +82,9 @@ fun SetupPage(
             when {
                 step == SetupStep.ACCESSIBILITY -> SettingsPicture()
                 step.required -> Arch(.5f, Modifier.fillMaxWidth().height(200.dp))
-                // He grows on Home, once this layer is added.
+                // It grows on Home, once this layer is added.
                 else -> Surface(shape = MaterialTheme.shapes.large, color = Deep) {
-                    Figure({ strength }, Modifier.fillMaxWidth().height(200.dp).padding(top = 12.dp))
+                    GrowingCastle({ strength }, Modifier.fillMaxWidth().height(200.dp).padding(vertical = 12.dp))
                 }
             }
             step.how?.let { Text(stringResource(it), style = MaterialTheme.typography.bodyLarge) }

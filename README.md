@@ -51,7 +51,7 @@ It is meant for adults who want help with self-control, and for parents.
 
 - **Easy to begin, stronger step by step**: one switch is enough to be protected. Every further layer (a warning if protection
   stops, running without battery limits, blurring people, a waiting time, the strong lock) can be added later from Home,
-  where a man grows from thin and stooped to strong with each of them.
+  where a small, cracked tower grows into a strong castle with each of them.
 - **Screen protection** checks what is on the screen with a model that runs on the phone. On a
   detection, it covers the screen, backs out of the page and returns to the home screen.
 - **App lock** keeps the app closed for 30 seconds after a detection, or for 5 minutes after
