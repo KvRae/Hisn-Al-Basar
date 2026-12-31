@@ -2,6 +2,7 @@ package com.kvrae.hisn.ui.setup
 
 import com.kvrae.hisn.R
 import com.kvrae.hisn.domain.setup.SetupStep
+import com.kvrae.hisn.setup.isSamsung
 
 internal val SetupStep.title
     get() = when (this) {
@@ -21,13 +22,12 @@ internal val SetupStep.why
         SetupStep.BATTERY -> R.string.setup_battery_why
     }
 
-/** Where to tap once the settings are open. Android's own questions need no directions. */
+/** Where to tap once the settings are open. Android's own questions and the numbered picture need no directions. */
 internal val SetupStep.how
     get() = when (this) {
-        SetupStep.ACCESSIBILITY -> R.string.setup_accessibility_body
         SetupStep.AUTOSTART -> R.string.setup_autostart_body
-        SetupStep.BATTERY -> R.string.setup_battery_body
-        SetupStep.SCREEN_CAPTURE, SetupStep.NOTIFICATIONS -> null
+        SetupStep.BATTERY -> if (isSamsung) R.string.setup_battery_body_samsung else R.string.setup_battery_body
+        SetupStep.ACCESSIBILITY, SetupStep.SCREEN_CAPTURE, SetupStep.NOTIFICATIONS -> null
     }
 
 /** Prepares for a system message that sounds alarming. */

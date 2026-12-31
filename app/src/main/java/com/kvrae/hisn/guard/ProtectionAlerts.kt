@@ -29,7 +29,7 @@ import com.kvrae.hisn.domain.protection.StuckWatch
 import com.kvrae.hisn.domain.protection.alertFor
 import com.kvrae.hisn.setup.Leaving
 import com.kvrae.hisn.setup.SetupScreens
-import com.kvrae.hisn.sites.SiteBlocking
+import com.kvrae.hisn.hold.Hold
 import java.util.Date
 
 /** Tells the user when screen protection is off although they want it on. */
@@ -109,7 +109,7 @@ object ProtectionAlerts {
                 notify(
                     context, STOPPED_CHANNEL, context.getString(R.string.stopped_title),
                     context.getString(
-                        if (SiteBlocking.heldFor(context) != null) R.string.stopped_offline else R.string.stopped_body
+                        if (Hold.appOf(context) != null) R.string.stopped_offline else R.string.stopped_body
                     ), turnOnAction(context), remind
                 )
             }

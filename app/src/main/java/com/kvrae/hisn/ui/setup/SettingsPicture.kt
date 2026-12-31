@@ -62,17 +62,17 @@ fun SettingsPicture() {
 }
 
 @Composable
-private fun Small(text: String) = Text(
+internal fun Small(text: String) = Text(
     text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant
 )
 
 @Composable
-private fun RowScope.Name(text: String) =
+internal fun RowScope.Name(text: String) =
     Text(text, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
 
 /** A row of Android's settings, with the [number] of the tap beside it. */
 @Composable
-private fun Tap(number: Int, content: @Composable RowScope.() -> Unit) = Row(
+internal fun Tap(number: Int, content: @Composable RowScope.() -> Unit) = Row(
     Modifier.semantics(mergeDescendants = true) {},
     horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically
 ) {

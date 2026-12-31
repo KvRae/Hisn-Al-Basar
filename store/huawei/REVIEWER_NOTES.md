@@ -9,7 +9,7 @@ exact build you upload.
 ## Short
 
 ```text max=300
-No sign-in needed. Opens in Arabic: tap "English" after the animation. Safe test: Activity > Test a photo, with any ordinary photo. Site blocking: turn it on, then open one.one.one.one; it must not load. Please do not search for inappropriate content. Turn off or uninstall it in system settings.
+No sign-in needed. Opens in Arabic: tap "English" after the animation. Safe test: Activity > Test a photo, any ordinary one. Sites: add example.com under Inappropriate sites, open it in Chrome; it closes. Please do not search for inappropriate content. Turn off or uninstall it in system settings.
 ```
 
 ## Full
@@ -41,11 +41,9 @@ PLEASE DO NOT LOOK FOR ADULT CONTENT TO TEST IT. These steps are safe.
 - What happens after a real detection is shown in the demo video.
 
 4. SAFE TEST OF SITE BLOCKING
-- First open https://one.one.one.one in a browser. It is a harmless page of a DNS service, and it loads.
-- In Hisn Al-Basar, open Home > "Inappropriate sites", tap "I agree, block these sites" and accept the system's VPN question. Tap once to pass the prayer page. The page then says "Site blocking is working."
-- Close the browser completely, open it again and load the same address in a new tab. It no longer opens, because DNS services that would go around the filter are on the block list too. Ordinary sites still open.
-- If it still opens, set Private DNS in the system settings to off or automatic, and turn off any DNS option in the browser.
-- The VPN is local. It has no server, does not change the region and does not open blocked services.
+- Open Home > "Inappropriate sites", type example.com under "Your own sites" and tap "Add this site".
+- Open https://example.com in a browser. After a moment the app covers the screen, shows a short reminder and leaves the page. https://example.org still opens.
+- The same happens for sites on the list inside the app. The app has no internet permission and uses no VPN for this.
 
 5. TURN OFF AND UNINSTALL
 - At any time: system settings > Accessibility > Hisn Al-Basar > off. The app can also be uninstalled there as usual. The app never prevents this.

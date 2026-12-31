@@ -20,9 +20,9 @@ import com.kvrae.hisn.domain.protection.BreakPolicy
 import com.kvrae.hisn.guard.GuardReceiver
 import com.kvrae.hisn.guard.HoldKeeper
 import com.kvrae.hisn.guard.ProtectionAlerts
-import com.kvrae.hisn.guard.SiteAlerts
+import com.kvrae.hisn.guard.HoldAlerts
 import com.kvrae.hisn.guard.WaitKeeper
-import com.kvrae.hisn.sites.SiteBlocking
+import com.kvrae.hisn.hold.Hold
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -52,7 +52,7 @@ class HisnApp : Application() {
             settings.collect {
                 localized = baseContext.inLanguage(it.language)
                 // Whoever stops protection altogether must not stay offline.
-                if (!it.active) SiteBlocking.release(this@HisnApp)
+                if (!it.active) Hold.release(this@HisnApp)
                 strongLock.refresh(this@HisnApp)
                 HoldKeeper.refresh(this@HisnApp)
                 ProtectionAlerts.refresh(this@HisnApp)
@@ -75,7 +75,7 @@ class HisnApp : Application() {
             // Also when it stops or comes back without a change in Android's settings.
             ProtectionService.connected.collect { ProtectionAlerts.refresh(this@HisnApp) }
         }
-        scope.launch { SiteAlerts.run(this@HisnApp) }
+        scope.launch { HoldAlerts.run(this@HisnApp) }
         scope.launch { WaitKeeper.run(this@HisnApp) }
         scope.launch {
             ScanEngine.state.map { it is EngineState.Failed }.distinctUntilChanged()

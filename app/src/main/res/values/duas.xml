@@ -22,15 +22,7 @@
     <!-- Not from a hadith, and must never be shown as one -->
     <string name="dua_general" translatable="false">اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعِفَّةَ وَالطَّهَارَةَ، وَغَضَّ الْبَصَرِ، وَحِفْظَ الْفَرْجِ، وَاصْرِفْ عَنِّي الْفِتَنَ مَا ظَهَرَ مِنْهَا وَمَا بَطَنَ</string>
     <string name="dua_general_source">دعاء عام</string>
-    <!-- Quran 19:59, before site blocking is turned off. The meaning follows Ibn Kathir and al-Jalalayn. -->
-    <string name="sites_off_verse" translatable="false">فَخَلَفَ مِن بَعْدِهِمْ خَلْفٌ أَضَاعُوا الصَّلَاةَ وَاتَّبَعُوا الشَّهَوَاتِ ۖ فَسَوْفَ يَلْقَوْنَ غَيًّا</string>
-    <string name="sites_off_verse_source">سورة مريم · الآية 59</string>
-    <string name="sites_off_meaning_title">معنى الآية</string>
-    <string name="sites_off_meaning">وعيد بالخسران أو العذاب الشديد لمن قدّم شهواته على الصلاة. وقيل: «غيًّا» وادٍ في جهنم.</string>
     <!-- Quran 19:60. The meaning follows at-Tafsir al-Muyassar. -->
-    <string name="sites_off_hope" translatable="false">إِلَّا مَنْ تَابَ وَآمَنَ وَعَمِلَ صَالِحًا فَأُولَٰئِكَ يَدْخُلُونَ الْجَنَّةَ وَلَا يُظْلَمُونَ شَيْئًا</string>
-    <string name="sites_off_hope_source">سورة مريم · الآية 60</string>
-    <string name="sites_off_hope_meaning">من تاب من ذنبه وآمن بربه وعمل صالحًا، قبل الله توبته وأدخله الجنة، ولا يُنقَص شيئًا من أعماله الصالحة.</string>
     <!-- Quran 39:53, before uninstalling. Copied from quran.com (imlaei), letters compared with alquran.cloud. -->
     <string name="leave_verse" translatable="false">قُلْ يَا عِبَادِيَ الَّذِينَ أَسْرَفُوا عَلَىٰ أَنفُسِهِمْ لَا تَقْنَطُوا مِن رَّحْمَةِ اللَّهِ ۚ إِنَّ اللَّهَ يَغْفِرُ الذُّنُوبَ جَمِيعًا ۚ إِنَّهُ هُوَ الْغَفُورُ الرَّحِيمُ</string>
     <string name="leave_verse_source">سورة الزمر · الآية 53</string>

@@ -26,37 +26,25 @@ Core function. With the user's consent, the service sees which app is open, take
 ### android.permission.BIND_VPN_SERVICE
 
 ```text max=500
-Optional, off until the user agrees. A local VPN on the phone receives DNS lookups only, to block inappropriate sites and turn on safe search. There is no VPN server. Other traffic does not pass through it, page contents are never seen and site names are not logged. During a 5-minute break that the user starts for a bank app, it keeps other apps offline by dropping their traffic unread. It is not used to change region or to reach blocked services.
+Only during a 5-minute break that the user starts for a bank app which refuses to run beside an accessibility service. It keeps the other apps offline while the screen isn't checked, by dropping their traffic unread. There is no VPN server, and the app has no internet permission, so it can't pass anything on. It is not used to change region or to reach blocked services.
 ```
 
 ```text max=500
-اختياري، ومتوقف حتى يوافق المستخدم. اتصال VPN محلي داخل الهاتف يستقبل طلبات أسماء المواقع (DNS) فقط لحجب المواقع غير اللائقة وتفعيل البحث الآمن. لا يوجد خادم VPN. لا يمرّ به باقي الاتصال، ولا تُرى محتويات الصفحات، ولا تُسجَّل أسماء المواقع. وأثناء توقف مدته 5 دقائق يبدؤه المستخدم لتطبيق بنك، يُبقي التطبيقات الأخرى بلا إنترنت دون قراءة بياناتها. لا يُستخدم لتغيير المنطقة أو للوصول إلى خدمات محجوبة.
+فقط أثناء توقف مدته 5 دقائق يبدؤه المستخدم لتطبيق بنك لا يعمل مع خدمة إمكانية الوصول. يُبقي التطبيقات الأخرى بلا إنترنت ما دامت الشاشة لا تُفحص، ويُهمل اتصالها دون قراءته. لا يوجد خادم VPN، ولا يملك التطبيق إذن الإنترنت، فلا يستطيع إرسال أي شيء. لا يُستخدم لتغيير المنطقة أو للوصول إلى خدمات محجوبة.
 ```
 
 ## Permissions the app requests
 
-### android.permission.INTERNET
-
-```text max=500
-Site blocking passes allowed DNS lookups on to the phone's own network, as they would go without the app. The app has no server, no account, no ads and no analytics.
-```
-
-### android.permission.ACCESS_NETWORK_STATE
-
-```text max=500
-Site blocking needs to know which network the phone is using, and its DNS server, so that allowed site lookups go through the phone's own network.
-```
-
 ### android.permission.POST_NOTIFICATIONS
 
 ```text max=500
-Warns the user when protection has stopped, reminds them during a break for a bank app, and shows the notice that the system requires while site blocking or screen capture runs. No advertising and no push messages from a server. The app also works without it.
+Warns the user when protection has stopped, reminds them during a break for a bank app, and shows the notice that the system requires while a bank break or screen capture runs. No advertising and no push messages from a server. The app also works without it.
 ```
 
 ### android.permission.RECEIVE_BOOT_COMPLETED
 
 ```text max=500
-After a restart or an update, the app checks whether the protection the user turned on is still running, restarts site blocking if the user had turned it on, and shows a notification if screen protection has stopped.
+After a restart or an update, the app checks whether the protection the user turned on is still running, and shows a notification if screen protection has stopped.
 ```
 
 ### android.permission.REQUEST_DELETE_PACKAGES
@@ -80,7 +68,7 @@ Only for Android 7 to 10, where an accessibility service can't take screenshots.
 ### android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED
 
 ```text max=500
-The foreground service type that the system reserves for active VPN apps, among others. It keeps the optional local site blocking running after the user turned it on.
+The foreground service type that the system reserves for active VPN apps, among others. It keeps other apps offline during a break that the user started for a bank app.
 ```
 
 ### com.kvrae.hisn.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION

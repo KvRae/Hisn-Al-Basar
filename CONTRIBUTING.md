@@ -39,7 +39,8 @@ reusing the code or sending a substantial contribution.
 ## Ground rules
 
 - Screen images stay in memory on the phone. Never save, log or send them.
-- Don't log the host names that site blocking looks up.
+- Don't log the addresses that are read from the screen.
+- Hisn has no internet permission. Don't add it, and don't add libraries that need it.
 - Never put explicit images in the repository, issues or pull requests.
 - Never commit signing keys, `local.properties` or personal data.
 - List new third-party code, models or data in `THIRD_PARTY_NOTICES.md`.

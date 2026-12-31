@@ -48,4 +48,4 @@ body:
     id: extra
     attributes:
       label: Settings and logs
-      description: Strictness, small-image checking, other VPN or Private DNS, relevant log lines.
+      description: Strictness, small-image checking, browser, other VPN, relevant log lines.

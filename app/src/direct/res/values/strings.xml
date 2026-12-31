@@ -35,23 +35,4 @@
     <string name="restart_how">يمكنك السماح له بالعودة وحده بعد الاستراحة. وصّل هاتفك بحاسوب مع تفعيل تصحيح أخطاء USB، ونفّذ هذا الأمر مرة واحدة:</string>
     <string name="restart_limits">على هواتف Xiaomi فعّل أيضًا «تصحيح أخطاء USB (إعدادات الأمان)». يتيح هذا الإذن تغيير إعدادات محمية في الهاتف، ولا يستخدمه «حصن البصر» إلا لإعادة تفعيل فحص الشاشة. إذا حذفت التطبيق وثبّتّه من جديد فأعد تنفيذ الأمر.</string>
 
-    <string name="update_title">إصدار جديد من «حصن البصر»</string>
-    <string name="update_version">الإصدار %1$s، حجم التنزيل %2$s</string>
-    <string name="update_android_asks">بعد التنزيل يسألك أندرويد قبل التثبيت. وقد يطلب منك أول مرة أن تسمح لـ«حصن البصر» بتثبيت التطبيقات. يُغلق «حصن البصر» أثناء التثبيت ثم تعود الحماية وحدها، وتبقى إعداداتك كما هي.</string>
-    <string name="update_now">تحديث</string>
-    <string name="update_later">لاحقًا</string>
-    <string name="update_stop">إيقاف</string>
-    <string name="update_downloading">يجري التنزيل…</string>
-    <string name="update_failed">لم يكتمل التحديث</string>
-    <string name="update_failed_text">ما زال إصدارك الحالي يعمل. يمكنك المحاولة لاحقًا، أو تنزيل ملف التثبيت من المتصفح.</string>
-    <string name="update_browser">فتح المتصفح</string>
-    <string name="update_automatic">البحث عن إصدار جديد</string>
-    <string name="update_automatic_text">مرة في اليوم على الأكثر عندما تفتح «حصن البصر»، يسأل GitHub عن آخر إصدار. يرى GitHub عنوان اتصالك كما يراه أي موقع، ولا يُرسل عنك ولا عن هاتفك شيء آخر.</string>
-    <string name="update_look">البحث الآن</string>
-    <string name="update_looking">يجري البحث…</string>
-    <string name="update_none">لديك آخر إصدار</string>
-    <string name="update_unreachable">تعذّر الاتصال. حاول مجددًا</string>
-    <string name="update_no_space">لا توجد مساحة كافية على هاتفك. احذف شيئًا لا تحتاج إليه ثم حاول مجددًا.</string>
-    <string name="update_other_key">نسختك الحالية موقّعة بمفتاح آخر، لذلك لا يستبدلها أندرويد. للانتقال إلى الإصدار الجديد، أوقف الحماية وألغِ تثبيت «حصن البصر» ثم ثبّته من موقعنا.</string>
-    <string name="update_other_phone">الإصدار الجديد لا يعمل على هذا الهاتف. ويبقى إصدارك الحالي يعمل.</string>
 </resources>

@@ -7,10 +7,8 @@ import android.content.Context
 import android.content.Intent
 import com.kvrae.hisn.capture.ScreenCaptureService
 import com.kvrae.hisn.data.settings.SettingsStore
-import com.kvrae.hisn.domain.waiting.Choice
 import com.kvrae.hisn.domain.waiting.WaitingChange
 import com.kvrae.hisn.domain.waiting.WaitingTime
-import com.kvrae.hisn.sites.SiteBlocking
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -62,7 +60,6 @@ object WaitKeeper {
 
     private fun apply(context: Context, changes: List<WaitingChange>) {
         val store = SettingsStore.get(context)
-        if (changes.any { it.choice == Choice.SITES }) SiteBlocking.disable(context)
         store.update { WaitingTime.apply(it, changes) }
         if (!store.settings.value.enabled) ScreenCaptureService.stop(context)
     }

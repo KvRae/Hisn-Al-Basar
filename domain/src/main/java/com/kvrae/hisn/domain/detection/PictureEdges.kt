@@ -29,6 +29,35 @@ class PictureEdges(private val colours: IntArray, private val width: Int, privat
         return Region(start, top, end, bottom).takeIf { start < end }
     }
 
+    /**
+     * All pictures at least [leastSide] wide and high. The page is cut along its plain rows, each piece along its
+     * plain columns, and so on, until nothing is left to cut. Words fall apart into lines, which are too low.
+     */
+    fun all(leastSide: Int): List<Region> = if (plain.isEmpty()) emptyList() else buildList {
+        cut(Region(0, 0, width, height), byRows = true, isUncut = false, leastSide)
+    }
+
+    /** [isUncut] is set if [part] couldn't be cut the other way. */
+    private fun MutableList<Region>.cut(part: Region, byRows: Boolean, isUncut: Boolean, leastSide: Int) {
+        val pieces =
+            if (byRows) runs(part.top, part.bottom) { isPlainRow(it, part.left, part.right) }
+                .map { part.copy(top = it.first, bottom = it.last + 1) }
+            else runs(part.left, part.right) { isPlainColumn(it, part.top, part.bottom) }
+                .map { part.copy(left = it.first, right = it.last + 1) }
+        if (isUncut && pieces.singleOrNull() == part) add(part)
+        else pieces.filter { it.right - it.left >= leastSide && it.bottom - it.top >= leastSide }
+            .forEach { cut(it, !byRows, it == part, leastSide) }
+    }
+
+    /** The stretches between [from] and [to] without anything plain. */
+    private inline fun runs(from: Int, to: Int, isPlain: (Int) -> Boolean): List<IntRange> = buildList {
+        var start = from
+        for (i in from..to) if (i == to || isPlain(i)) {
+            if (i > start) add(start until i)
+            start = i + 1
+        }
+    }
+
     private fun isPlainRow(y: Int, left: Int, right: Int) = isPlain(right - left) { colours[y * width + left + it] }
 
     private fun isPlainColumn(x: Int, top: Int, bottom: Int) = isPlain(bottom - top) { colours[(top + it) * width + x] }

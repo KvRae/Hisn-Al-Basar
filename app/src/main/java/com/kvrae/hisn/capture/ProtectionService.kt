@@ -9,7 +9,9 @@ import com.kvrae.hisn.blocking.StripScroll
 import com.kvrae.hisn.channel.strongLock
 import com.kvrae.hisn.data.settings.SettingsStore
 import com.kvrae.hisn.domain.detection.WarningLabels
-import com.kvrae.hisn.sites.SiteBlocking
+import com.kvrae.hisn.domain.sites.OwnSites
+import com.kvrae.hisn.hold.Hold
+import com.kvrae.hisn.sites.AdultSites
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -42,12 +44,15 @@ class ProtectionService : AccessibilityService() {
         settings.update { it.copy(everStarted = true, breakUntil = 0) }
         if (returnToAppWhenEnabled) openApp()
         // Screens are checked again, so the other apps may go online.
-        SiteBlocking.release(this)
+        Hold.release(this)
         // Phone cleaners end the whole app, but Android only restarts this service by itself.
-        SiteBlocking.resume(this)
+        Hold.resume(this)
 
+        val isAdultSite = AdultSites.rule(this)
         val newWatcher = ScreenWatcher(
-            this, settings, ScreenReader(this, WarningLabels(SiteBlocking.adultSites(this))::matches)
+            this, settings, ScreenReader(this, WarningLabels(isAdultSite)::matches) { host ->
+                isAdultSite(host) || OwnSites.block(settings.settings.value.ownSites, host)
+            }
         )
         watcher = newWatcher
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).also {
@@ -101,7 +106,8 @@ class ProtectionService : AccessibilityService() {
         returnToAppWhenEnabled = false
         startActivity(
             Intent(this, MainActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                // Android's settings can lie on top of our page, in the same task.
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         )
     }
 

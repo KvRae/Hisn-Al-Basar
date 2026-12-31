@@ -8,9 +8,6 @@
         android:name="android.permission.WRITE_SECURE_SETTINGS"
         tools:ignore="ProtectedPermissions" />
 
-    <!-- To hand a new version from GitHub to Android, which then asks the user. The build for the stores must not have it. -->
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-
     <queries>
         <!-- To know how this phone writes the question before uninstalling. -->
         <package android:name="com.android.packageinstaller" />
@@ -48,10 +45,5 @@
             android:launchMode="singleTask"
             android:taskAffinity=""
             android:theme="@style/Theme.Hisn" />
-
-        <!-- Only Android's answer to our own installation reaches it. -->
-        <receiver
-            android:name=".update.UpdateReceiver"
-            android:exported="false" />
     </application>
 </manifest>

@@ -19,7 +19,11 @@ import com.kvrae.hisn.R
 
 /** Why the settings on a page can't be changed, or that they soon can't be. Not in red: nothing is wrong. */
 @Composable
-fun LockNote(locked: Boolean) = Surface(
+fun LockNote(locked: Boolean) =
+    LockNote(stringResource(if (locked) R.string.settings_locked else R.string.settings_will_lock))
+
+@Composable
+fun LockNote(text: String) = Surface(
     Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium,
     color = MaterialTheme.colorScheme.surfaceVariant, contentColor = MaterialTheme.colorScheme.onSurface
 ) {
@@ -28,9 +32,6 @@ fun LockNote(locked: Boolean) = Surface(
         horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(painterResource(R.drawable.ic_lock), null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.primary)
-        Text(
-            stringResource(if (locked) R.string.settings_locked else R.string.settings_will_lock),
-            style = MaterialTheme.typography.bodyMedium
-        )
+        Text(text, style = MaterialTheme.typography.bodyMedium)
     }
 }

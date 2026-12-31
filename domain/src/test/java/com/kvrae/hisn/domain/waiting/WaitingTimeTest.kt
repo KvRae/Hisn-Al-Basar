@@ -64,6 +64,13 @@ class WaitingTimeTest {
         assertEquals(Strictness.STRICT, wish.change { it.copy(strictness = Strictness.STRICT) }.later(24).strictness)
     }
 
+    @Test fun sitesCanBeAddedButNotRemovedWhileProtectionIsOn() {
+        val own = day.copy(ownSites = setOf("a.com"))
+        assertEquals(setOf("a.com", "b.com"), own.change { it.copy(ownSites = it.ownSites + "b.com") }.ownSites)
+        assertEquals(setOf("a.com"), own.change { it.copy(ownSites = emptySet()) }.ownSites)
+        assertEquals(emptySet<String>(), own.copy(enabled = false).change { it.copy(ownSites = emptySet()) }.ownSites)
+    }
+
     @Test fun whatIsNoSettingStaysFree() {
         val changed = day.change { it.copy(language = Language.ENGLISH, daylight = Daylight.NIGHT, breakUntil = 5, confirmedSteps = setOf("A")) }
         assertEquals(day.copy(language = Language.ENGLISH, daylight = Daylight.NIGHT, breakUntil = 5, confirmedSteps = setOf("A")), changed)
