@@ -15,6 +15,7 @@ import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -25,11 +26,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.kvrae.hisn.blocking.PeopleBlur
 import com.kvrae.hisn.capture.ScreenCaptureService
 import com.kvrae.hisn.channel.strongLock
 import com.kvrae.hisn.domain.detection.EngineState
 import com.kvrae.hisn.domain.settings.Settings
+import com.kvrae.hisn.domain.setup.Layer
 import com.kvrae.hisn.domain.setup.SetupStep
+import com.kvrae.hisn.domain.setup.Strength
 import com.kvrae.hisn.domain.setup.stepsFor
 import com.kvrae.hisn.domain.waiting.WaitingTime
 import com.kvrae.hisn.guard.ComeBack
@@ -51,6 +55,7 @@ import com.kvrae.hisn.ui.people.PeoplePage
 import com.kvrae.hisn.ui.permissions.PermissionsPage
 import com.kvrae.hisn.ui.setup.SetupFlow
 import com.kvrae.hisn.ui.sites.SitesPage
+import com.kvrae.hisn.ui.strength.StrengthPage
 import com.kvrae.hisn.ui.strictness.StrictnessPage
 import com.kvrae.hisn.ui.theme.Deep
 import com.kvrae.hisn.ui.waiting.StopPage
@@ -79,21 +84,39 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel, start: Pla
     val next = state.nextStep(steps, phone)
     // Android connects our service a moment after the app starts.
     val connecting = next == SetupStep.ACCESSIBILITY && phone.accessibility
-    // Opens by itself right after consent and whenever protection can't work, then leads through the
-    // optional steps too. Later on, a card on Home reminds of those.
+    // Opens by itself right after consent and whenever protection can't work, but only for what protection
+    // needs. Everything else is a layer that the user adds from Home.
     // Whoever asked for a page gets that page, not the setup.
     var showSetup by rememberSaveable {
         mutableStateOf(start == Place.HOME && state.settings.enabled && next?.required == true && !connecting)
     }
-    val settingUp = showSetup && next != null && state.settings.enabled
+    var wished by rememberSaveable { mutableStateOf<SetupStep?>(null) }
+    val step = if (next?.required == true) next.takeIf { showSetup } else wished?.takeIf { state.isOpen(it, phone) }
+    // Done: it must not open by itself if the user takes the permission back one day.
+    LaunchedEffect(step) { if (step == null) wished = null }
+    val settingUp = step != null && state.settings.enabled
+    val strength = Strength.of(
+        state.settings, steps, PeopleBlur.isSupported, strongLock.layer != null
+    ) { state.isOpen(it, phone) }
+    val seen = rememberSaveable { mutableFloatStateOf(0f) }
+    val add = { layer: Layer ->
+        when (layer) {
+            Layer.SCREEN -> { showSetup = true; place = Place.HOME }
+            Layer.PEOPLE -> place = Place.PEOPLE
+            Layer.WAIT -> place = Place.WAIT
+            Layer.LOCK -> strongLock.layer?.open?.invoke(context) ?: Unit
+            else -> { wished = layer.step; place = Place.HOME }
+        }
+    }
     StatusBarIcons(onDark = place.isDark && !settingUp, below = (place.isTab || place.isCalm) && !settingUp)
-    if (settingUp && next != null) return SetupFlow(
-        step = next,
-        steps = steps,
-        byWord = phone.needsWord(next),
-        onConfirm = { viewModel.update { it.copy(confirmedSteps = it.confirmedSteps + next.name) } },
-        onNotificationsChanged = { phone = readPhoneSettings(context) },
-        onClose = { showSetup = false },
+    if (settingUp) return SetupFlow(
+        step = step,
+        steps = steps.filter { it.required },
+        strength = strength.share,
+        byWord = phone.needsWord(step),
+        onConfirm = { viewModel.update { it.copy(confirmedSteps = it.confirmedSteps + step.name) } },
+        onCheck = { phone = readPhoneSettings(context) },
+        onClose = { showSetup = false; wished = null },
     )
 
     val menu = rememberDrawerState(DrawerValue.Closed)
@@ -113,7 +136,7 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel, start: Pla
             Box {
                 when (shown) {
                     Place.HOME -> Home(
-                        state, if (connecting) null else next, viewModel::setLanguage,
+                        state, if (connecting) null else next, strength, seen, viewModel::setLanguage,
                         onFix = { status ->
                             when (status) {
                                 Status.ON_BREAK ->
@@ -126,7 +149,7 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel, start: Pla
                                 }
                             }
                         },
-                        onSetup = { showSetup = true },
+                        onAdd = add,
                         onTurnOff = { if (!viewModel.setProtection(false)) place = Place.WAITING },
                         onOpen = { place = it },
                         onMenu = { scope.launch { menu.open() } },
@@ -139,9 +162,14 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel, start: Pla
                         }
                     }
                     Place.PERMISSIONS ->
-                        PermissionsPage(state, steps, phone, onLeave)
+                        PermissionsPage(
+                            state, steps, phone,
+                            onSetUp = { it: SetupStep -> wished = it }.takeIf { state.settings.enabled && next?.required != true },
+                            onLeave = onLeave
+                        )
                     Place.LICENCES -> LicencesPage(home)
                     Place.ABOUT -> AboutPage(home)
+                    Place.STRENGTH -> StrengthPage(strength, seen, add, home)
                     Place.STRICTNESS -> StrictnessPage(state.settings, update, home)
                     Place.PEOPLE -> PeoplePage(state.settings, update, home, onLook = { place = Place.BLUR_LOOK })
                     Place.BLUR_LOOK -> BlurLookPage(state.settings, update) { place = Place.PEOPLE }

@@ -22,6 +22,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableFloatState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -31,7 +32,9 @@ import com.kvrae.hisn.R
 import com.kvrae.hisn.channel.strongLock
 import com.kvrae.hisn.domain.protection.BreakPolicy
 import com.kvrae.hisn.domain.settings.Language
+import com.kvrae.hisn.domain.setup.Layer
 import com.kvrae.hisn.domain.setup.SetupStep
+import com.kvrae.hisn.domain.setup.Strength
 import com.kvrae.hisn.domain.waiting.Choice
 import com.kvrae.hisn.ui.Place
 import com.kvrae.hisn.ui.common.ArchIcon
@@ -42,14 +45,15 @@ import com.kvrae.hisn.ui.common.arrives
 import com.kvrae.hisn.ui.common.papered
 import com.kvrae.hisn.ui.dashboard.DashboardState
 import com.kvrae.hisn.ui.people.label
+import com.kvrae.hisn.ui.strength.StrengthCard
 import com.kvrae.hisn.ui.strictness.label
 import com.kvrae.hisn.ui.theme.Deep
 
 /** Whether the user is protected, and the four things they can change, each on its own page. */
 @Composable
 fun Home(
-    state: DashboardState, next: SetupStep?,
-    onLanguage: (Language) -> Unit, onFix: (Status) -> Unit, onSetup: () -> Unit,
+    state: DashboardState, next: SetupStep?, strength: Strength, seen: MutableFloatState,
+    onLanguage: (Language) -> Unit, onFix: (Status) -> Unit, onAdd: (Layer) -> Unit,
     onTurnOff: () -> Unit, onOpen: (Place) -> Unit, onMenu: () -> Unit,
 ) = Column(
     // The clock stays on the dark ground, also when the rest is scrolled.
@@ -62,7 +66,7 @@ fun Home(
     Hero(status, status.fix(strongLock.holds(settings)), settings.breakUntil, settings.language, onLanguage, onMenu) { onFix(status) }
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         WaitingCard(settings.waiting, state.now) { onOpen(Place.WAITING) }
-        if (status == Status.PROTECTED && next != null) OpenStep(onSetup)
+        if (status == Status.PROTECTED) StrengthCard(strength, seen, onAdd, Modifier.arrives(0)) { onOpen(Place.STRENGTH) }
         CardRow(0) {
             Card(
                 R.drawable.ic_strictness, stringResource(R.string.sexual_images),
@@ -111,21 +115,5 @@ private fun Card(
         }
         Text(title, style = MaterialTheme.typography.titleSmall)
         Now(now, active)
-    }
-}
-
-/** Protection works, but may stop without the user noticing. */
-@Composable
-private fun OpenStep(onSetup: () -> Unit) = Surface(
-    shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.errorContainer
-) {
-    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 2.dp)) {
-        Text(
-            stringResource(R.string.setup_missing_optional),
-            style = MaterialTheme.typography.bodyMedium
-        )
-        TextButton(onSetup, Modifier.offset(x = (-12).dp)) {
-            Text(stringResource(R.string.setup_finish))
-        }
     }
 }

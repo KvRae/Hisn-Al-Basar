@@ -14,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -28,6 +29,7 @@ import com.kvrae.hisn.R
 import com.kvrae.hisn.domain.setup.SetupStep
 import com.kvrae.hisn.domain.setup.Unlocking
 import com.kvrae.hisn.setup.SetupScreens
+import com.kvrae.hisn.setup.guideFor
 import com.kvrae.hisn.setup.inSentence
 import com.kvrae.hisn.setup.isFromFile
 import com.kvrae.hisn.setup.nameOfAccessibility
@@ -37,27 +39,32 @@ import com.kvrae.hisn.ui.common.Note
 import com.kvrae.hisn.ui.common.Page
 import com.kvrae.hisn.ui.common.Progress
 import com.kvrae.hisn.ui.common.ProgressBar
+import com.kvrae.hisn.ui.strength.GrowingCastle
+import com.kvrae.hisn.ui.theme.Deep
 
 /**
  * One permission per page: why, where to tap, and what Android will say. Steps the phone lets us check
  * advance by themselves once granted. Where it doesn't, such as autostart on some phones, the user
- * confirms it ([byWord]).
+ * confirms it ([byWord]). Phones apply some switches a moment late, so after coming back, [onCheck] looks again and
+ * again for a while, and the button says so.
  */
 @Composable
 fun SetupPage(
-    step: SetupStep, number: Int, total: Int, byWord: Boolean,
-    onOpen: () -> Unit, onConfirm: () -> Unit, onClose: () -> Unit,
+    step: SetupStep, progress: Progress?, strength: Float, byWord: Boolean,
+    onOpen: () -> Unit, onCheck: () -> Unit, onConfirm: () -> Unit, onClose: () -> Unit,
 ) = Surface {
     BackHandler(onBack = onClose)
     var opened by rememberSaveable(step) { mutableStateOf(false) }
     val context = LocalContext.current
     val fromFile = remember(context) { step == SetupStep.ACCESSIBILITY && isFromFile(context) }
     var sawAppInfo by rememberSaveable(step) { mutableStateOf(false) }
-    var cameBack by rememberSaveable(step) { mutableStateOf(false) }
+    var returns by rememberSaveable(step) { mutableIntStateOf(0) }
+    val cameBack = returns > 0
     LifecycleResumeEffect(step) {
-        if (opened) cameBack = true
+        if (opened) returns++
         onPauseOrDispose {}
     }
+    val checking = isChecking(step, byWord, returns, onCheck)
     val confirming = opened && byWord
     val unlocking = Unlocking.next(fromFile, cameBack, sawAppInfo)
     val open = {
@@ -65,21 +72,29 @@ fun SetupPage(
         sawAppInfo = false
         onOpen()
     }
+    val taps = remember(context, step) { guideFor(step, context) }
+    var guided by rememberSaveable(step) { mutableStateOf(false) }
+    if (guided) return@Surface GuidePage(step, taps, checking, open) { guided = false }
     Column {
         val isLocked = unlocking == Unlocking.UNLOCK
         Page(
             stringResource(if (isLocked) R.string.unlock_title else step.title),
             stringResource(if (isLocked) R.string.unlock_why else step.why), Modifier.weight(1f), onClose
         ) {
-            ProgressBar(Progress(number, total))
+            progress?.let { ProgressBar(it) }
             unlocking?.let { UnlockHelp(it) }
             if (isLocked) return@Page
             if (step == SetupStep.ACCESSIBILITY && cameBack) {
                 Note(stringResource(R.string.way_search, inSentence(remember(context) { nameOfAccessibility(context) })))
             }
-            // The doors open a little further with every step.
-            if (step == SetupStep.ACCESSIBILITY) SettingsPicture()
-            else Arch(number.toFloat() / total, Modifier.fillMaxWidth().height(200.dp))
+            when {
+                step == SetupStep.ACCESSIBILITY -> SettingsPicture()
+                step.required -> Arch(.5f, Modifier.fillMaxWidth().height(200.dp))
+                // It grows on Home, once this layer is added.
+                else -> Surface(shape = MaterialTheme.shapes.large, color = Deep) {
+                    GrowingCastle({ strength }, Modifier.fillMaxWidth().height(200.dp).padding(vertical = 12.dp))
+                }
+            }
             step.how?.let { Text(stringResource(it), style = MaterialTheme.typography.bodyLarge) }
             step.warning?.let { Note(stringResource(it), problem = true) }
         }
@@ -88,6 +103,10 @@ fun SetupPage(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
+            if (cameBack && !checking && taps.isNotEmpty()) {
+                if (!confirming) Text(stringResource(R.string.guide_offer), style = MaterialTheme.typography.titleSmall)
+                TextButton({ guided = true }) { Text(stringResource(R.string.guide_show)) }
+            }
             if (confirming) Text(
                 stringResource(R.string.setup_confirm_question),
                 style = MaterialTheme.typography.titleSmall
@@ -105,7 +124,10 @@ fun SetupPage(
                     MainButton(stringResource(R.string.setup_done), Modifier.weight(1f), onClick = onConfirm)
                 } else {
                     TextButton(onClose) { Text(stringResource(R.string.setup_later)) }
-                    MainButton(stringResource(step.action), Modifier.weight(1f), onClick = open)
+                    MainButton(
+                        stringResource(if (checking) R.string.setup_checking else step.action), Modifier.weight(1f),
+                        busy = checking, onClick = open
+                    )
                 }
             }
         }

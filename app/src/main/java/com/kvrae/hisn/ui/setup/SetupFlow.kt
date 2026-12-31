@@ -13,16 +13,22 @@ import com.kvrae.hisn.capture.ScreenCaptureService
 import com.kvrae.hisn.domain.setup.SetupStep
 import com.kvrae.hisn.guard.ProtectionAlerts
 import com.kvrae.hisn.setup.SetupScreens
+import com.kvrae.hisn.ui.common.Progress
 import kotlinx.coroutines.launch
 
-/** Leads through the [steps] one by one, opening the right settings screen for each. [byWord]: only the user knows. */
+/**
+ * Leads through the [steps] that protection needs one by one, or through a single [step] that adds a layer, and opens the
+ * right settings screen for each. [strength] is how strong protection is before it. [byWord]: only the user knows.
+ * [onCheck] reads the phone's settings again.
+ */
 @Composable
 fun SetupFlow(
     step: SetupStep,
     steps: List<SetupStep>,
+    strength: Float,
     byWord: Boolean,
     onConfirm: () -> Unit,
-    onNotificationsChanged: () -> Unit,
+    onCheck: () -> Unit,
     onClose: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -33,7 +39,7 @@ fun SetupFlow(
         }
     }
     val askToNotify = rememberLauncherForActivityResult(RequestPermission()) { granted ->
-        onNotificationsChanged()
+        onCheck()
         // After two refusals Android no longer asks, and never about a single kind of notification.
         val canAskAgain = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             (context as? Activity)?.shouldShowRequestPermissionRationale(POST_NOTIFICATIONS) == true
@@ -42,8 +48,8 @@ fun SetupFlow(
     }
     SetupPage(
         step = step,
-        number = steps.indexOf(step) + 1,
-        total = steps.size,
+        progress = if (step.required && steps.size > 1) Progress(steps.indexOf(step) + 1, steps.size) else null,
+        strength = strength,
         byWord = byWord,
         onOpen = {
             when (step) {
@@ -60,6 +66,7 @@ fun SetupFlow(
                 SetupStep.BATTERY -> SetupScreens.openBattery(context)
             }
         },
+        onCheck = onCheck,
         onConfirm = onConfirm,
         onClose = onClose,
     )

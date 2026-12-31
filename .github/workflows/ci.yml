@@ -1,8 +1,7 @@
 name: CI
 
+# Every change comes through a pull request. After a merge into main, the release tests again: tag.yml.
 on:
-  push:
-    branches: [main, develop]
   pull_request:
 
 permissions:

@@ -8,7 +8,7 @@ import org.junit.Test
 /** The stores forbid getting in the way of uninstalling. */
 class ChannelTest {
     @Test fun nothingOffersOrHoldsALock() {
-        assertNull(strongLock.firstChoice)
+        assertNull(strongLock.layer)
         assertFalse(strongLock.holds(Settings(consented = true, enabled = true, strongLock = true)))
     }
 }

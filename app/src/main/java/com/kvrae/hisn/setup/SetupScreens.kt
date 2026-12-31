@@ -13,6 +13,7 @@ import com.kvrae.hisn.R
 import com.kvrae.hisn.capture.ProtectionService
 import com.kvrae.hisn.channel.strongLock
 import com.kvrae.hisn.data.settings.SettingsStore
+import com.kvrae.hisn.domain.setup.BatteryRoute
 
 val isXiaomi: Boolean
     get() = Build.MANUFACTURER.lowercase() in setOf("xiaomi", "redmi", "poco")
@@ -63,22 +64,31 @@ object SetupScreens {
     )
 
     fun openBattery(context: Context) {
-        val xiaomi = Intent()
-            .setClassName("com.miui.powerkeeper", "com.miui.powerkeeper.ui.HiddenAppsConfigActivity")
-            .putExtra("package_name", context.packageName)
-            .putExtra("package_label", context.getString(R.string.app_name))
         val standard = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
-        if (isXiaomi) context.openFirst(xiaomi, standard, context.lastResort())
-        // Android's list of all apps is hard to find on a Samsung. Their choice is on the app's own page.
-        else if (isSamsung) context.openFirst(context.lastResort())
-        else context.openFirst(standard, context.lastResort())
+        when (batteryRoute(context)) {
+            BatteryRoute.XIAOMI_PAGE -> context.openFirst(context.xiaomiBattery(), standard, context.lastResort())
+            BatteryRoute.APP_INFO -> context.openFirst(context.appDetails())
+            BatteryRoute.APP_PAGES, BatteryRoute.OLD_LIST -> context.openFirst(standard, context.lastResort())
+        }
     }
 
-    /** Hisn's page in the settings, unless the strong lock would lead straight out of it again. */
-    private fun Context.lastResort(): Intent {
-        val isHeldBack = ProtectionService.connected.value && strongLock.holds(SettingsStore.get(this).settings.value)
-        return if (isHeldBack) Intent(Settings.ACTION_SETTINGS) else appDetails()
-    }
+    fun batteryRoute(context: Context) = BatteryRoute.of(
+        hasXiaomiPage = isXiaomi && context.xiaomiBattery().resolveActivity(context.packageManager) != null,
+        isSamsung = isSamsung,
+        appInfoIsClosed = isAppInfoClosed(context),
+        androidVersion = Build.VERSION.SDK_INT,
+    )
+
+    /** While the strong lock holds, it leads straight out of Hisn's page in the settings again. */
+    fun isAppInfoClosed(context: Context) =
+        ProtectionService.connected.value && strongLock.holds(SettingsStore.get(context).settings.value)
+
+    private fun Context.xiaomiBattery() = Intent()
+        .setClassName(XIAOMI_BATTERY, "com.miui.powerkeeper.ui.HiddenAppsConfigActivity")
+        .putExtra("package_name", packageName)
+        .putExtra("package_label", getString(R.string.app_name))
+
+    private fun Context.lastResort() = if (isAppInfoClosed(this)) Intent(Settings.ACTION_SETTINGS) else appDetails()
 
     private fun Context.appDetails() = Intent(
         Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)

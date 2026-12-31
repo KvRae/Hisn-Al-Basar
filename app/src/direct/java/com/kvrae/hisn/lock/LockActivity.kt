@@ -41,7 +41,7 @@ class LockActivity : ComponentActivity() {
                 val settings by SettingsStore.get(this).settings.collectAsStateWithLifecycle()
                 Surface {
                     Box(Modifier.navigationBarsPadding()) {
-                        LockPage(settings.strongLock, WaitingTime.isLocked(settings), failed, ::change, ::finish)
+                        LockPage(settings.strongLock, WaitingTime.isLocked(settings) && settings.strongLock, failed, ::change, ::finish)
                     }
                 }
             }

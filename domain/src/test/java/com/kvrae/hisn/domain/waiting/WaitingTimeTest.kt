@@ -41,7 +41,7 @@ class WaitingTimeTest {
         assertTrue(asked.later(24).waiting.isEmpty())
     }
 
-    @Test fun everySettingButTheLevelIsLockedWhileProtectionIsOn() {
+    @Test fun whatWasChosenIsLockedWhileProtectionIsOn() {
         val changes = listOf<(Settings) -> Settings>(
             { it.copy(thorough = false) }, { it.copy(readText = false) }, { it.copy(blurPeople = false) },
             { it.copy(blurStrength = BlurStrength.LIGHT) }, { it.copy(blurStrength = BlurStrength.FULL) },
@@ -49,13 +49,31 @@ class WaitingTimeTest {
             { it.copy(blurTarget = BlurTarget.WOMEN) }, { it.copy(trustedApps = emptySet()) },
             { it.copy(trustedApps = setOf("bank", "other")) }, { it.copy(waitHours = 0) },
             { it.copy(waitHours = 72) }, { it.copy(prayersEndWait = true) },
-            { it.copy(strongLock = true) },
+            { it.copy(strongLock = false) },
         )
-        for (settings in listOf(day, day.copy(waitHours = 0))) for (change in changes) {
+        for (settings in listOf(day, day.copy(strongLock = true))) for (change in changes) {
             if (change(settings) != settings) assertEquals(settings, settings.change(change = change))
             val off = settings.copy(enabled = false)
             assertEquals("at once while it is off", change(off), off.change(change = change))
         }
+    }
+
+    @Test fun layersCanBeAddedWhileProtectionIsOn() {
+        val bare = day.copy(blurPeople = false, waitHours = 0)
+        val additions = listOf<(Settings) -> Settings>(
+            { it.copy(blurPeople = true, blurTarget = BlurTarget.WOMEN) },
+            { it.copy(waitHours = 24, prayersEndWait = true) }, { it.copy(strongLock = true) },
+        )
+        for (add in additions) {
+            val added = bare.change(change = add)
+            assertEquals(add(bare), added)
+            assertEquals("and stay", added, added.change { it.copy(blurPeople = false, waitHours = 0, strongLock = false) })
+        }
+    }
+
+    @Test fun turningOffStillWaitsRightAfterAddingTheWait() {
+        val added = day.copy(waitHours = 0).change { it.copy(waitHours = 24) }
+        assertTrue(added.change { it.copy(enabled = false) }.enabled)
     }
 
     @Test fun theLevelChangesAtOnceWhileProtectionIsOn() {

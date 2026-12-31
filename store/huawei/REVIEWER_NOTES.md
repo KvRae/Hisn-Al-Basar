@@ -24,14 +24,12 @@ PLEASE DO NOT LOOK FOR ADULT CONTENT TO TEST IT. These steps are safe.
 - The app opens in Arabic with a short animation and a verse. The button at the bottom skips it.
 - Tap "English" at the top of the welcome page, then "See how it works".
 - The next page explains what the Accessibility Service is used for. Nothing is checked before you agree. "Privacy policy" is linked on this page, next to the question, and later at the bottom of the "Permissions" tab. Tap "I agree".
-- Choose a level and tap "Next". On Android 14 or later there is one more page, about blurring people.
-- On the waiting time page, tap "Continue without a waiting time", so that turning protection off is quick later.
 
 2. TURN ON PROTECTION
 - "Let Hisn Al-Basar check the screen": tap "Open settings", find Hisn Al-Basar in the system's accessibility settings and turn it on. The app comes back by itself.
 - On Android 10 and older, also allow screen capture in the system's dialog.
-- The other steps are optional and can be left with "Later".
-- Home now says "You're protected".
+- Home now says "You're protected". That is all the app needs.
+- A card on Home shows the level of protection as a growing castle and offers further layers, such as a warning if protection stops. All of them are optional. Please leave out the waiting time, so that turning protection off stays quick.
 
 3. SAFE TEST OF THE IMAGE CHECK
 - Open the "Activity" tab and tap "Test a photo".
@@ -49,7 +47,7 @@ PLEASE DO NOT LOOK FOR ADULT CONTENT TO TEST IT. These steps are safe.
 - At any time: system settings > Accessibility > Hisn Al-Basar > off. The app can also be uninstalled there as usual. The app never prevents this.
 - If only the system switch is turned off, a notification reminds the user every 5 minutes that protection has stopped. It ends when protection is also turned off in the app, or when its notifications are switched off.
 - In the app: tap "Turn protection off" on Home. A calm page opens ("Take a deep breath"). Tap "Turn protection off" there again, below the large button. Five short prayers follow, as a pause for users who asked for help with self-control. Tap "Next" through them, then "Turn protection off" on the last page. Protection ends at once.
-- While protection is on, the app's own settings are locked, except the strictness level. This affects only this app. Turn protection off to change them.
+- While protection is on, what was chosen in the app can't be weakened, except the strictness level. Further layers can be added. This affects only this app. Turn protection off to change them.
 
 KNOWN LIMITS
 - Detection is not perfect in either direction. The app and its description say so.

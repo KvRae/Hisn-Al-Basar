@@ -21,6 +21,7 @@
     <queries>
         <!-- To show the names of its buttons in the setup. -->
         <package android:name="com.android.settings" />
+        <package android:name="com.miui.powerkeeper" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />

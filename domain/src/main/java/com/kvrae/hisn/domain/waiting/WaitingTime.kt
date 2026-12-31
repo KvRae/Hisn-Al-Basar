@@ -5,8 +5,8 @@ import com.kvrae.hisn.domain.detection.Strictness
 import com.kvrae.hisn.domain.settings.Settings
 
 /**
- * Helps the user through a weak moment: while protection is on, every setting but the level is locked, and turning it
- * off happens after the time the user chose beforehand. It never touches Android's own switches: Google
+ * Helps the user through a weak moment: while protection is on, layers can be added but not weakened, only the level stays
+ * free, and turning it off happens after the time the user chose beforehand. It never touches Android's own switches: Google
  * Play forbids keeping anyone from disabling or uninstalling an app. The build for GitHub offers a strong
  * lock for that, which always ends together with protection.
  */
@@ -17,7 +17,7 @@ object WaitingTime {
     private const val HOUR_MS = 60 * 60_000L
     private const val BLUR_OFF = "OFF"
 
-    /** Settings other than the level can only be changed while protection is off, and then at once. */
+    /** What was chosen, other than the level, can only be changed while protection is off, and then at once. */
     fun isLocked(settings: Settings) = settings.enabled
 
     /** The settings after the user changed [old] into [wanted]: turning protection off may have to wait. */
@@ -53,23 +53,26 @@ object WaitingTime {
     private fun Settings.forgettingWishesFor(before: Strictness) =
         if (strictness == before) this else copy(waiting = waiting.filterNot { it.choice == Choice.STRICTNESS })
 
-    /** Everything that is locked. The level is not, and sites can be added. Reading words is not, as long as the user hasn't been asked about it. */
+    /** Everything that is locked. The level is not, and what is still off can be turned on, because that only makes protection stronger. Reading words is not, as long as the user hasn't been asked about it. */
     private fun Settings.withChoicesOf(old: Settings) = copy(
         readText = old.readText ?: readText,
         thorough = old.thorough,
-        blurPeople = old.blurPeople,
+        trustedApps = old.trustedApps,
+        ownSites = old.ownSites + ownSites,
+        strongLock = old.strongLock || strongLock,
+    ).withBlurOf(old).withWaitOf(old)
+
+    private fun Settings.withBlurOf(old: Settings) = if (!old.blurPeople) this else copy(
+        blurPeople = true,
         blurTarget = old.blurTarget,
         blurStrength = old.blurStrength,
         blurWide = old.blurWide,
         blurWhole = old.blurWhole,
         blurSmall = old.blurSmall,
-        trustedApps = old.trustedApps,
-        // Another site only makes protection stronger.
-        ownSites = old.ownSites + ownSites,
-        waitHours = old.waitHours,
-        prayersEndWait = old.prayersEndWait,
-        strongLock = old.strongLock,
     )
+
+    private fun Settings.withWaitOf(old: Settings) =
+        if (old.waitHours == 0) this else copy(waitHours = old.waitHours, prayersEndWait = old.prayersEndWait)
 
     /** Nothing may hold anybody back once protection is off. */
     private fun Settings.withProtectionOff() = copy(enabled = false, strongLock = false)

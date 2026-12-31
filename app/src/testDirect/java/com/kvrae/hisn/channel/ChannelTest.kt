@@ -7,7 +7,7 @@ import org.junit.Test
 
 class ChannelTest {
     @Test fun offersTheLockButDoesNotChooseIt() {
-        assertNotNull(strongLock.firstChoice)
+        assertNotNull(strongLock.layer)
         assertFalse(strongLock.holds(Settings(consented = true, enabled = true)))
     }
 }

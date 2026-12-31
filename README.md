@@ -1,17 +1,57 @@
-<img src="fastlane/metadata/android/ar/images/icon.png" alt="حصن البصر" width="120">
+<div align="center">
 
-# Hisn Al-Basar
+<img src="fastlane/metadata/android/ar/images/icon.png" alt="The logo: حصن البصر in a star shaped like a fortress" width="144">
 
-[![CI](https://github.com/KvRae/Hisn-Al-Basar/actions/workflows/ci.yml/badge.svg)](https://github.com/KvRae/Hisn-Al-Basar/actions/workflows/ci.yml)
+# حصن البصر · Hisn Al-Basar
 
-An Android app that blocks porn, nudity and other NSFW content on the phone. It is meant for
-adults who want help with self-control, and for parents.
+**A calmer phone starts here.** An Android app that hides inappropriate pictures, blurs people<br>and closes inappropriate sites. Everything happens on the phone.
 
-> **Early prototype.** Hisn Al-Basar is not on Google Play yet, and its detection accuracy on real
+[![CI](https://github.com/KvRae/Hisn-Al-Basar/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/KvRae/Hisn-Al-Basar/actions/workflows/ci.yml)
+![Android 7.0 or later](https://img.shields.io/badge/Android-7.0%2B-0E6469?logo=android&logoColor=white)
+![Kotlin and Jetpack Compose](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-0E6469?logo=kotlin&logoColor=white)
+![No internet permission](https://img.shields.io/badge/internet%20permission-none-1C4A50)
+![No ads, no tracking](https://img.shields.io/badge/ads%20%26%20tracking-none-1C4A50)
+![Arabic and English](https://img.shields.io/badge/languages-العربية%20%7C%20English-FFB48F)
+[![Newest version](https://img.shields.io/github/v/release/KvRae/hisn-al-basar-website?label=release&color=A2361A)](https://github.com/KvRae/hisn-al-basar-website/releases/latest)
+
+<a href="https://kvrae.tech/hisn-al-basar-website/en/#download"><img src="docs/img/get-google-play.svg" alt="Google Play: coming soon" height="60"></a>
+<a href="https://kvrae.tech/hisn-al-basar-website/en/#download"><img src="docs/img/get-appgallery.svg" alt="Huawei AppGallery: coming soon" height="60"></a>
+<a href="https://github.com/KvRae/hisn-al-basar-website/releases/latest/download/Hisn-Al-Basar.apk"><img src="docs/img/get-github.svg" alt="Download the APK from GitHub" height="60"></a>
+
+[Website](https://kvrae.tech/hisn-al-basar-website/en/) · [الموقع بالعربية](https://kvrae.tech/hisn-al-basar-website/) · [Privacy policy](https://kvrae.tech/hisn-al-basar-website/en/privacy/) · [Help](https://kvrae.tech/hisn-al-basar-website/en/help/)
+
+</div>
+
+<!-- The pictures of the store listing. store/SCREENSHOTS.md says how to take them again. -->
+<p align="center">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" alt="Home, with “You’re protected”" width="30%">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" alt="The welcome page" width="30%">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" alt="How strict the app should be" width="30%">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" alt="Closing inappropriate sites" width="30%">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" alt="The waiting time" width="30%">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" alt="Every permission and why" width="30%">
+</p>
+
+> **First version.** Version 1.0.0 is out as an APK, and Hisn Al-Basar's detection accuracy on real
 > content has not been measured. Don't rely on it as your only protection.
+
+It is meant for adults who want help with self-control, and for parents.
+
+## Which version?
+
+| | Google Play and Huawei AppGallery | APK from GitHub |
+| --- | --- | --- |
+| Screen check, blur, closing sites | Yes | Yes |
+| Strong lock on uninstalling | No, the stores forbid it | Optional |
+| Coming back by itself after a banking break | No | If you allow it once from a computer |
+| Updates | From the store | A button in the app opens the download page |
+| Android's extra step for apps from a file (Android 13 and later) | Not with Google Play | Yes, the setup shows how |
 
 ## What it does
 
+- **Easy to begin, stronger step by step**: one switch is enough to be protected. Every further layer (a warning if protection
+  stops, running without battery limits, blurring people, a waiting time, the strong lock) can be added later from Home,
+  where a small, cracked tower grows into a strong castle with each of them.
 - **Screen protection** checks what is on the screen with a model that runs on the phone. On a
   detection, it covers the screen, backs out of the page and returns to the home screen.
 - **App lock** keeps the app closed for 30 seconds after a detection, or for 5 minutes after
@@ -28,13 +68,11 @@ adults who want help with self-control, and for parents.
 - **Before uninstalling**, a page in the menu of the app's icon and under Permissions gives hope (Quran 39:53) and
   offers help with the reason. Uninstalling is one tap away, unless the strong lock is on, and the answer isn't kept.
 - **Turning protection off** in the app shows five prayers first, read at the user's own pace, which gives a weak moment time to pass.
-- **Locked settings**: while protection is on, only the strictness level can be changed. Turning protection off unlocks the rest.
-  Sites can still be added to the own list, but not removed. The setup asks for the important choices before protection starts,
-  in the release on GitHub also whether to turn the strong lock on.
+- **Locked settings**: while protection is on, layers and sites can be added, but what was chosen can't be weakened. Only the
+  strictness level stays free. Turning protection off unlocks everything.
 - **Waiting time** is optional. Turning protection off then happens only after 1 hour, 12 hours, 1 day or 3 days,
   and can be cancelled until then. Five prayers end a wait early. Whoever switched that off can still end it with
   100 istighfar, one tap each.
-
 - **Strong lock**, only in the release on GitHub and off unless chosen. Android refuses to uninstall Hisn Al-Basar as soon as
   the lock is on. While protection is also on, Hisn Al-Basar goes back from Android's own pages about Hisn Al-Basar (App info,
   uninstalling, accessibility, device admin). It is a device admin without any rights. The lock ends
@@ -175,7 +213,7 @@ There are two builds of the app, and one replaces the other on a phone:
 | Name | For | Difference |
 | --- | --- | --- |
 | `store` | Huawei AppGallery, later Google Play | Never gets in the way of uninstalling. Only the unused name of the setting, `strongLock`, is in its code |
-| `direct` | The [release on GitHub](https://github.com/KvRae/hisn-al-basar-website/releases/latest), in the public repository of the website. There is none yet | Offers the optional strong lock, can come back by itself after a banking break, and links to the page with new versions. All of it is in `app/src/direct` |
+| `direct` | The [release on GitHub](https://github.com/KvRae/hisn-al-basar-website/releases/latest), in the public repository of the website | Offers the optional strong lock, can come back by itself after a banking break, and links to the page with new versions. All of it is in `app/src/direct` |
 
 ```sh
 ./gradlew :app:bundleStoreRelease                          # app/build/outputs/bundle/storeRelease/

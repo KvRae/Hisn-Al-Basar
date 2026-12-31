@@ -42,19 +42,18 @@ import com.kvrae.hisn.ui.theme.Dawn
 import com.kvrae.hisn.ui.theme.Deep
 
 /**
- * Lets the user decide in a calm moment how long a weak moment has to wait. Locked while protection is on, so
- * the setup shows it before protection starts, with a way to go on without it ([onSkip]).
+ * Lets the user decide in a calm moment how long a weak moment has to wait. It can be
+ * added while protection is on, but not changed until protection is off.
  */
 @Composable
 fun WaitPage(
     settings: Settings, update: ((Settings) -> Settings) -> Unit, onBack: () -> Unit,
-    onSaved: () -> Unit = onBack, onSkip: (() -> Unit)? = null,
 ) = Page(
     stringResource(R.string.wait_title), stringResource(R.string.wait_explanation), onBack = onBack
 ) {
     WeaknessVerse()
     val on = settings.waitHours != 0
-    val locked = WaitingTime.isLocked(settings)
+    val locked = WaitingTime.isLocked(settings) && on
     var planned by rememberSaveable { mutableIntStateOf(if (on) settings.waitHours else WaitingTime.SUGGESTED_HOURS) }
     var prayers by rememberSaveable { mutableStateOf(settings.prayersEndWait) }
     var asking by rememberSaveable { mutableStateOf(false) }
@@ -73,11 +72,10 @@ fun WaitPage(
     if (on) OutlinedButton({ update { it.copy(waitHours = 0) } }, Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.wait_stop))
     }
-    if (onSkip != null) TextButton(onSkip, Modifier.fillMaxWidth()) { Text(stringResource(R.string.wait_skip)) }
     if (asking) Confirm(planned, prayers, { asking = false }) {
         asking = false
         update { it.copy(waitHours = planned, prayersEndWait = prayers) }
-        onSaved()
+        onBack()
     }
 }
 

@@ -1,8 +1,7 @@
 package com.kvrae.hisn.ui.people
 
-import androidx.compose.runtime.remember
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,6 +13,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -37,23 +40,33 @@ import com.kvrae.hisn.ui.common.TwoWays
 import com.kvrae.hisn.ui.common.sinks
 
 /**
- * Whether to blur people, and whom. The two pictures are the choice and show at once what it does. The setup shows it
- * too, and goes on with [onNext]. [onLook] opens the page about how the blur looks.
+ * Whether to blur people, and whom. The two pictures are the choice and show at once what it does. While protection is
+ * on, the choice is only kept once the user adds it, because it can't be changed afterwards. [onLook] opens the page
+ * about how the blur looks.
  */
 @Composable
-fun PeoplePage(
-    settings: Settings, update: ((Settings) -> Settings) -> Unit, onBack: () -> Unit,
-    onLook: (() -> Unit)? = null, onNext: (() -> Unit)? = null,
+fun PeoplePage(settings: Settings, update: ((Settings) -> Settings) -> Unit, onBack: () -> Unit, onLook: () -> Unit) {
+    val adding = PeopleBlur.isSupported && WaitingTime.isLocked(settings) && !settings.blurPeople
+    var draft by remember(adding) { mutableStateOf(settings) }
+    if (!adding) People(settings, update, WaitingTime.isLocked(settings), onBack, onLook)
+    else People(draft, { change -> draft = change(draft) }, locked = false, onBack, onLook = null) {
+        MainButton(stringResource(R.string.layer_add), enabled = draft.blurPeople) {
+            update { it.copy(blurPeople = true, blurTarget = draft.blurTarget) }
+            onBack()
+        }
+    }
+}
+
+@Composable
+private fun People(
+    settings: Settings, update: ((Settings) -> Settings) -> Unit, locked: Boolean, onBack: () -> Unit,
+    onLook: (() -> Unit)?, footer: (@Composable () -> Unit)? = null,
 ) =
-    Page(
-        stringResource(R.string.people_title), stringResource(R.string.people_explanation),
-        onBack = onBack, footer = onNext?.let { { MainButton(stringResource(R.string.next), onClick = it) } }
-    ) {
+    Page(stringResource(R.string.people_title), stringResource(R.string.people_explanation), onBack = onBack, footer = footer) {
         if (!PeopleBlur.isSupported) {
             Note(stringResource(R.string.blur_needs_android_11))
             return@Page
         }
-        val locked = WaitingTime.isLocked(settings)
         val on = settings.blurPeople
         LockNote(locked)
         val target = settings.blurTarget
