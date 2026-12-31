@@ -90,7 +90,7 @@ the package. Check them here; paste only what is missing. The **[CHOOSE]** rows 
 | New features | 500 | **[PASTE]** `…/en-US/changelogs/1.txt` | **[PASTE]** `…/ar/changelogs/1.txt` |
 | Icon | PNG up to 2 MB, 216 or 512 px square | **[PASTE]** `store/icon/icon-216.png` | the same |
 | Screenshots | 3 to 8 | `fastlane/metadata/android/en-US/images/phoneScreenshots/` | `…/ar/images/phoneScreenshots/` |
-| Introduction video | optional | leave empty at first | |
+| Introduction video | optional, 720 x 1280, 15 s to 2 min | `store/huawei/video/store-en.mp4` | `store/huawei/video/store-ar.mp4` |
 
 Add Arabic with **Manage languages**. Each language needs a green check mark.
 
@@ -133,7 +133,7 @@ digital wellbeing, self-control, screen filter, family, focus, safe search, site
 | In-app purchases | **[CHOOSE]** None |
 | Content rating | Answers in [PRIVACY_ANSWERS.md](PRIVACY_ANSWERS.md) |
 | Privacy description (if shown) | **[PASTE]** from [PERMISSIONS.md](PERMISSIONS.md) |
-| Highly sensitive permissions (if shown) | **[CHOOSE]** the use closest to "main function of the app", paste the reason, add the demo video |
+| Highly sensitive permissions (if shown) | **[CHOOSE]** the use closest to "main function of the app", paste the reason, add the demo video `store/huawei/video/review-en.mp4` |
 | Privacy policy URL | **[PASTE]** `https://kvrae.tech/hisn-al-basar-website/en/privacy/` (Arabic: `https://kvrae.tech/hisn-al-basar-website/privacy/`) |
 | Data subject right URL | Optional, leave empty |
 | Privacy tags: collect personal data | **[CHOOSE]** No. Reasons in [PRIVACY_ANSWERS.md](PRIVACY_ANSWERS.md) |
