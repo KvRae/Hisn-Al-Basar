@@ -12,8 +12,9 @@ import com.kvrae.hisn.domain.detection.Region
 import com.kvrae.hisn.domain.detection.ScanResult
 import com.kvrae.hisn.domain.detection.Scores
 import com.kvrae.hisn.domain.detection.Strictness
+import com.kvrae.hisn.domain.detection.lookAreas
+import com.kvrae.hisn.domain.detection.matches
 import com.kvrae.hisn.domain.detection.movingPicture
-import com.kvrae.hisn.domain.detection.scanRegions
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,7 +30,10 @@ object ScanEngine {
     private const val TAG = "HisnEngine"
 
     /** Each takes a while on the CPU. Asking about more areas hardly finds more. */
-    private const val MAX_OPINIONS = 4
+    private const val MAX_OPINIONS = 6
+
+    /** So many areas are looked at before the most suspicious of them are judged. */
+    private const val GROUP = 4
 
     /**
      * The open app goes first when both need the same core. The models' own threads take this over. From 10 on,
@@ -84,8 +88,8 @@ object ScanEngine {
     }
 
     /**
-     * The quick model looks everywhere, and the second one judges what looks most suspicious. What has just
-     * changed comes first, so that the rest of the page can't hold up a clear case.
+     * The quick model looks at every picture, and the second one judges what looks most suspicious. What has just
+     * changed comes first, then a few pictures at a time, so that the rest of the page can't hold up a clear case.
      * Returns null if the models aren't loaded. Regions outside [changed] are skipped, so they must
      * have been allowed before. The models are free for something more urgent during [pause].
      */
@@ -102,17 +106,29 @@ object ScanEngine {
             step().also { took += SystemClock.elapsedRealtime() - start }
         }
         val second = secondOpinion ?: return null
-        val new = listOfNotNull(movingPicture(changed, bitmap.width, bitmap.height))
-        val newScores = work { quickLook(bitmap, new) } ?: return null
-        val first = worstOpinion(newScores.suspicious(MAX_OPINIONS), strictness::blocks, pause) { work { second.on(bitmap, it) } }
-        if (strictness.blocks(first)) return ScanResult(true, newScores.first().second, first, newScores.size, took)
+        val groups = work { areasToLookAt(bitmap, thorough, changed) }
+        val all = mutableListOf<Pair<Region, Scores>>()
+        var opinion = 0f
+        var left = MAX_OPINIONS
+        for ((i, areas) in groups.withIndex()) {
+            if (i > 0) pause()
+            val scores = work { quickLook(bitmap, areas) } ?: return null
+            all += scores
+            val suspicious = scores.suspicious(left)
+            left -= suspicious.size
+            opinion = maxOf(opinion, worstOpinion(suspicious, strictness::blocks, pause) { work { second.on(bitmap, it) } })
+            if (strictness.blocks(opinion)) break
+        }
+        val worst = all.maxByOrNull { it.second.suspicion }?.second ?: return null
+        return ScanResult(strictness.blocks(opinion), worst, opinion, all.size, took)
+    }
 
-        val around = scanRegions(bitmap.width, bitmap.height, thorough).filter { it.overlaps(changed) }
-        val scores = work { quickLook(bitmap, around) } ?: return null
-        val left = MAX_OPINIONS - newScores.suspicious(MAX_OPINIONS).size
-        val opinion = maxOf(first, worstOpinion(scores.suspicious(left), strictness::blocks, pause) { work { second.on(bitmap, it) } })
-        val all = newScores + scores
-        return ScanResult(strictness.blocks(opinion), all.maxBy { it.second.suspicion }.second, opinion, all.size, took)
+    /** The areas in [changed], in groups that are judged one after the other. */
+    private fun areasToLookAt(bitmap: Bitmap, thorough: Boolean, changed: Region): List<List<Region>> {
+        val areas = lookAreas(PictureFinder(bitmap).all(), bitmap.width, bitmap.height, thorough)
+            .filter { it.overlaps(changed) }
+        val moving = movingPicture(changed, bitmap.width, bitmap.height)?.takeIf { new -> areas.none(new::matches) }
+        return listOfNotNull(moving?.let(::listOf)) + areas.chunked(GROUP)
     }
 
     /** Each of the [areas] with its scores, the most suspicious first. */
