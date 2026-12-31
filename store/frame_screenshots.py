@@ -28,9 +28,8 @@ CAPTIONS = {
            "وقت للتفكير في لحظة الضعف", "كل إذن وسببه"],
 }
 SLOGAN = {"en-US": "A calmer phone starts here", "ar": "بداية أهدأ لهاتفك"}
-# The page about sites names search engines further down, and Huawei wants no other brands. It ends before that,
-# at this part of the screen's height, and the logo fills the rest.
-END = {("en-US", 4): 0.66, ("ar", 4): 0.627}
+# The page about sites is short. It ends after its text, at this part of the screen's height, and the logo fills the rest.
+END = {("en-US", 4): 0.73, ("ar", 4): 0.68}
 
 
 def star(radius, x, y):
