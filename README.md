@@ -12,11 +12,11 @@
 ![No internet permission](https://img.shields.io/badge/internet%20permission-none-1C4A50)
 ![No ads, no tracking](https://img.shields.io/badge/ads%20%26%20tracking-none-1C4A50)
 ![Arabic and English](https://img.shields.io/badge/languages-العربية%20%7C%20English-FFB48F)
-![Not released yet](https://img.shields.io/badge/release-coming%20soon-A2361A)
+[![Newest version](https://img.shields.io/github/v/release/KvRae/hisn-al-basar-website?label=release&color=A2361A)](https://github.com/KvRae/hisn-al-basar-website/releases/latest)
 
 <a href="https://kvrae.tech/hisn-al-basar-website/en/#download"><img src="docs/img/get-google-play.svg" alt="Google Play: coming soon" height="60"></a>
 <a href="https://kvrae.tech/hisn-al-basar-website/en/#download"><img src="docs/img/get-appgallery.svg" alt="Huawei AppGallery: coming soon" height="60"></a>
-<a href="https://kvrae.tech/hisn-al-basar-website/en/#download"><img src="docs/img/get-github.svg" alt="APK from GitHub: coming soon" height="60"></a>
+<a href="https://github.com/KvRae/hisn-al-basar-website/releases/latest/download/Hisn-Al-Basar.apk"><img src="docs/img/get-github.svg" alt="Download the APK from GitHub" height="60"></a>
 
 [Website](https://kvrae.tech/hisn-al-basar-website/en/) · [الموقع بالعربية](https://kvrae.tech/hisn-al-basar-website/) · [Privacy policy](https://kvrae.tech/hisn-al-basar-website/en/privacy/) · [Help](https://kvrae.tech/hisn-al-basar-website/en/help/)
 
@@ -32,7 +32,7 @@
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" alt="Every permission and why" width="30%">
 </p>
 
-> **Early prototype.** Hisn Al-Basar hasn't been released yet, and its detection accuracy on real
+> **First version.** Version 1.0.0 is out as an APK, and Hisn Al-Basar's detection accuracy on real
 > content has not been measured. Don't rely on it as your only protection.
 
 It is meant for adults who want help with self-control, and for parents.
@@ -210,7 +210,7 @@ There are two builds of the app, and one replaces the other on a phone:
 | Name | For | Difference |
 | --- | --- | --- |
 | `store` | Huawei AppGallery, later Google Play | Never gets in the way of uninstalling. Only the unused name of the setting, `strongLock`, is in its code |
-| `direct` | The [release on GitHub](https://github.com/KvRae/hisn-al-basar-website/releases/latest), in the public repository of the website. There is none yet | Offers the optional strong lock, can come back by itself after a banking break, and links to the page with new versions. All of it is in `app/src/direct` |
+| `direct` | The [release on GitHub](https://github.com/KvRae/hisn-al-basar-website/releases/latest), in the public repository of the website | Offers the optional strong lock, can come back by itself after a banking break, and links to the page with new versions. All of it is in `app/src/direct` |
 
 ```sh
 ./gradlew :app:bundleStoreRelease                          # app/build/outputs/bundle/storeRelease/

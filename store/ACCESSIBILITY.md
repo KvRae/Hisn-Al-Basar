@@ -28,6 +28,12 @@ explanation, refusing, agreeing, and the main function), and Huawei takes it as 
 **Format:** MP4, portrait. For a video shown on the AppGallery page: 720 x 1280, 15 seconds to 2 minutes. For the
 reviewer's permission video, the guide only gives a limit of 500 MB. Google wants a link, such as an unlisted YouTube video.
 
+**The finished videos** are in `huawei/video/`, all without a sound track: `review-en.mp4` for the reviewers (a real recording
+of the store version's test build in an emulator with Android 15, inside a frame with captions; two seconds are cut out
+where a stray tap opened another app), and `store-ar.mp4` and `store-en.mp4` for the AppGallery page (made from
+screenshots). The review recording leaves out scene 9 and shows that an ordinary app stays open instead. `make_videos.py`
+makes them, and the guide on the website; the words are in `video_scenes.py`.
+
 **Before recording**
 
 - Use the test build from the same commit as the store build. The simulated detection is only in the debug build.
