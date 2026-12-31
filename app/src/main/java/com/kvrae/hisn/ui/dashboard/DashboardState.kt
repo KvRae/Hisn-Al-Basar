@@ -17,13 +17,14 @@ data class DashboardState(
     val onBreak get() = !serviceOn && BreakPolicy.isOnBreak(settings.breakUntil, now)
 
     /** The first setup step that is still open. Nothing is asked during a banking break. */
-    fun nextStep(steps: List<SetupStep>, phone: PhoneSettings): SetupStep? = steps.firstOrNull { step ->
-        when (step) {
-            SetupStep.ACCESSIBILITY -> !serviceOn
-            SetupStep.SCREEN_CAPTURE -> !capturing
-            SetupStep.NOTIFICATIONS -> !phone.notifications
-            SetupStep.AUTOSTART -> !phone.startsWithPhone(settings.confirmedSteps)
-            SetupStep.BATTERY -> !phone.battery
-        }
-    }.takeUnless { onBreak }
+    fun nextStep(steps: List<SetupStep>, phone: PhoneSettings): SetupStep? =
+        steps.firstOrNull { isOpen(it, phone) }.takeUnless { onBreak }
+
+    fun isOpen(step: SetupStep, phone: PhoneSettings) = when (step) {
+        SetupStep.ACCESSIBILITY -> !serviceOn
+        SetupStep.SCREEN_CAPTURE -> !capturing
+        SetupStep.NOTIFICATIONS -> !phone.notifications
+        SetupStep.AUTOSTART -> !phone.startsWithPhone(settings.confirmedSteps)
+        SetupStep.BATTERY -> !phone.battery
+    }
 }

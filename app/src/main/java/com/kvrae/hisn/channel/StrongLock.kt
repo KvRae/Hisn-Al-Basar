@@ -3,6 +3,7 @@ package com.kvrae.hisn.channel
 import android.accessibilityservice.AccessibilityService
 import android.content.Context
 import android.view.accessibility.AccessibilityEvent
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import com.kvrae.hisn.domain.settings.Settings
 import kotlinx.coroutines.CoroutineScope
@@ -24,11 +25,8 @@ interface StrongLock {
     /** Holds back Android's pages about Hisn as long as [scope] lives. The result wants every event. */
     fun watch(service: AccessibilityService, scope: CoroutineScope): (AccessibilityEvent) -> Unit
 
-    /**
-     * Offers the lock before protection starts, because it can't be chosen while protection is on. Null if there is
-     * nothing to offer. The page gets the ways back and on; nothing is chosen unless the user does it there.
-     */
-    val firstChoice: (@Composable (onBack: () -> Unit, onNext: () -> Unit) -> Unit)?
+    /** The lock as one more layer of protection, or null if there is nothing to offer. */
+    val layer: LockLayer?
 
     /** A row that says whether the lock is on, and leads to its page. */
     @Composable fun Entry(settings: Settings)
@@ -36,3 +34,6 @@ interface StrongLock {
     /** Why uninstalling starts with turning protection off. */
     @Composable fun leaveNote(): String?
 }
+
+/** What to call the lock, why to add it, and how to [open] its page. Nothing is chosen unless the user does it there. */
+class LockLayer(@StringRes val title: Int, @StringRes val why: Int, val open: (Context) -> Unit)
