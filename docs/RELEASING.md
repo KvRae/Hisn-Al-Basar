@@ -1,6 +1,6 @@
 # Releasing Hisn Al-Basar
 
-A release starts with a tag such as `v1.0.1`. GitHub then tests and builds the app, releases one version publicly at
+A release starts when a new version is merged into `main`. GitHub makes the tag, such as `v1.0.1`, tests and builds the app, releases one version publicly at
 <https://github.com/KvRae/hisn-al-basar-website/releases/latest>, and can put the other into Huawei AppGallery and Google Play as a draft.
 Nothing is ever submitted to a store by itself.
 
@@ -16,7 +16,7 @@ Nothing is ever submitted to a store by itself.
 | In `KvRae/hisn-al-basar-website` | In this repository |
 | --- | --- |
 | The `direct` APK, `SHA256SUMS`, and the notes from `fastlane/CHANGELOG.md` | The source code |
-| A tag with the same name, made by the workflow on the newest commit of that repository's `main`. It marks a state of the website, not of the app | The tag you push |
+| A tag with the same name, made by the workflow on the newest commit of that repository's `main`. It marks a state of the website, not of the app | The tag, on the released commit |
 | "Source code" files, which GitHub adds to every release by itself. They hold the website, not the app | A release with the store APK and AAB, their `SHA256SUMS`, and the two mapping files, which make crash reports readable |
 
 - [Everyday release](#everyday-release)
@@ -49,27 +49,23 @@ This changes and commits four files, and doesn't push:
 To correct the notes later, change them in all three places. Version 1.0.0 is already set, so skip this step for the
 very first release.
 
-**2. Bring it to `main`.** Merge the pull request into `develop`, then open one from `develop` into `main` and
-merge that. Use a merge commit, as for all others.
+**2. Try it.** Merge the pull request into `develop`. Then run **Actions > Release > Run workflow** on `develop` with the mode
+`dry-run`. It tests, builds and checks everything and publishes nothing. The files are at the bottom of the run's page.
+Wait until it is green. The run shows a warning if the signing secrets are missing, and a notice if `HISN_WEBSITE_TOKEN`
+is. It can't tell whether that token still works.
 
-**3. Try it.** Run **Actions > Release > Run workflow** on `main` with the mode `dry-run`. It tests, builds and checks
-everything and publishes nothing. The files are at the bottom of the run's page. Wait until it is green: a public release
-can't be taken back from people who already have it. The run shows a warning if the signing secrets are missing, and a
-notice if `HISN_WEBSITE_TOKEN` is. It can't tell whether that token still works.
+**3. Open a pull request from `develop` into `main`.** This runs the CI, and also builds and checks the release files.
 
-**4. Tag it.**
+**4. Merge it, with a merge commit as for all others. This publishes the app**, and a public release can't be taken back
+from people who already have it. The workflow **Release a new version** sees that `VERSION_NAME` has no tag yet, makes
+the tag and starts the release. If the version was released before, it does nothing, so other changes can go to `main`
+at any time.
 
-```sh
-git switch main && git pull
-git tag -a v1.0.1 -m "Hisn Al-Basar 1.0.1"
-git push origin v1.0.1
-```
+When the run of **Release** is green, open <https://github.com/KvRae/hisn-al-basar-website/releases/latest> and see
+whether the APK is there. Pushing a tag by hand still works too. It must be the same as `VERSION_NAME`, with a `v` in
+front, and must be on `main`. Otherwise the release stops.
 
-The tag must be the same as `VERSION_NAME`, with a `v` in front, and must be on `main`. Otherwise the release stops.
-When the run is green, open <https://github.com/KvRae/hisn-al-basar-website/releases/latest> and see whether
-the APK is there.
-
-**5. Send it to Huawei.** The run of the tag waits at "Huawei AppGallery draft". Choose **Review deployments** and approve.
+**5. Send it to Huawei.** The release waits at "Huawei AppGallery draft". Choose **Review deployments** and approve.
 
 To send it again later, run **Actions > Release > Run workflow**, choose the tag instead of a branch, and the mode `huawei`.
 It asks for the same approval, tests and builds again, and doesn't touch the releases.
