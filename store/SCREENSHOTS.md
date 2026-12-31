@@ -1,6 +1,6 @@
 # Screenshots
 
-Numbers 1 to 6 are done, in both languages: the store build of 30 December 2026 on an emulator with Android 15, in frames with
+Numbers 1 to 6 are done, in both languages: the store build of 31 December 2026 on an emulator with Android 15, in frames with
 the captions below. Huawei gets them by itself with the draft, see [RELEASING.md](../docs/RELEASING.md). Google's feature
 graphic is next to them. Numbers 7 and 8 are still missing; no store needs them.
 
@@ -33,7 +33,7 @@ Take each once with the app in Arabic and once in English.
 | 1 | Home, with **“You’re protected”** | A calmer phone | هاتف أهدأ | Protection really on. The card with the growing figure may show a layer to add |
 | 2 | Welcome page | What is on your screen stays on your phone | ما على شاشتك يبقى على هاتفك | |
 | 3 | **“How strict should Hisn Al-Basar be?”** | You choose how strict it is | أنت تختار درجة التشدد | |
-| 4 | **“Close inappropriate sites”** | Blocks sites on the built-in list | يحجب المواقع الموجودة في القائمة | The names of search engines must not be visible. The script ends the picture before them |
+| 4 | **“Close inappropriate sites”** | Blocks sites on the built-in list | يحجب المواقع الموجودة في القائمة | The page is short, so the script ends the picture after its text |
 | 5 | Waiting time | Time to think in a weak moment | وقت للتفكير في لحظة الضعف | Show the verse whole or not at all. Never cut it |
 | 6 | **“What you’ve allowed”** | See every permission and why | كل إذن وسببه | |
 | 7 | **“Test a photo”** with a landscape | Try it on your own photo | جرّبه على صورة من عندك | Your own photo, without people |
