@@ -14,7 +14,6 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.util.lerp
 import com.kvrae.hisn.ui.opening.path
-import com.kvrae.hisn.ui.opening.star
 import com.kvrae.hisn.ui.theme.Dawn
 
 private const val WIDTH = 136f
@@ -83,11 +82,15 @@ private fun DrawScope.growingCastle(strength: Float) {
     drawOval(lerp(Color(0xFF4A5C5E), Color(0xFFE9B48A), warmth), Offset(-ground, -3.5f), Size(2 * ground, 9f))
 }
 
-/** The star of the logo rises behind the finished castle. */
-private fun DrawScope.glow(light: Float, star: Float) {
-    val middle = Offset(0f, -55f)
-    drawCircle(Brush.radialGradient(listOf(Dawn.copy(alpha = .5f * light), Color.Transparent), middle, 66f), 66f, middle)
-    if (star > 0f) star(Offset(0f, -61f), 40f * star, Dawn.copy(alpha = .22f))
+/** Soft light without an edge. It grows with the castle, and is brightest once the castle is [finished]. */
+private fun DrawScope.glow(light: Float, finished: Float) {
+    val middle = Offset(0f, -58f)
+    val radius = 62f + 12f * finished
+    val bright = Dawn.copy(alpha = .45f * light + .2f * finished)
+    // Fades slowly at the rim, so that no circle can be seen.
+    fun faded(part: Float) = bright.copy(alpha = bright.alpha * part)
+    val colors = arrayOf(0f to bright, .45f to faded(.5f), .75f to faded(.14f), 1f to faded(0f))
+    drawCircle(Brush.radialGradient(*colors, center = middle, radius = radius), radius, middle)
 }
 
 private fun DrawScope.keep(height: Float, strength: Float, light: Float, second: Float, stone: Stone) {
