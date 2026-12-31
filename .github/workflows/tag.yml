@@ -1,0 +1,48 @@
+# Merging a new version into main releases it. How to release: docs/RELEASING.md
+name: Release a new version
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+# One after the other, so that two merges can't both make the tag.
+concurrency:
+  group: tag
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    name: Tag it and start the release
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # to make the tag
+      actions: write # to start the release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # A tag made by a workflow doesn't start others, so this starts the release itself.
+      - name: Release the version if it is new
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          name=$(sed -n 's/^VERSION_NAME=//p' version.properties)
+          if ! [[ $name =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::version.properties has no version such as 1.0.1."
+            exit 1
+          fi
+          tag="v$name"
+          found=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$tag" --jq ".[] | select(.ref == \"refs/tags/$tag\") | .ref")
+          if [ -n "$found" ]; then
+            text="$tag has been released before, so nothing was released. For a new release, raise the version."
+            echo "::notice title=No new version::$text"
+            echo "$text" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA" --silent
+          gh workflow run release.yml --repo "$GITHUB_REPOSITORY" --ref "$tag" -f mode=release
+          echo "The release of $tag has started. See Actions > Release." >> "$GITHUB_STEP_SUMMARY"
