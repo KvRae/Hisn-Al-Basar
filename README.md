@@ -32,7 +32,7 @@
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" alt="Every permission and why" width="30%">
 </p>
 
-> **Early prototype.** Hisn Al-Basar hasn't been released yet, and its detection accuracy on real
+> **First version.** Version 1.0.0 is out as an APK, and Hisn Al-Basar's detection accuracy on real
 > content has not been measured. Don't rely on it as your only protection.
 
 It is meant for adults who want help with self-control, and for parents.
@@ -210,7 +210,7 @@ There are two builds of the app, and one replaces the other on a phone:
 | Name | For | Difference |
 | --- | --- | --- |
 | `store` | Huawei AppGallery, later Google Play | Never gets in the way of uninstalling. Only the unused name of the setting, `strongLock`, is in its code |
-| `direct` | The [release on GitHub](https://github.com/KvRae/hisn-al-basar-website/releases/latest), in the public repository of the website. There is none yet | Offers the optional strong lock, can come back by itself after a banking break, and links to the page with new versions. All of it is in `app/src/direct` |
+| `direct` | The [release on GitHub](https://github.com/KvRae/hisn-al-basar-website/releases/latest), in the public repository of the website | Offers the optional strong lock, can come back by itself after a banking break, and links to the page with new versions. All of it is in `app/src/direct` |
 
 ```sh
 ./gradlew :app:bundleStoreRelease                          # app/build/outputs/bundle/storeRelease/
