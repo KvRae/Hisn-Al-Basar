@@ -14,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -43,23 +44,26 @@ import com.kvrae.hisn.ui.theme.Deep
 /**
  * One permission per page: why, where to tap, and what Android will say. Steps the phone lets us check
  * advance by themselves once granted. Where it doesn't, such as autostart on some phones, the user
- * confirms it ([byWord]).
+ * confirms it ([byWord]). Phones apply some switches a moment late, so after coming back, [onCheck] looks again and
+ * again for a while, and the button says so.
  */
 @Composable
 fun SetupPage(
     step: SetupStep, progress: Progress?, strength: Float, byWord: Boolean,
-    onOpen: () -> Unit, onConfirm: () -> Unit, onClose: () -> Unit,
+    onOpen: () -> Unit, onCheck: () -> Unit, onConfirm: () -> Unit, onClose: () -> Unit,
 ) = Surface {
     BackHandler(onBack = onClose)
     var opened by rememberSaveable(step) { mutableStateOf(false) }
     val context = LocalContext.current
     val fromFile = remember(context) { step == SetupStep.ACCESSIBILITY && isFromFile(context) }
     var sawAppInfo by rememberSaveable(step) { mutableStateOf(false) }
-    var cameBack by rememberSaveable(step) { mutableStateOf(false) }
+    var returns by rememberSaveable(step) { mutableIntStateOf(0) }
+    val cameBack = returns > 0
     LifecycleResumeEffect(step) {
-        if (opened) cameBack = true
+        if (opened) returns++
         onPauseOrDispose {}
     }
+    val checking = isChecking(step, byWord, returns, onCheck)
     val confirming = opened && byWord
     val unlocking = Unlocking.next(fromFile, cameBack, sawAppInfo)
     val open = {
@@ -112,7 +116,10 @@ fun SetupPage(
                     MainButton(stringResource(R.string.setup_done), Modifier.weight(1f), onClick = onConfirm)
                 } else {
                     TextButton(onClose) { Text(stringResource(R.string.setup_later)) }
-                    MainButton(stringResource(step.action), Modifier.weight(1f), onClick = open)
+                    MainButton(
+                        stringResource(if (checking) R.string.setup_checking else step.action), Modifier.weight(1f),
+                        busy = checking, onClick = open
+                    )
                 }
             }
         }

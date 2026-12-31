@@ -313,4 +313,5 @@
     <string name="layer_warning">You know at once, and can turn it back on.</string>
     <string name="layer_battery">So your phone doesn’t stop it to save power.</string>
     <string name="layer_start">So protection comes back by itself after a restart.</string>
+    <string name="setup_checking">Checking…</string>
 </resources>

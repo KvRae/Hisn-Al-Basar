@@ -327,4 +327,5 @@
     <string name="layer_warning">يخبرك فورًا، فتعيد تشغيلها.</string>
     <string name="layer_battery">فلا يوقف هاتفك الحماية لتوفير الطاقة.</string>
     <string name="layer_start">فتعود الحماية وحدها بعد إعادة التشغيل.</string>
+    <string name="setup_checking">جارٍ التحقق…</string>
 </resources>
