@@ -9,16 +9,15 @@ Nothing is ever submitted to a store by itself.
 | Strong lock (device admin) | Yes | Not in the app at all |
 | Files | APK | APK for Huawei, AAB for Google Play |
 
-**What is public and what is private.** This repository is private, so the app is released in the public repository of
-the website, [KvRae/hisn-al-basar-website](https://github.com/KvRae/hisn-al-basar-website).
+**What is where.** People get the app from the repository of the website,
+[KvRae/hisn-al-basar-website](https://github.com/KvRae/hisn-al-basar-website). This repository has been public since
+27 December 2026, so its releases can be seen too; they are marked as internal files.
 
-| Public, in `KvRae/hisn-al-basar-website` | Private, in this repository |
+| In `KvRae/hisn-al-basar-website` | In this repository |
 | --- | --- |
 | The `direct` APK, `SHA256SUMS`, and the notes from `fastlane/CHANGELOG.md` | The source code |
 | A tag with the same name, made by the workflow on the newest commit of that repository's `main`. It marks a state of the website, not of the app | The tag you push |
 | "Source code" files, which GitHub adds to every release by itself. They hold the website, not the app | A release with the store APK and AAB, their `SHA256SUMS`, and the two mapping files, which make crash reports readable |
-
-If you ever make this repository public, its releases become public too, with the store builds and the mapping files.
 
 - [Everyday release](#everyday-release)
 - [One-time setup](#one-time-setup)
@@ -70,13 +69,10 @@ The tag must be the same as `VERSION_NAME`, with a `v` in front, and must be on 
 When the run is green, open <https://github.com/KvRae/hisn-al-basar-website/releases/latest> and see whether
 the APK is there.
 
-**5. Send it to Huawei.** How depends on the repository:
+**5. Send it to Huawei.** The run of the tag waits at "Huawei AppGallery draft". Choose **Review deployments** and approve.
 
-- **Private repository on GitHub's free plan (as now):** GitHub offers no approval button there. Run
-  **Actions > Release > Run workflow**, choose the tag instead of a branch, and the mode `huawei`. Starting it is
-  your approval. It tests and builds again, and doesn't touch the releases.
-- **Public repository, with a reviewer set up as below:** the tag's run waits at "Huawei AppGallery draft". Choose
-  **Review deployments** and approve.
+To send it again later, run **Actions > Release > Run workflow**, choose the tag instead of a branch, and the mode `huawei`.
+It asks for the same approval, tests and builds again, and doesn't touch the releases.
 
 **6. Submit it.** In AppGallery Connect, open the draft and check the package and the store page. Texts,
 what is new, icon, screenshots and the privacy policy come from this repository and replace what was in the draft, so
@@ -89,6 +85,16 @@ workflow on the tag with the mode `google-play`, or approve "Google Play draft".
 under **Internal testing** in the Play Console. Try it there, then promote it to the next track by hand.
 
 ## One-time setup
+
+**The short way:** run this in your own terminal, in the project folder. It makes the signing key, asks for each value without
+showing it, checks it, and puts it in the right place. Enter skips what you don't have yet, and it can be run again.
+
+```sh
+tools/release_setup.sh            # asks for what is missing
+tools/release_setup.sh --status   # shows what is set
+```
+
+The steps below say where the values come from, and how to do it by hand.
 
 ### 1. Make the signing key
 
@@ -169,14 +175,16 @@ ends those, the login in `fastlane/lib/app_gallery.rb` has to change.
 | `HUAWEI_CLIENT_SECRET` | Secret | Key of the client |
 | `HUAWEI_APP_ID` | Variable, optional | Only if Hisn Al-Basar's app ID can't be found by its package name |
 
-**Private repository on the free plan:** set them for the repository, with `gh secret set HUAWEI_CLIENT_ID` and
-`gh secret set HUAWEI_CLIENT_SECRET`.
+The two secrets belong to the environment `huawei-appgallery`, not to the repository:
 
-**Public repository:** open **Settings > Environments**, create `huawei-appgallery`, then
+```sh
+gh secret set HUAWEI_CLIENT_ID --env huawei-appgallery
+gh secret set HUAWEI_CLIENT_SECRET --env huawei-appgallery
+gh variable set HUAWEI_APP_ID --env huawei-appgallery      # only if needed
+```
 
-1. turn on **Required reviewers** and add yourself. Leave "Prevent self-review" off, or you can't approve your own release.
-2. under **Deployment branches and tags**, allow only tags named `v*.*.*`.
-3. add the two secrets to the environment instead of the repository.
+The environments `huawei-appgallery` and `google-play` exist since 31 December 2026. In both, KvRae has to approve every upload,
+"Prevent self-review" is off, and only tags named `v*.*.*` may use them. See them under **Settings > Environments**.
 
 Without a required reviewer, a tag uploads nothing to Huawei and says so. If the secrets are missing, the upload is skipped with a notice.
 
@@ -187,7 +195,7 @@ Do this when you want to publish there; until then, the upload is skipped with a
 1. Create and verify a developer account in the Play Console, and create the app. A personal account made after
    13 November 2023 needs a closed test with 12 people for 14 days before it may publish to everybody.
 2. **Upload the first AAB by hand**, under **Internal testing**. Google's interface accepts an app only after that. The file is
-   in the private release, or at the bottom of a run's page. This also sets the package name `com.kvrae.hisn` for good.
+   in the release of this repository, or at the bottom of a run's page. This also sets the package name `com.kvrae.hisn` for good.
 3. **Decide about the key at that moment.** Google signs what people install. If it makes a key of its own, phones can't switch
    between the version from Google Play and the others without uninstalling. To avoid that, give Google the key from step 1
    of this setup when it asks about app signing.
@@ -199,10 +207,8 @@ Do this when you want to publish there; until then, the upload is skipped with a
 7. Give the key to GitHub and then delete the file from your computer:
 
    ```sh
-   gh secret set GOOGLE_PLAY_KEY_JSON < key.json
+   gh secret set GOOGLE_PLAY_KEY_JSON --env google-play < key.json
    ```
-
-If the repository ever becomes public, create the environment `google-play` in the same way as `huawei-appgallery` above.
 
 ## When something fails
 
