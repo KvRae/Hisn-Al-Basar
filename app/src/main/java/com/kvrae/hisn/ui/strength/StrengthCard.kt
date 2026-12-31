@@ -45,12 +45,12 @@ fun StrengthCard(strength: Strength, seen: MutableFloatState, onAdd: (Layer) -> 
         }
     }
 
-/** The man, the level and its stones. */
+/** The castle, the level and its stones. */
 @Composable
 fun Standing(strength: Strength, seen: MutableFloatState) {
     val grown = growth(strength.share, seen)
     Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-        Figure(grown, Modifier.width(112.dp).height(140.dp))
+        GrowingCastle(grown, Modifier.width(128.dp).height(118.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(stringResource(strength.stage.text), style = MaterialTheme.typography.titleLarge)
             Text(
