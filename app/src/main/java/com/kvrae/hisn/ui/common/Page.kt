@@ -46,7 +46,6 @@ fun Page(
         if (onBack != null) IconButton(onBack, Modifier.padding(top = 8.dp).offset(x = (-12).dp)) {
             Icon(painterResource(R.drawable.ic_back), stringResource(R.string.back))
         }
-        LocalProgress.current?.let { ProgressBar(it) }
         Text(
             title,
             Modifier.padding(top = if (onBack == null) 24.dp else 0.dp).semantics { heading() },

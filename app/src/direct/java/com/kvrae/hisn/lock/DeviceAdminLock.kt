@@ -10,6 +10,7 @@ import android.view.accessibility.AccessibilityEvent
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.kvrae.hisn.R
+import com.kvrae.hisn.channel.LockLayer
 import com.kvrae.hisn.channel.StrongLock
 import com.kvrae.hisn.data.settings.SettingsStore
 import com.kvrae.hisn.domain.settings.Settings
@@ -46,8 +47,9 @@ object DeviceAdminLock : StrongLock {
         return PageGuard(service, scope) { LockRule.guards(settings.value, isAdmin(service)) }::onEvent
     }
 
-    override val firstChoice: @Composable (() -> Unit, () -> Unit) -> Unit =
-        { onBack, onNext -> FirstLockChoice(onBack, onNext) }
+    override val layer = LockLayer(R.string.lock_title, R.string.lock_layer) {
+        it.startActivity(Intent(it, LockActivity::class.java))
+    }
 
     @Composable override fun Entry(settings: Settings) = LockEntry(settings.strongLock)
 
@@ -58,7 +60,7 @@ object DeviceAdminLock : StrongLock {
         .putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, component(context))
         .putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, context.getString(R.string.lock_admin_explanation))
 
-    /** The user's own choice, so it can't be changed while protection is on. Returns whether the lock is on now. */
+    /** The user's own choice, so it can't be undone while protection is on. Returns whether the lock is on now. */
     fun choose(context: Context, on: Boolean): Boolean {
         val store = SettingsStore.get(context)
         store.update { WaitingTime.guard(it, it.copy(strongLock = on && isAdmin(context)), System.currentTimeMillis()) }

@@ -16,7 +16,7 @@ val strongLock: StrongLock = object : StrongLock {
     override fun refresh(context: Context) = Unit
     override suspend fun release(context: Context) = Unit
     override fun watch(service: AccessibilityService, scope: CoroutineScope): (AccessibilityEvent) -> Unit = {}
-    override val firstChoice = null
+    override val layer = null
     @Composable override fun Entry(settings: Settings) = Unit
     @Composable override fun leaveNote(): String? = null
 }

@@ -37,6 +37,8 @@ import com.kvrae.hisn.ui.common.Note
 import com.kvrae.hisn.ui.common.Page
 import com.kvrae.hisn.ui.common.Progress
 import com.kvrae.hisn.ui.common.ProgressBar
+import com.kvrae.hisn.ui.strength.Figure
+import com.kvrae.hisn.ui.theme.Deep
 
 /**
  * One permission per page: why, where to tap, and what Android will say. Steps the phone lets us check
@@ -45,7 +47,7 @@ import com.kvrae.hisn.ui.common.ProgressBar
  */
 @Composable
 fun SetupPage(
-    step: SetupStep, number: Int, total: Int, byWord: Boolean,
+    step: SetupStep, progress: Progress?, strength: Float, byWord: Boolean,
     onOpen: () -> Unit, onConfirm: () -> Unit, onClose: () -> Unit,
 ) = Surface {
     BackHandler(onBack = onClose)
@@ -71,15 +73,20 @@ fun SetupPage(
             stringResource(if (isLocked) R.string.unlock_title else step.title),
             stringResource(if (isLocked) R.string.unlock_why else step.why), Modifier.weight(1f), onClose
         ) {
-            ProgressBar(Progress(number, total))
+            progress?.let { ProgressBar(it) }
             unlocking?.let { UnlockHelp(it) }
             if (isLocked) return@Page
             if (step == SetupStep.ACCESSIBILITY && cameBack) {
                 Note(stringResource(R.string.way_search, inSentence(remember(context) { nameOfAccessibility(context) })))
             }
-            // The doors open a little further with every step.
-            if (step == SetupStep.ACCESSIBILITY) SettingsPicture()
-            else Arch(number.toFloat() / total, Modifier.fillMaxWidth().height(200.dp))
+            when {
+                step == SetupStep.ACCESSIBILITY -> SettingsPicture()
+                step.required -> Arch(.5f, Modifier.fillMaxWidth().height(200.dp))
+                // He grows on Home, once this layer is added.
+                else -> Surface(shape = MaterialTheme.shapes.large, color = Deep) {
+                    Figure({ strength }, Modifier.fillMaxWidth().height(200.dp).padding(top = 12.dp))
+                }
+            }
             step.how?.let { Text(stringResource(it), style = MaterialTheme.typography.bodyLarge) }
             step.warning?.let { Note(stringResource(it), problem = true) }
         }
