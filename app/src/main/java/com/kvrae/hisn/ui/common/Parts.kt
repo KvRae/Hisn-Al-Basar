@@ -13,7 +13,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -22,6 +24,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.kvrae.hisn.R
@@ -38,17 +43,29 @@ fun ArchIcon(@DrawableRes icon: Int, modifier: Modifier = Modifier) = Box(
     contentAlignment = Alignment.Center
 ) { Icon(painterResource(icon), null, Modifier.padding(top = 6.dp).size(22.dp), tint = Dawn) }
 
-/** The one thing to do on a page. [bright] is for dark grounds. */
+/** The one thing to do on a page. [bright] is for dark grounds. While it is [busy], it turns a ring and can't be tapped. */
 @Composable
 fun MainButton(
     text: String, modifier: Modifier = Modifier,
-    enabled: Boolean = true, bright: Boolean = false, onClick: () -> Unit,
+    enabled: Boolean = true, bright: Boolean = false, busy: Boolean = false, onClick: () -> Unit,
 ) = Button(
-    onClick, modifier.fillMaxWidth().heightIn(min = 54.dp),
-    enabled = enabled,
+    onClick, modifier.fillMaxWidth().heightIn(min = 54.dp).semantics { if (busy) liveRegion = LiveRegionMode.Polite },
+    enabled = enabled && !busy,
     shape = MaterialTheme.shapes.medium,
-    colors = if (bright) ButtonDefaults.buttonColors(Dawn, Ink) else ButtonDefaults.buttonColors(),
-) { Text(text, textAlign = TextAlign.Center) }
+    colors = when {
+        bright -> ButtonDefaults.buttonColors(Dawn, Ink)
+        // Not grey: it is at work, not out of order.
+        busy -> MaterialTheme.colorScheme.run {
+            ButtonDefaults.buttonColors(disabledContainerColor = primary, disabledContentColor = onPrimary)
+        }
+        else -> ButtonDefaults.buttonColors()
+    },
+) {
+    if (busy) {
+        CircularProgressIndicator(Modifier.padding(end = 12.dp).size(18.dp), LocalContentColor.current, 2.dp)
+    }
+    Text(text, textAlign = TextAlign.Center)
+}
 
 /** A sentence that needs to be noticed. */
 @Composable

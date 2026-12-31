@@ -115,7 +115,7 @@ fun MainScreens(state: DashboardState, viewModel: DashboardViewModel, start: Pla
         strength = strength.share,
         byWord = phone.needsWord(step),
         onConfirm = { viewModel.update { it.copy(confirmedSteps = it.confirmedSteps + step.name) } },
-        onNotificationsChanged = { phone = readPhoneSettings(context) },
+        onCheck = { phone = readPhoneSettings(context) },
         onClose = { showSetup = false; wished = null },
     )
 
